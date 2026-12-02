@@ -4,33 +4,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة تابع</title>
+<title>تابع | لوحة الإدارة</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5f2;font-family:Arial,sans-serif;color:#173b30}
-header{background:#087b58;color:white;padding:22px;text-align:center}
-main{max-width:750px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
-input,select,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:16px}
-button{background:#087b58;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
+body{margin:0;background:#f1f5f2;font-family:Arial;color:#173b30}
+header{background:#087b58;color:white;padding:20px;text-align:center}
+main{max-width:850px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 3px 12px #0001}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+textarea{min-height:90px}
+button{background:#087b58;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.5}
 .secondary{background:#555}
 .stop{background:#a33}
 .hidden{display:none}
-.student{padding:16px 0;border-bottom:1px solid #eee;line-height:1.9}
-.student button{width:auto;min-width:125px;padding:10px;margin:5px 3px}
-.status{display:inline-block;padding:4px 10px;border-radius:7px;font-size:13px;background:#fff3d8;color:#805800}
-.active{background:#e1f5e8;color:#17653d}
-.stopped{background:#ffe6e6;color:#a32929}
-#message{padding:10px;color:#a05b00;line-height:1.8}
+.item{padding:13px 0;border-bottom:1px solid #eee;line-height:1.8}
+.item button{width:auto;padding:9px 14px}
 .small{font-size:13px;color:#718078}
+#message{padding:10px;line-height:1.8}
 </style>
 </head>
 <body>
-
 <header>
 <h1>تابع | لوحة الإدارة</h1>
-<p>إدارة الطلاب والاشتراكات والمتابعة</p>
+<p>إدارة الطلاب والدروس والاشتراكات</p>
 </header>
 
 <main>
@@ -43,14 +40,14 @@ button:disabled{opacity:.6}
 
 <section id="dashboard" class="hidden">
 <div class="card">
-<h2>مرحبًا بك في لوحة الإدارة</h2>
+<h2>لوحة التحكم</h2>
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </div>
 
 <div class="card">
-<h2>إضافة طالب</h2>
-<input id="studentName" placeholder="اسم الطالب">
-<select id="studentStage">
+<h2>إضافة درس جديد</h2>
+<input id="lessonTitle" placeholder="عنوان الدرس">
+<select id="lessonStage">
 <option value="">اختر المرحلة</option>
 <option>أولى إعدادي</option>
 <option>تانية إعدادي</option>
@@ -59,13 +56,31 @@ button:disabled{opacity:.6}
 <option>تانية ثانوي</option>
 <option>تالتة ثانوي</option>
 </select>
-<button id="addBtn">حفظ الطالب</button>
+<input id="lessonSubject" placeholder="اسم المادة">
+<select id="lessonType">
+<option value="video">فيديو</option>
+<option value="pdf">ملف PDF</option>
+<option value="written">درس مكتوب</option>
+<option value="image">صورة أو ملخص</option>
+<option value="live">رابط بث مباشر</option>
+<option value="assignment">واجب</option>
+<option value="test">اختبار</option>
+</select>
+<input id="lessonUrl" type="url" placeholder="رابط الفيديو أو الملف (إن وجد)">
+<textarea id="lessonDescription" placeholder="وصف الدرس أو محتواه المكتوب"></textarea>
+<button id="saveLessonBtn">حفظ ونشر الدرس</button>
+<p class="small">أضف رابطًا تملكه أو لديك إذن باستخدامه. لا تضع كلمات مرور أو بيانات دفع هنا.</p>
 </div>
 
 <div class="card">
-<h2>قائمة الطلاب وإدارة الاشتراكات</h2>
-<p class="small">التفعيل لمدة 30 يومًا، ويُستخدم بعد مراجعة الاشتراك يدويًا.</p>
-<button id="refreshBtn">تحديث القائمة</button>
+<h2>الدروس المنشورة</h2>
+<button id="refreshLessonsBtn">تحديث الدروس</button>
+<div id="lessonsList">جاري التحميل...</div>
+</div>
+
+<div class="card">
+<h2>إدارة الطلاب والاشتراكات</h2>
+<button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
 </div>
 </section>
@@ -75,217 +90,253 @@ button:disabled{opacity:.6}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
 import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
 import {
- getFirestore,
- collection,
- addDoc,
- getDocs,
- serverTimestamp,
- updateDoc,
- doc,
- Timestamp
+ getFirestore,collection,addDoc,getDocs,updateDoc,doc,
+ serverTimestamp,Timestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const firebaseConfig = {
- apiKey: "AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",
- authDomain: "tabe3-platform.firebaseapp.com",
- projectId: "tabe3-platform",
- storageBucket: "tabe3-platform.firebasestorage.app",
- messagingSenderId: "520707510852",
- appId: "1:520707510852:web:d23bd099d8e7c57d51a211",
- measurementId: "G-0EYG2WWXSY"
+const firebaseConfig={
+ apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",
+ authDomain:"tabe3-platform.firebaseapp.com",
+ projectId:"tabe3-platform",
+ storageBucket:"tabe3-platform.firebasestorage.app",
+ messagingSenderId:"520707510852",
+ appId:"1:520707510852:web:d23bd099d8e7c57d51a211",
+ measurementId:"G-0EYG2WWXSY"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const ADMIN_UID="Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
 
-const $ = id => document.getElementById(id);
-const message = text => $("message").textContent = text;
-
-function formatDate(value){
- if(!value) return "غير محدد";
- const date = value.toDate ? value.toDate() : new Date(value);
- return date.toLocaleDateString("ar-EG");
+function message(text){$("message").textContent=text}
+function requireAdmin(){
+ if(!auth.currentUser || auth.currentUser.uid!==ADMIN_UID){
+  throw new Error("ليس لديك صلاحية الإدارة.");
+ }
 }
 
-function statusInfo(data){
- if(data.status === "active"){
-  if(data.subscriptionEnd && data.subscriptionEnd.toDate() < new Date()){
-   return {text:"منتهي",className:"status stopped"};
-  }
-  return {text:"مفعّل",className:"status active"};
- }
- if(data.status === "stopped"){
-  return {text:"موقوف",className:"status stopped"};
- }
- return {text:"في الانتظار",className:"status"};
-}
-
-$("loginBtn").onclick = async()=>{
- const email = $("email").value.trim();
- const password = $("password").value;
-
- if(!email || !password){
-  message("اكتب البريد الإلكتروني وكلمة المرور.");
-  return;
- }
-
- $("loginBtn").disabled = true;
-
+$("loginBtn").onclick=async()=>{
  try{
-  await signInWithEmailAndPassword(auth,email,password);
-  message("تم تسجيل الدخول.");
- }catch(error){
-  message("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.");
+  $("loginBtn").disabled=true;
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(e){
+  message("تعذر الدخول. راجع بيانات المدير.");
  }finally{
-  $("loginBtn").disabled = false;
+  $("loginBtn").disabled=false;
  }
 };
 
-onAuthStateChanged(auth,user=>{
- if(user){
+onAuthStateChanged(auth,async user=>{
+ if(user && user.uid===ADMIN_UID){
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-  loadStudents();
+  message("تم تسجيل دخول الإدارة.");
+  await loadStudents();
+  await loadLessons();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
+  if(user){
+   await signOut(auth);
+   message("هذا الحساب ليس حساب الإدارة.");
+  }
  }
 });
 
-$("logoutBtn").onclick = async()=>{
- await signOut(auth);
- message("تم تسجيل الخروج.");
-};
+$("logoutBtn").onclick=()=>signOut(auth);
 
-$("addBtn").onclick = async()=>{
- const user = auth.currentUser;
- const name = $("studentName").value.trim();
- const stage = $("studentStage").value;
+$("saveLessonBtn").onclick=async()=>{
+ const title=$("lessonTitle").value.trim();
+ const stage=$("lessonStage").value;
+ const subject=$("lessonSubject").value.trim();
+ const type=$("lessonType").value;
+ const url=$("lessonUrl").value.trim();
+ const description=$("lessonDescription").value.trim();
 
- if(!user){message("سجّل الدخول أولًا.");return;}
- if(!name || !stage){message("اكتب اسم الطالب واختر المرحلة.");return;}
-
- $("addBtn").disabled = true;
+ if(!title||!stage||!subject){
+  message("اكتب عنوان الدرس واختر المرحلة والمادة.");
+  return;
+ }
+ if(!url && !description){
+  message("أضف رابط المحتوى أو اكتب محتوى الدرس.");
+  return;
+ }
+ if(url && !/^https:\/\/\S+$/i.test(url)){
+  message("استخدم رابطًا يبدأ بـ https://");
+  return;
+ }
 
  try{
-  await addDoc(collection(db,"students"),{
-   name,
-   stage,
-   status:"pending",
+  requireAdmin();
+  $("saveLessonBtn").disabled=true;
+
+  await addDoc(collection(db,"lessons"),{
+   title,stage,subject,type,url,description,
+   status:"published",
    createdAt:serverTimestamp(),
-   createdBy:user.uid
+   createdBy:auth.currentUser.uid
   });
 
-  $("studentName").value="";
-  $("studentStage").value="";
-  message("تم حفظ الطالب بنجاح.");
-  await loadStudents();
- }catch(error){
-  message("لم يتم الحفظ. راجع صلاحيات قاعدة البيانات.");
+  $("lessonTitle").value="";
+  $("lessonStage").value="";
+  $("lessonSubject").value="";
+  $("lessonType").value="video";
+  $("lessonUrl").value="";
+  $("lessonDescription").value="";
+
+  message("تم حفظ الدرس ونشره.");
+  await loadLessons();
+ }catch(e){
+  message("لم يتم حفظ الدرس: "+e.message);
  }finally{
-  $("addBtn").disabled = false;
+  $("saveLessonBtn").disabled=false;
  }
 };
 
-async function activateStudent(studentId){
- const confirmed = confirm("هل راجعت الاشتراك وتريد تفعيل الطالب لمدة 30 يومًا؟");
- if(!confirmed) return;
-
+async function loadLessons(){
+ const list=$("lessonsList");
+ list.textContent="جاري تحميل الدروس...";
  try{
-  const start = new Date();
-  const end = new Date(start);
-  end.setDate(end.getDate()+30);
+  requireAdmin();
+  const snap=await getDocs(collection(db,"lessons"));
+  list.replaceChildren();
 
-  await updateDoc(doc(db,"students",studentId),{
+  if(snap.empty){
+   list.textContent="لا توجد دروس مضافة حتى الآن.";
+   return;
+  }
+
+  snap.forEach(d=>{
+   const data=d.data();
+   const item=document.createElement("div");
+   item.className="item";
+
+   const title=document.createElement("b");
+   title.textContent=data.title||"درس بدون عنوان";
+
+   const info=document.createElement("div");
+   info.textContent=(data.stage||"")+
+    " | "+(data.subject||"")+
+    " | "+(data.type||"");
+
+   const status=document.createElement("div");
+   status.className="small";
+   status.textContent="الحالة: "+(data.status||"غير محددة");
+
+   item.append(title,info,status);
+
+   if(data.url){
+    const link=document.createElement("a");
+    link.href=data.url;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="فتح رابط الدرس";
+    item.append(link);
+   }
+
+   list.append(item);
+  });
+ }catch(e){
+  list.textContent="تعذر تحميل الدروس. راجع قواعد Firestore.";
+ }
+}
+$("refreshLessonsBtn").onclick=loadLessons;
+
+function formatDate(value){
+ if(!value)return "غير محدد";
+ return value.toDate().toLocaleDateString("ar-EG");
+}
+
+async function loadStudents(){
+ const list=$("studentsList");
+ list.textContent="جاري تحميل الطلاب...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"students"));
+  list.replaceChildren();
+
+  if(snap.empty){
+   list.textContent="لا يوجد طلاب.";
+   return;
+  }
+
+  snap.forEach(studentDoc=>{
+   const data=studentDoc.data();
+   const item=document.createElement("div");
+   item.className="item";
+
+   const name=document.createElement("b");
+   name.textContent=data.name||"بدون اسم";
+
+   const stage=document.createElement("div");
+   stage.textContent="المرحلة: "+(data.stage||"غير محددة");
+
+   const status=document.createElement("div");
+   status.textContent="الحالة: "+(data.status||"في الانتظار");
+
+   const dates=document.createElement("div");
+   dates.className="small";
+   dates.textContent="بداية الاشتراك: "+
+    formatDate(data.subscriptionStart)+
+    " | النهاية: "+formatDate(data.subscriptionEnd);
+
+   const activate=document.createElement("button");
+   activate.textContent="تفعيل 30 يومًا";
+   activate.onclick=()=>activateStudent(studentDoc.id);
+
+   const stop=document.createElement("button");
+   stop.className="stop";
+   stop.textContent="إيقاف الطالب";
+   stop.onclick=()=>stopStudent(studentDoc.id);
+
+   item.append(name,stage,status,dates,activate,stop);
+   list.append(item);
+  });
+ }catch(e){
+  list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";
+ }
+}
+
+async function activateStudent(id){
+ if(!confirm("هل راجعت الاشتراك وتريد تفعيله 30 يومًا؟"))return;
+ try{
+  requireAdmin();
+  const start=new Date();
+  const end=new Date(start);
+  end.setDate(end.getDate()+30);
+  await updateDoc(doc(db,"students",id),{
    status:"active",
    subscriptionStart:Timestamp.fromDate(start),
    subscriptionEnd:Timestamp.fromDate(end),
    updatedAt:serverTimestamp()
   });
-
-  message("تم تفعيل الاشتراك لمدة 30 يومًا.");
+  message("تم تفعيل الاشتراك 30 يومًا.");
   await loadStudents();
- }catch(error){
-  message("تعذر تفعيل الطالب. راجع صلاحيات قاعدة البيانات.");
+ }catch(e){
+  message("تعذر التفعيل: "+e.message);
  }
 }
 
-async function stopStudent(studentId){
- const confirmed = confirm("هل تريد إيقاف هذا الطالب؟");
- if(!confirmed) return;
-
+async function stopStudent(id){
+ if(!confirm("هل تريد إيقاف هذا الطالب؟"))return;
  try{
-  await updateDoc(doc(db,"students",studentId),{
+  requireAdmin();
+  await updateDoc(doc(db,"students",id),{
    status:"stopped",
    updatedAt:serverTimestamp()
   });
-
   message("تم إيقاف الطالب.");
   await loadStudents();
- }catch(error){
-  message("تعذر إيقاف الطالب.");
- }
-}
-
-async function loadStudents(){
- const list = $("studentsList");
- list.textContent="جاري تحميل الطلاب...";
-
- try{
-  const snapshot = await getDocs(collection(db,"students"));
-  list.innerHTML="";
-
-  if(snapshot.empty){
-   list.textContent="لا يوجد طلاب حتى الآن.";
-   return;
-  }
-
-  snapshot.forEach(studentDoc=>{
-   const data = studentDoc.data();
-   const item = document.createElement("div");
-   item.className="student";
-
-   const name = document.createElement("b");
-   name.textContent=data.name || "بدون اسم";
-
-   const stage = document.createElement("div");
-   stage.textContent="المرحلة: "+(data.stage || "غير محددة");
-
-   const status = statusInfo(data);
-   const statusLabel = document.createElement("span");
-   statusLabel.className=status.className;
-   statusLabel.textContent=status.text;
-
-   const dates = document.createElement("div");
-   dates.className="small";
-   dates.textContent="بداية الاشتراك: "+formatDate(data.subscriptionStart)
-    +" | النهاية: "+formatDate(data.subscriptionEnd);
-
-   const activate = document.createElement("button");
-   activate.textContent="تفعيل 30 يومًا";
-   activate.onclick=()=>activateStudent(studentDoc.id);
-
-   const stop = document.createElement("button");
-   stop.className="stop";
-   stop.textContent="إيقاف الطالب";
-   stop.onclick=()=>stopStudent(studentDoc.id);
-
-   item.append(name,stage,statusLabel,dates,activate,stop);
-   list.appendChild(item);
-  });
-
- }catch(error){
-  list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";
+ }catch(e){
+  message("تعذر إيقاف الطالب: "+e.message);
  }
 }
 
