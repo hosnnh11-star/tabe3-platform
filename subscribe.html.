@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشتراك تابع</title>
+<style>
+body{font-family:Arial;background:#f1f5f2;color:#173b30;margin:0;padding:20px}
+.card{max-width:500px;margin:35px auto;background:white;padding:24px;border-radius:16px;box-shadow:0 3px 15px #0001}
+h1{text-align:center;color:#087b58}
+.price{text-align:center;font-size:28px;font-weight:bold;color:#087b58}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:9px;font-size:16px}
+button{background:#087b58;color:white;border:0;font-weight:bold}
+.note{background:#fff6df;padding:12px;border-radius:8px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>منصة تابع</h1>
+<p class="price">50 جنيه</p>
+<p style="text-align:center">مدة الاشتراك: 30 يومًا</p>
+<hr>
+<h3>طريقة الدفع</h3>
+<p>حوّل قيمة الاشتراك عبر اتصالات كاش إلى الرقم:</p>
+<h2 dir="ltr" style="text-align:center">01114701225</h2>
+<div class="note">
+بعد التحويل، احتفظ بمرجع العملية وتاريخها. لا ترسل الرقم السري أو رمز التحقق لأي شخص.
+</div>
+<h3>تأكيد التحويل</h3>
+<input placeholder="اسم الطالب">
+<input placeholder="المرحلة الدراسية">
+<input placeholder="مرجع عملية التحويل">
+<input type="date" id="paymentDate">
+<button onclick="alert('سيتم تفعيل إرسال الطلب بعد تجهيز نظام المراجعة.')">
+إرسال طلب الاشتراك
+</button>
+<p style="text-align:center">يتم تفعيل الاشتراك بعد مراجعة التحويل والتأكد من وصوله.</p>
+</div>
+</body>
+</html>
