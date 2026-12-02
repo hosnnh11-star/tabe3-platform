@@ -95,11 +95,11 @@ footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 <h2 id="hello">أهلًا بك</h2>
 <p id="stageText" class="muted"></p>
 <p id="emailText" class="muted"></p>
-<div id="subscriptionNote" class="note">حالة الحساب: في انتظار مراجعة الإدارة.</div>
+<div id="subscriptionNote" class="note"></div>
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
-<div class="grid">
+<div id="studentTools" class="grid">
 <div class="card">
 <h2>📚 مهامك اليومية</h2>
 <div class="item">راجع درس اليوم</div>
@@ -140,7 +140,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-// إعدادات مشروع Firebase الخاص بمنصة تابع
 const firebaseConfig = {
   apiKey: "AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",
   authDomain: "tabe3-platform.firebaseapp.com",
@@ -161,6 +160,8 @@ const registerFields = document.getElementById("registerFields");
 const mainButton = document.getElementById("mainButton");
 const switchButton = document.getElementById("switchButton");
 const message = document.getElementById("message");
+const studentTools = document.getElementById("studentTools");
+const subscriptionNote = document.getElementById("subscriptionNote");
 
 let isRegisterMode = true;
 let savingProfile = false;
@@ -183,20 +184,59 @@ function setLoading(loading) {
     : (isRegisterMode ? "إنشاء حساب جديد" : "تسجيل الدخول");
 }
 
+function getSubscriptionEnd(profile) {
+  const value = profile.subscriptionEnd;
+  if (!value) return null;
+
+  if (typeof value.toDate === "function") {
+    return value.toDate();
+  }
+
+  if (value instanceof Date) {
+    return value;
+  }
+
+  return null;
+}
+
 function showDashboard(profile, email) {
   document.getElementById("hello").textContent =
     "أهلًا يا " + (profile.name || "طالب تابع");
+
   document.getElementById("stageText").textContent =
     "المرحلة الدراسية: " + (profile.stage || "لم تُحدد");
+
   document.getElementById("emailText").textContent =
     "البريد الإلكتروني: " + (email || profile.email || "");
 
   const status = profile.status || "pending";
-  const statusText = status === "active"
-    ? "حالة الحساب: تم تفعيل حسابك."
-    : "حالة الحساب: حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+  const endDate = getSubscriptionEnd(profile);
+  const active = status === "active" &&
+    endDate !== null &&
+    endDate.getTime() > Date.now();
 
-  document.getElementById("subscriptionNote").textContent = statusText;
+  studentTools.classList.toggle("hide", !active);
+
+  if (active) {
+    subscriptionNote.textContent =
+      "اشتراكك نشط حتى " +
+      endDate.toLocaleDateString("ar-EG") +
+      ". أهلًا بك في تابع!";
+    subscriptionNote.className = "note success";
+  } else if (status === "pending") {
+    subscriptionNote.textContent =
+      "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    subscriptionNote.className = "note";
+  } else if (status === "stopped") {
+    subscriptionNote.textContent =
+      "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
+    subscriptionNote.className = "note";
+  } else {
+    subscriptionNote.textContent =
+      "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
+    subscriptionNote.className = "note";
+  }
+
   welcome.classList.add("hide");
   dashboard.classList.remove("hide");
   window.scrollTo(0, 0);
@@ -274,25 +314,33 @@ mainButton.addEventListener("click", async () => {
       };
 
       await setDoc(doc(db, "students", user.uid), profile);
-
       savingProfile = false;
-      showDashboard({name, stage, status: "pending", email}, user.email);
+
+      showDashboard({
+        name,
+        stage,
+        status: "pending",
+        email: user.email
+      }, user.email);
+
     } else {
       const credential = await signInWithEmailAndPassword(auth, email, password);
       const user = credential.user;
-      const profileRef = doc(db, "students", user.uid);
-      const profileSnap = await getDoc(profileRef);
+      const profileSnap = await getDoc(doc(db, "students", user.uid));
 
       if (!profileSnap.exists()) {
-        showMessage("الحساب موجود، لكن ملف الطالب غير موجود في قاعدة البيانات. تواصل مع الإدارة.");
+        await signOut(auth);
+        showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
         setLoading(false);
         return;
       }
 
       showDashboard(profileSnap.data(), user.email);
     }
+
   } catch (error) {
     savingProfile = false;
+
     const errors = {
       "auth/email-already-in-use": "البريد الإلكتروني مسجل بالفعل. اختار تسجيل الدخول.",
       "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
@@ -301,10 +349,12 @@ mainButton.addEventListener("click", async () => {
       "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
       "auth/wrong-password": "كلمة المرور غير صحيحة.",
       "auth/network-request-failed": "تأكد من اتصال الإنترنت وحاول مرة أخرى.",
-      "permission-denied": "قاعدة البيانات رفضت حفظ البيانات. راجع قواعد Firestore."
+      "permission-denied": "قاعدة البيانات رفضت العملية. راجع قواعد Firestore."
     };
 
-    showMessage(errors[error.code] || "حصلت مشكلة أثناء تنفيذ العملية. راجع إعدادات Firebase وحاول مرة أخرى.");
+    showMessage(errors[error.code] ||
+      "حصلت مشكلة أثناء تنفيذ العملية. حاول مرة أخرى.");
+
   } finally {
     setLoading(false);
   }
@@ -320,15 +370,25 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 });
 
 onAuthStateChanged(auth, async (user) => {
-  if (savingProfile || !user) return;
+  if (savingProfile) return;
+
+  if (!user) {
+    dashboard.classList.add("hide");
+    welcome.classList.remove("hide");
+    return;
+  }
 
   try {
     const profileSnap = await getDoc(doc(db, "students", user.uid));
+
     if (profileSnap.exists()) {
       showDashboard(profileSnap.data(), user.email);
+    } else {
+      await signOut(auth);
+      showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
     }
   } catch (error) {
-    showMessage("تعذر تحميل بيانات حسابك. تأكد من اتصال الإنترنت وقواعد Firestore.");
+    showMessage("تعذر تحميل بيانات حسابك. تأكد من الإنترنت وقواعد Firestore.");
   }
 });
 </script>
