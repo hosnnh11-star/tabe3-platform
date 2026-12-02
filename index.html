@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087f5b">
+<title>تابع | مشوارك الدراسي مش لوحدك</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f8f6;color:#17352b;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:950px;margin:auto;padding:20px}
+header{padding:20px 0;font-size:27px;font-weight:bold;color:#07543f}
+header small{display:block;font-size:13px;color:#718078;margin-top:7px}
+.hero{background:linear-gradient(130deg,#064e3b,#0b8b64);color:white;padding:35px 25px;border-radius:22px}
+.hero h1{font-size:32px;margin:10px 0}
+.hero p{line-height:2}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
+.card{background:white;padding:23px;border-radius:18px;border:1px solid #e2ebe6}
+h2{font-size:21px}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,select{width:100%;padding:13px;border:1px solid #d6e3dc;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#087f5b;color:white;font-size:16px;font-weight:bold;margin-top:15px}
+.secondary{background:#eaf5ef;color:#07543f}
+.muted{color:#718078;line-height:1.9;font-size:14px}
+.item{padding:12px 0;border-bottom:1px solid #e2ebe6}
+.note{background:#fff8e8;padding:12px;border-radius:10px;font-size:13px;line-height:1.8;margin-top:15px;color:#79551b}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.feature{background:white;padding:17px;border-radius:14px}
+.hide{display:none}
+footer{text-align:center;padding:25px;color:#718078;font-size:13px}
+@media(max-width:650px){.grid,.features{grid-template-columns:1fr}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+تابع
+<small>مشوارك الدراسي.. مش لوحدك</small>
+</header>
+
+<section class="hero">
+<div>معاك خطوة بخطوة</div>
+<h1>مش لازم تواجه التراكمات لوحدك</h1>
+<p>نساعدك تنظم مذاكرتك، وتتابع مهامك، وتعرف مواعيد جلسات المتابعة واللايف الخاصة بمرحلتك الدراسية.</p>
+</section>
+
+<section id="welcome" class="grid">
+<div class="card">
+<h2>ابدأ رحلتك مع تابع</h2>
+<p class="muted">اكتب اسمك واختر مرحلتك لمعاينة لوحة الطالب.</p>
+
+<label for="studentName">اسم الطالب</label>
+<input id="studentName" placeholder="اكتب اسمك">
+
+<label for="stage">المرحلة الدراسية</label>
+<select id="stage">
+<option value="">اختر المرحلة</option>
+<option>أولى إعدادي</option>
+<option>تانية إعدادي</option>
+<option>تالتة إعدادي</option>
+<option>أولى ثانوي</option>
+<option>تانية ثانوي</option>
+<option>تالتة ثانوي</option>
+</select>
+
+<button id="enter">دخول لوحة الطالب التجريبية</button>
+<div class="note">هذه نسخة تجريبية للمعاينة فقط، وليست نظام تسجيل حسابات حقيقي.</div>
+</div>
+
+<div class="card">
+<h2>تابع بتساعدك في إيه؟</h2>
+<div class="item">📅 <b>تنظيم المذاكرة</b><p class="muted">خطة يومية ومهام واضحة.</p></div>
+<div class="item">🎥 <b>مواعيد اللايف</b><p class="muted">متابعة مواعيد الجلسات حسب مرحلتك.</p></div>
+<div class="item">✅ <b>متابعة الإنجاز</b><p class="muted">اعرف أنجزت إيه والخطوة اللي بعدها.</p></div>
+<div class="item">🤝 <b>الدعم والمتابعة</b><p class="muted">مشوارك الدراسي مش لازم يكون لوحدك.</p></div>
+</div>
+</section>
+
+<section id="dashboard" class="hide">
+<div class="card">
+<h2 id="hello">أهلًا بك</h2>
+<p id="stageText" class="muted"></p>
+<div class="note">أنت داخل نسخة تجريبية. لا يوجد حساب محفوظ أو اشتراك أو متابعة فعلية حتى الآن.</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h2>📚 مهامك اليومية</h2>
+<div class="item">☐ راجع درس اليوم</div>
+<div class="item">☐ حل مجموعة أسئلة</div>
+<div class="item">☐ راجع أخطاءك</div>
+</div>
+<div class="card">
+<h2>🎥 مواعيد المتابعة واللايف</h2>
+<p class="muted">سيتم عرض مواعيد مرحلتك هنا بعد إضافتها من الإدارة.</p>
+<button class="secondary" id="back">العودة للرئيسية</button>
+</div>
+</div>
+</section>
+
+<div class="features">
+<div class="feature">🗓️ <b>خطة واضحة</b><p class="muted">قسّم المطلوب لخطوات صغيرة.</p></div>
+<div class="feature">🎯 <b>هدف كل يوم</b><p class="muted">اعرف هتعمل إيه النهارده.</p></div>
+<div class="feature">🌱 <b>تقدم تدريجي</b><p class="muted">ابدأ من مكانك وكمّل.</p></div>
+</div>
+
+<footer>تابع © 2026 — نسخة تجريبية</footer>
+</main>
+
+<script>
+const welcome=document.getElementById("welcome");
+const dashboard=document.getElementById("dashboard");
+
+document.getElementById("enter").addEventListener("click",function(){
+const name=document.getElementById("studentName").value.trim();
+const stage=document.getElementById("stage").value;
+
+if(!name||!stage){
+alert("اكتب اسمك واختر مرحلتك الدراسية أولًا.");
+return;
+}
+
+document.getElementById("hello").textContent="أهلًا يا "+name;
+document.getElementById("stageText").textContent="المرحلة الدراسية: "+stage;
+
+welcome.classList.add("hide");
+dashboard.classList.remove("hide");
+window.scrollTo(0,0);
+});
+
+document.getElementById("back").addEventListener("click",function(){
+dashboard.classList.add("hide");
+welcome.classList.remove("hide");
+window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
