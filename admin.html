@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة تابع</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#17352b;font-family:Tahoma,Arial,sans-serif}
+header{background:#07543f;color:white;padding:22px}
+header h1{margin:0 0 7px}
+header p{margin:0;color:#d8f5e8}
+.container{max-width:1000px;margin:auto;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+.card{background:white;padding:20px;border-radius:16px;border:1px solid #e2ebe6}
+.card h3{margin-top:0}
+.number{font-size:28px;font-weight:bold;color:#087f5b}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+nav button,.action{border:0;background:#087f5b;color:white;padding:12px 15px;border-radius:10px;font-weight:bold;cursor:pointer}
+nav button.active{background:#07543f}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6e3dc;border-radius:9px;margin:7px 0 14px;font:inherit}
+label{font-weight:bold}
+.section{display:none}
+.section.active{display:block}
+.note{background:#fff6df;padding:13px;border-radius:10px;line-height:1.8;font-size:13px;color:#79551b}
+.item{padding:13px 0;border-bottom:1px solid #e2ebe6}
+footer{text-align:center;color:#718078;padding:25px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>تابع | لوحة الإدارة</h1>
+<p>إدارة الطلاب والمتابعة والاشتراكات</p>
+</header>
+
+<main class="container">
+
+<div class="note">
+هذه لوحة تجريبية محلية. البيانات لا تُحفظ في قاعدة بيانات ولا توجد حماية دخول فعلية حتى الآن. لا تدخل بيانات طلاب حقيقية.
+</div>
+
+<div class="cards">
+<div class="card">
+<h3>👨‍🎓 الطلاب</h3>
+<div class="number" id="studentCount">0</div>
+</div>
+<div class="card">
+<h3>💳 الاشتراكات المعلقة</h3>
+<div class="number" id="pendingCount">0</div>
+</div>
+<div class="card">
+<h3>🎥 مواعيد اللايف</h3>
+<div class="number" id="liveCount">0</div>
+</div>
+<div class="card">
+<h3>🤖 مساعد تابع</h3>
+<div class="number">AI</div>
+</div>
+</div>
+
+<nav>
+<button class="active" onclick="show('students',this)">الطلاب</button>
+<button onclick="show('payments',this)">الاشتراكات</button>
+<button onclick="show('lives',this)">اللايف</button>
+<button onclick="show('ai',this)">الذكاء الاصطناعي</button>
+</nav>
+
+<section id="students" class="section active card">
+<h2>إضافة طالب تجريبي</h2>
+<label>اسم الطالب</label>
+<input id="studentName" placeholder="اسم الطالب">
+<label>المرحلة الدراسية</label>
+<select id="studentStage">
+<option value="">اختر المرحلة</option>
+<option>أولى إعدادي</option>
+<option>تانية إعدادي</option>
+<option>تالتة إعدادي</option>
+<option>أولى ثانوي</option>
+<option>تانية ثانوي</option>
+<option>تالتة ثانوي</option>
+</select>
+<button class="action" onclick="addStudent()">إضافة الطالب</button>
+<h3>قائمة الطلاب</h3>
+<div id="studentsList">لا يوجد طلاب تجريبيون.</div>
+</section>
+
+<section id="payments" class="section card">
+<h2>إدارة الاشتراكات</h2>
+<p>قيمة الاشتراك المقترحة: 50 جنيه شهريًا.</p>
+<div class="note">لا يتم تحصيل الأموال من هذه الصفحة. مراجعة الاشتراك هنا توضيحية فقط.</div>
+<div id="paymentsList">لا توجد اشتراكات تجريبية.</div>
+</section>
+
+<section id="lives" class="section card">
+<h2>إضافة موعد لايف</h2>
+<label>المرحلة</label>
+<select id="liveStage">
+<option>أولى إعدادي</option>
+<option>تانية إعدادي</option>
+<option>تالتة إعدادي</option>
+<option>أولى ثانوي</option>
+<option>تانية ثانوي</option>
+<option>تالتة ثانوي</option>
+</select>
+<label>اليوم والموعد</label>
+<input id="liveTime" placeholder="مثال: الأحد الساعة 7 مساءً">
+<button class="action" onclick="addLive()">إضافة الموعد</button>
+<div id="livesList"></div>
+</section>
+
+<section id="ai" class="section card">
+<h2>🤖 مساعد تابع الذكي</h2>
+<p>مساعدك في تطوير المنصة وتنظيم العمل.</p>
+<label>اكتب طلبك</label>
+<textarea id="aiQuestion" rows="4" placeholder="مثال: اقترح خطة متابعة للطلاب..."></textarea>
+<button class="action" onclick="askAI()">إرسال الطلب</button>
+<div class="note" id="aiResult">المساعد الذكي غير متصل بعد. سيتم ربطه بخدمة ذكاء اصطناعي لاحقًا.</div>
+</section>
+
+<footer>تابع © 2026 — لوحة إدارة تجريبية</footer>
+</main>
+
+<script>
+let students=[];
+let lives=[];
+
+function show(id,button){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+button.classList.add('active');
+}
+
+function addStudent(){
+let name=document.getElementById('studentName').value.trim();
+let stage=document.getElementById('studentStage').value;
+if(!name||!stage){alert('اكتب الاسم واختر المرحلة');return;}
+students.push({name,stage});
+renderStudents();
+document.getElementById('studentName').value='';
+}
+
+function renderStudents(){
+document.getElementById('studentCount').textContent=students.length;
+document.getElementById('studentsList').innerHTML=students.map((s,i)=>
+'<div class="item"><b>'+escapeHTML(s.name)+'</b> — '+escapeHTML(s.stage)+'</div>'
+).join('')||'لا يوجد طلاب تجريبيون.';
+document.getElementById('pendingCount').textContent='0';
+}
+
+function addLive(){
+let stage=document.getElementById('liveStage').value;
+let time=document.getElementById('liveTime').value.trim();
+if(!time){alert('اكتب موعد اللايف');return;}
+lives.push({stage,time});
+document.getElementById('liveCount').textContent=lives.length;
+document.getElementById('livesList').innerHTML=lives.map(x=>
+'<div class="item"><b>'+escapeHTML(x.stage)+'</b> — '+escapeHTML(x.time)+'</div>'
+).join('');
+document.getElementById('liveTime').value='';
+}
+
+function askAI(){
+let question=document.getElementById('aiQuestion').value.trim();
+if(!question){alert('اكتب طلبك أولًا');return;}
+document.getElementById('aiResult').textContent='المساعد غير متصل بعد. يمكنك إرسال طلبك هنا داخل المحادثة وسأساعدك في تنفيذه.';
+}
+
+function escapeHTML(value){
+return value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
