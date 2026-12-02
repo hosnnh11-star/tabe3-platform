@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f5b">
 <title>تابع | مشوارك الدراسي مش لوحدك</title>
 <style>
@@ -16,12 +16,12 @@ header small{display:block;font-size:13px;color:#718078;margin-top:7px}
 .hero h1{font-size:30px;margin:10px 0}
 .hero p{line-height:2}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
-.card{background:white;padding:23px;border-radius:18px;border:1px solid #e2ebe6}
+.card{background:white;padding:23px;border-radius:18px;border:1px solid #e2ebe6;margin-top:18px}
 h2{font-size:21px}
 label{display:block;margin:15px 0 7px;font-weight:bold}
 input,select{width:100%;padding:13px;border:1px solid #d6e3dc;border-radius:10px;font-size:16px;background:white}
 button{width:100%;padding:14px;border:0;border-radius:10px;background:#087f5b;color:white;font-size:16px;font-weight:bold;margin-top:15px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
+button:disabled{opacity:.6}
 .secondary{background:#eaf5ef;color:#07543f}
 .muted{color:#718078;line-height:1.9;font-size:14px}
 .item{padding:12px 0;border-bottom:1px solid #e2ebe6}
@@ -32,6 +32,10 @@ button:disabled{opacity:.6;cursor:wait}
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
 .feature{background:white;padding:17px;border-radius:14px}
 .hide{display:none!important}
+.lesson{border:1px solid #e2ebe6;border-radius:14px;padding:17px;margin-top:13px;background:#fff}
+.lesson h3{margin:0 0 10px;color:#07543f}
+.lesson p{line-height:1.8;white-space:pre-wrap}
+.lesson a{display:block;text-align:center;text-decoration:none;background:#087f5b;color:white;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
 footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 @media(max-width:650px){.grid,.features{grid-template-columns:1fr}.hero h1{font-size:25px}}
 </style>
@@ -46,7 +50,7 @@ footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 <section class="hero">
 <div>معاك خطوة بخطوة</div>
 <h1>مش لازم تواجه التراكمات لوحدك</h1>
-<p>نساعدك تنظم مذاكرتك، وتتابع مهامك، وتعرف مواعيد جلسات المتابعة واللايف الخاصة بمرحلتك الدراسية.</p>
+<p>نساعدك تنظم مذاكرتك، وتتابع مهامك، وتوصل لدروس مرحلتك الدراسية.</p>
 </section>
 
 <section id="welcome" class="grid">
@@ -84,8 +88,8 @@ footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 <div class="card">
 <h2>تابع بتساعدك في إيه؟</h2>
 <div class="item">📅 <b>تنظيم المذاكرة</b><p class="muted">خطة يومية ومهام واضحة.</p></div>
-<div class="item">🎥 <b>مواعيد اللايف</b><p class="muted">متابعة مواعيد الجلسات حسب مرحلتك.</p></div>
-<div class="item">✅ <b>متابعة الإنجاز</b><p class="muted">اعرف أنجزت إيه والخطوة اللي بعدها.</p></div>
+<div class="item">🎥 <b>الدروس والمتابعة</b><p class="muted">محتوى مرحلتك الدراسية.</p></div>
+<div class="item">✅ <b>متابعة الإنجاز</b><p class="muted">اعرف الخطوة اللي بعدها.</p></div>
 <div class="item">🤝 <b>الدعم والمتابعة</b><p class="muted">مشوارك الدراسي مش لازم يكون لوحدك.</p></div>
 </div>
 </section>
@@ -99,17 +103,26 @@ footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
-<div id="studentTools" class="grid">
+<div id="studentTools" class="hide">
 <div class="card">
-<h2>📚 مهامك اليومية</h2>
+<h2>📚 دروس مرحلتك</h2>
+<p class="muted">هنا هتظهر الدروس اللي الإدارة نشرتها لمرحلتك.</p>
+<div id="lessonsStatus" class="note">جاري تحميل الدروس...</div>
+<div id="lessonsList"></div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h2>📅 مهامك اليومية</h2>
 <div class="item">راجع درس اليوم</div>
 <div class="item">حل مجموعة أسئلة</div>
 <div class="item">راجع أخطاءك</div>
-<p class="muted">سيتم تفعيل متابعة المهام من الإدارة في الخطوة القادمة.</p>
+<p class="muted">تابع مهامك اليومية باستمرار.</p>
 </div>
 <div class="card">
 <h2>🎥 مواعيد المتابعة واللايف</h2>
 <p class="muted">سيتم عرض مواعيد مرحلتك هنا بعد إضافتها من الإدارة.</p>
+</div>
 </div>
 </div>
 </section>
@@ -126,28 +139,22 @@ footer{text-align:center;padding:25px;color:#718078;font-size:13px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+ getAuth, createUserWithEmailAndPassword,
+ signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  serverTimestamp
+ getFirestore, doc, setDoc, getDoc, serverTimestamp,
+ collection, query, where, getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",
-  authDomain: "tabe3-platform.firebaseapp.com",
-  projectId: "tabe3-platform",
-  storageBucket: "tabe3-platform.firebasestorage.app",
-  messagingSenderId: "520707510852",
-  appId: "1:520707510852:web:d23bd099d8e7c57d51a211",
-  measurementId: "G-0EYG2WWXSY"
+ apiKey: "AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",
+ authDomain: "tabe3-platform.firebaseapp.com",
+ projectId: "tabe3-platform",
+ storageBucket: "tabe3-platform.firebasestorage.app",
+ messagingSenderId: "520707510852",
+ appId: "1:520707510852:web:d23bd099d8e7c57d51a211",
+ measurementId: "G-0EYG2WWXSY"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -162,234 +169,301 @@ const switchButton = document.getElementById("switchButton");
 const message = document.getElementById("message");
 const studentTools = document.getElementById("studentTools");
 const subscriptionNote = document.getElementById("subscriptionNote");
+const lessonsList = document.getElementById("lessonsList");
+const lessonsStatus = document.getElementById("lessonsStatus");
 
 let isRegisterMode = true;
 let savingProfile = false;
 
 function showMessage(text, type = "error") {
-  message.textContent = text;
-  message.className = "message " + type;
+ message.textContent = text;
+ message.className = "message " + type;
 }
 
 function clearMessage() {
-  message.textContent = "";
-  message.className = "message";
+ message.textContent = "";
+ message.className = "message";
 }
 
 function setLoading(loading) {
-  mainButton.disabled = loading;
-  switchButton.disabled = loading;
-  mainButton.textContent = loading
-    ? "جاري التنفيذ..."
-    : (isRegisterMode ? "إنشاء حساب جديد" : "تسجيل الدخول");
+ mainButton.disabled = loading;
+ switchButton.disabled = loading;
+ mainButton.textContent = loading
+  ? "جاري التنفيذ..."
+  : (isRegisterMode ? "إنشاء حساب جديد" : "تسجيل الدخول");
 }
 
 function getSubscriptionEnd(profile) {
-  const value = profile.subscriptionEnd;
-  if (!value) return null;
+ const value = profile.subscriptionEnd;
+ if (!value) return null;
+ if (typeof value.toDate === "function") return value.toDate();
+ if (value instanceof Date) return value;
+ return null;
+}
 
-  if (typeof value.toDate === "function") {
-    return value.toDate();
+async function loadLessons(stage) {
+ lessonsList.replaceChildren();
+ lessonsStatus.textContent = "جاري تحميل الدروس...";
+ lessonsStatus.className = "note";
+
+ try {
+  const lessonsQuery = query(
+   collection(db, "lessons"),
+   where("stage", "==", stage),
+   where("status", "==", "published")
+  );
+
+  const snapshot = await getDocs(lessonsQuery);
+
+  if (snapshot.empty) {
+   lessonsStatus.textContent = "لسه مفيش دروس منشورة لمرحلتك.";
+   return;
   }
 
-  if (value instanceof Date) {
-    return value;
-  }
+  lessonsStatus.textContent = "الدروس المتاحة لمرحلتك: " + snapshot.size;
+  lessonsStatus.className = "note success";
 
-  return null;
+  snapshot.forEach((lessonDoc) => {
+   const lesson = lessonDoc.data();
+
+   const card = document.createElement("article");
+   card.className = "lesson";
+
+   const title = document.createElement("h3");
+   title.textContent = lesson.title || "درس بدون عنوان";
+   card.appendChild(title);
+
+   const details = document.createElement("p");
+   details.className = "muted";
+   details.textContent =
+    "المادة: " + (lesson.subject || "غير محددة") +
+    " — النوع: " + (lesson.type || "محتوى تعليمي");
+   card.appendChild(details);
+
+   if (lesson.description) {
+    const description = document.createElement("p");
+    description.textContent = lesson.description;
+    card.appendChild(description);
+   }
+
+   if (lesson.url && /^https:\/\/\S+$/i.test(lesson.url)) {
+    const link = document.createElement("a");
+    link.href = lesson.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "فتح المحتوى";
+    card.appendChild(link);
+   } else {
+    const unavailable = document.createElement("p");
+    unavailable.className = "muted";
+    unavailable.textContent = "لا يوجد رابط مرفق بهذا الدرس حتى الآن.";
+    card.appendChild(unavailable);
+   }
+
+   lessonsList.appendChild(card);
+  });
+
+ } catch (error) {
+  console.error("Lessons loading error:", error);
+  lessonsStatus.textContent =
+   "تعذر تحميل الدروس. تأكد من اتصال الإنترنت وصلاحيات قاعدة البيانات.";
+  lessonsStatus.className = "note";
+ }
 }
 
 function showDashboard(profile, email) {
-  document.getElementById("hello").textContent =
-    "أهلًا يا " + (profile.name || "طالب تابع");
+ document.getElementById("hello").textContent =
+  "أهلًا يا " + (profile.name || "طالب تابع");
 
-  document.getElementById("stageText").textContent =
-    "المرحلة الدراسية: " + (profile.stage || "لم تُحدد");
+ document.getElementById("stageText").textContent =
+  "المرحلة الدراسية: " + (profile.stage || "لم تُحدد");
 
-  document.getElementById("emailText").textContent =
-    "البريد الإلكتروني: " + (email || profile.email || "");
+ document.getElementById("emailText").textContent =
+  "البريد الإلكتروني: " + (email || profile.email || "");
 
-  const status = profile.status || "pending";
-  const endDate = getSubscriptionEnd(profile);
-  const active = status === "active" &&
-    endDate !== null &&
-    endDate.getTime() > Date.now();
+ const status = profile.status || "pending";
+ const endDate = getSubscriptionEnd(profile);
+ const active = status === "active" &&
+  endDate !== null &&
+  endDate.getTime() > Date.now();
 
-  studentTools.classList.toggle("hide", !active);
+ studentTools.classList.toggle("hide", !active);
 
-  if (active) {
-    subscriptionNote.textContent =
-      "اشتراكك نشط حتى " +
-      endDate.toLocaleDateString("ar-EG") +
-      ". أهلًا بك في تابع!";
-    subscriptionNote.className = "note success";
-  } else if (status === "pending") {
-    subscriptionNote.textContent =
-      "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
-    subscriptionNote.className = "note";
+ if (active) {
+  subscriptionNote.textContent =
+   "اشتراكك نشط حتى " +
+   endDate.toLocaleDateString("ar-EG") +
+   ". أهلًا بك في تابع!";
+  subscriptionNote.className = "note success";
+  loadLessons(profile.stage);
+ } else {
+  lessonsList.replaceChildren();
+  lessonsStatus.textContent = "";
+  if (status === "pending") {
+   subscriptionNote.textContent =
+    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
   } else if (status === "stopped") {
-    subscriptionNote.textContent =
-      "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
-    subscriptionNote.className = "note";
+   subscriptionNote.textContent =
+    "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
   } else {
-    subscriptionNote.textContent =
-      "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
-    subscriptionNote.className = "note";
+   subscriptionNote.textContent =
+    "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
   }
+  subscriptionNote.className = "note";
+ }
 
-  welcome.classList.add("hide");
-  dashboard.classList.remove("hide");
-  window.scrollTo(0, 0);
+ welcome.classList.add("hide");
+ dashboard.classList.remove("hide");
+ window.scrollTo(0, 0);
 }
 
 function showLoginForm() {
-  isRegisterMode = false;
-  registerFields.classList.add("hide");
-  document.getElementById("formTitle").textContent = "مرحبًا بعودتك";
-  document.getElementById("formDescription").textContent =
-    "اكتب بيانات حسابك لتسجيل الدخول.";
-  mainButton.textContent = "تسجيل الدخول";
-  switchButton.textContent = "إنشاء حساب جديد";
-  document.getElementById("password").setAttribute("autocomplete", "current-password");
-  clearMessage();
+ isRegisterMode = false;
+ registerFields.classList.add("hide");
+ document.getElementById("formTitle").textContent = "مرحبًا بعودتك";
+ document.getElementById("formDescription").textContent =
+  "اكتب بيانات حسابك لتسجيل الدخول.";
+ mainButton.textContent = "تسجيل الدخول";
+ switchButton.textContent = "إنشاء حساب جديد";
+ document.getElementById("password").setAttribute("autocomplete", "current-password");
+ clearMessage();
 }
 
 function showRegisterForm() {
-  isRegisterMode = true;
-  registerFields.classList.remove("hide");
-  document.getElementById("formTitle").textContent = "ابدأ رحلتك مع تابع";
-  document.getElementById("formDescription").textContent =
-    "أنشئ حسابك علشان تتابع مشوارك الدراسي.";
-  mainButton.textContent = "إنشاء حساب جديد";
-  switchButton.textContent = "عندي حساب بالفعل – تسجيل الدخول";
-  document.getElementById("password").setAttribute("autocomplete", "new-password");
-  clearMessage();
+ isRegisterMode = true;
+ registerFields.classList.remove("hide");
+ document.getElementById("formTitle").textContent = "ابدأ رحلتك مع تابع";
+ document.getElementById("formDescription").textContent =
+  "أنشئ حسابك علشان تتابع مشوارك الدراسي.";
+ mainButton.textContent = "إنشاء حساب جديد";
+ switchButton.textContent = "عندي حساب بالفعل – تسجيل الدخول";
+ document.getElementById("password").setAttribute("autocomplete", "new-password");
+ clearMessage();
 }
 
 switchButton.addEventListener("click", () => {
-  if (isRegisterMode) showLoginForm();
-  else showRegisterForm();
+ if (isRegisterMode) showLoginForm();
+ else showRegisterForm();
 });
 
 mainButton.addEventListener("click", async () => {
-  clearMessage();
+ clearMessage();
 
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
+ const email = document.getElementById("email").value.trim().toLowerCase();
+ const password = document.getElementById("password").value;
 
-  if (!email || !password) {
-    showMessage("اكتب البريد الإلكتروني وكلمة المرور أولًا.");
-    return;
-  }
+ if (!email || !password) {
+  showMessage("اكتب البريد الإلكتروني وكلمة المرور أولًا.");
+  return;
+ }
 
-  if (password.length < 6) {
-    showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
-    return;
-  }
+ if (password.length < 6) {
+  showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
+  return;
+ }
 
-  setLoading(true);
+ setLoading(true);
 
-  try {
-    if (isRegisterMode) {
-      const name = document.getElementById("studentName").value.trim();
-      const stage = document.getElementById("stage").value;
+ try {
+  if (isRegisterMode) {
+   const name = document.getElementById("studentName").value.trim();
+   const stage = document.getElementById("stage").value;
 
-      if (name.length < 2 || !stage) {
-        showMessage("اكتب اسمك واختر مرحلتك الدراسية.");
-        setLoading(false);
-        return;
-      }
-
-      savingProfile = true;
-      const credential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = credential.user;
-
-      const profile = {
-        name: name,
-        stage: stage,
-        email: user.email,
-        status: "pending",
-        createdAt: serverTimestamp(),
-        createdBy: user.uid
-      };
-
-      await setDoc(doc(db, "students", user.uid), profile);
-      savingProfile = false;
-
-      showDashboard({
-        name,
-        stage,
-        status: "pending",
-        email: user.email
-      }, user.email);
-
-    } else {
-      const credential = await signInWithEmailAndPassword(auth, email, password);
-      const user = credential.user;
-      const profileSnap = await getDoc(doc(db, "students", user.uid));
-
-      if (!profileSnap.exists()) {
-        await signOut(auth);
-        showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
-        setLoading(false);
-        return;
-      }
-
-      showDashboard(profileSnap.data(), user.email);
-    }
-
-  } catch (error) {
-    savingProfile = false;
-
-    const errors = {
-      "auth/email-already-in-use": "البريد الإلكتروني مسجل بالفعل. اختار تسجيل الدخول.",
-      "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
-      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
-      "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-      "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
-      "auth/wrong-password": "كلمة المرور غير صحيحة.",
-      "auth/network-request-failed": "تأكد من اتصال الإنترنت وحاول مرة أخرى.",
-      "permission-denied": "قاعدة البيانات رفضت العملية. راجع قواعد Firestore."
-    };
-
-    showMessage(errors[error.code] ||
-      "حصلت مشكلة أثناء تنفيذ العملية. حاول مرة أخرى.");
-
-  } finally {
+   if (name.length < 2 || !stage) {
+    showMessage("اكتب اسمك واختر مرحلتك الدراسية.");
     setLoading(false);
+    return;
+   }
+
+   savingProfile = true;
+   const credential = await createUserWithEmailAndPassword(auth, email, password);
+   const user = credential.user;
+
+   const profile = {
+    name: name,
+    stage: stage,
+    email: user.email,
+    status: "pending",
+    createdAt: serverTimestamp(),
+    createdBy: user.uid
+   };
+
+   await setDoc(doc(db, "students", user.uid), profile);
+   savingProfile = false;
+
+   showDashboard({
+    name,
+    stage,
+    status: "pending",
+    email: user.email
+   }, user.email);
+
+  } else {
+   const credential = await signInWithEmailAndPassword(auth, email, password);
+   const user = credential.user;
+   const profileSnap = await getDoc(doc(db, "students", user.uid));
+
+   if (!profileSnap.exists()) {
+    await signOut(auth);
+    showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
+    setLoading(false);
+    return;
+   }
+
+   showDashboard(profileSnap.data(), user.email);
   }
+
+ } catch (error) {
+  savingProfile = false;
+
+  const errors = {
+   "auth/email-already-in-use": "البريد الإلكتروني مسجل بالفعل. اختار تسجيل الدخول.",
+   "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+   "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+   "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+   "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
+   "auth/wrong-password": "كلمة المرور غير صحيحة.",
+   "auth/network-request-failed": "تأكد من اتصال الإنترنت وحاول مرة أخرى.",
+   "permission-denied": "قاعدة البيانات رفضت العملية. راجع قواعد Firestore."
+  };
+
+  showMessage(errors[error.code] || "حصلت مشكلة أثناء تنفيذ العملية. حاول مرة أخرى.");
+
+ } finally {
+  setLoading(false);
+ }
 });
 
 document.getElementById("logoutButton").addEventListener("click", async () => {
-  await signOut(auth);
-  dashboard.classList.add("hide");
-  welcome.classList.remove("hide");
-  document.getElementById("password").value = "";
-  showRegisterForm();
-  window.scrollTo(0, 0);
+ await signOut(auth);
+ dashboard.classList.add("hide");
+ welcome.classList.remove("hide");
+ document.getElementById("password").value = "";
+ showRegisterForm();
+ window.scrollTo(0, 0);
 });
 
 onAuthStateChanged(auth, async (user) => {
-  if (savingProfile) return;
+ if (savingProfile) return;
 
-  if (!user) {
-    dashboard.classList.add("hide");
-    welcome.classList.remove("hide");
-    return;
+ if (!user) {
+  dashboard.classList.add("hide");
+  welcome.classList.remove("hide");
+  return;
+ }
+
+ try {
+  const profileSnap = await getDoc(doc(db, "students", user.uid));
+
+  if (profileSnap.exists()) {
+   showDashboard(profileSnap.data(), user.email);
+  } else {
+   await signOut(auth);
+   showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
   }
-
-  try {
-    const profileSnap = await getDoc(doc(db, "students", user.uid));
-
-    if (profileSnap.exists()) {
-      showDashboard(profileSnap.data(), user.email);
-    } else {
-      await signOut(auth);
-      showMessage("ملف الطالب غير موجود. تواصل مع الإدارة.");
-    }
-  } catch (error) {
-    showMessage("تعذر تحميل بيانات حسابك. تأكد من الإنترنت وقواعد Firestore.");
-  }
+ } catch (error) {
+  showMessage("تعذر تحميل بيانات حسابك. تأكد من الإنترنت وقواعد Firestore.");
+ }
 });
 </script>
 </body>
