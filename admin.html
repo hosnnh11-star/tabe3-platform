@@ -6,23 +6,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة تابع</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#f1f5f2;font-family:Arial,sans-serif;color:#173b30}
 header{background:#087b58;color:white;padding:22px;text-align:center}
-main{max-width:650px;margin:25px auto;padding:15px}
+main{max-width:750px;margin:25px auto;padding:15px}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
 input,select,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:16px}
 button{background:#087b58;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 .secondary{background:#555}
+.stop{background:#a33}
 .hidden{display:none}
-.student{padding:12px;border-bottom:1px solid #eee}
-#message{padding:10px;color:#a05b00}
+.student{padding:16px 0;border-bottom:1px solid #eee;line-height:1.9}
+.student button{width:auto;min-width:125px;padding:10px;margin:5px 3px}
+.status{display:inline-block;padding:4px 10px;border-radius:7px;font-size:13px;background:#fff3d8;color:#805800}
+.active{background:#e1f5e8;color:#17653d}
+.stopped{background:#ffe6e6;color:#a32929}
+#message{padding:10px;color:#a05b00;line-height:1.8}
+.small{font-size:13px;color:#718078}
 </style>
 </head>
 <body>
+
 <header>
 <h1>تابع | لوحة الإدارة</h1>
-<p>إدارة الطلاب والمتابعة</p>
+<p>إدارة الطلاب والاشتراكات والمتابعة</p>
 </header>
+
 <main>
 <section class="card" id="loginBox">
 <h2>دخول المدير</h2>
@@ -53,16 +63,18 @@ button{background:#087b58;color:white;border:0;font-weight:bold;cursor:pointer}
 </div>
 
 <div class="card">
-<h2>قائمة الطلاب</h2>
+<h2>قائمة الطلاب وإدارة الاشتراكات</h2>
+<p class="small">التفعيل لمدة 30 يومًا، ويُستخدم بعد مراجعة الاشتراك يدويًا.</p>
 <button id="refreshBtn">تحديث القائمة</button>
-<div id="studentsList">سجّل الدخول لعرض الطلاب.</div>
+<div id="studentsList">جاري تحميل الطلاب...</div>
 </div>
 </section>
+
 <p id="message"></p>
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
  getAuth,
@@ -76,7 +88,10 @@ import {
  collection,
  addDoc,
  getDocs,
- serverTimestamp
+ serverTimestamp,
+ updateDoc,
+ doc,
+ Timestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -96,7 +111,26 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const message = text => $("message").textContent = text;
 
-$("loginBtn").onclick = async () => {
+function formatDate(value){
+ if(!value) return "غير محدد";
+ const date = value.toDate ? value.toDate() : new Date(value);
+ return date.toLocaleDateString("ar-EG");
+}
+
+function statusInfo(data){
+ if(data.status === "active"){
+  if(data.subscriptionEnd && data.subscriptionEnd.toDate() < new Date()){
+   return {text:"منتهي",className:"status stopped"};
+  }
+  return {text:"مفعّل",className:"status active"};
+ }
+ if(data.status === "stopped"){
+  return {text:"موقوف",className:"status stopped"};
+ }
+ return {text:"في الانتظار",className:"status"};
+}
+
+$("loginBtn").onclick = async()=>{
  const email = $("email").value.trim();
  const password = $("password").value;
 
@@ -105,11 +139,15 @@ $("loginBtn").onclick = async () => {
   return;
  }
 
+ $("loginBtn").disabled = true;
+
  try{
   await signInWithEmailAndPassword(auth,email,password);
   message("تم تسجيل الدخول.");
  }catch(error){
   message("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.");
+ }finally{
+  $("loginBtn").disabled = false;
  }
 };
 
@@ -147,6 +185,7 @@ $("addBtn").onclick = async()=>{
    createdAt:serverTimestamp(),
    createdBy:user.uid
   });
+
   $("studentName").value="";
   $("studentStage").value="";
   message("تم حفظ الطالب بنجاح.");
@@ -158,10 +197,52 @@ $("addBtn").onclick = async()=>{
  }
 };
 
+async function activateStudent(studentId){
+ const confirmed = confirm("هل راجعت الاشتراك وتريد تفعيل الطالب لمدة 30 يومًا؟");
+ if(!confirmed) return;
+
+ try{
+  const start = new Date();
+  const end = new Date(start);
+  end.setDate(end.getDate()+30);
+
+  await updateDoc(doc(db,"students",studentId),{
+   status:"active",
+   subscriptionStart:Timestamp.fromDate(start),
+   subscriptionEnd:Timestamp.fromDate(end),
+   updatedAt:serverTimestamp()
+  });
+
+  message("تم تفعيل الاشتراك لمدة 30 يومًا.");
+  await loadStudents();
+ }catch(error){
+  message("تعذر تفعيل الطالب. راجع صلاحيات قاعدة البيانات.");
+ }
+}
+
+async function stopStudent(studentId){
+ const confirmed = confirm("هل تريد إيقاف هذا الطالب؟");
+ if(!confirmed) return;
+
+ try{
+  await updateDoc(doc(db,"students",studentId),{
+   status:"stopped",
+   updatedAt:serverTimestamp()
+  });
+
+  message("تم إيقاف الطالب.");
+  await loadStudents();
+ }catch(error){
+  message("تعذر إيقاف الطالب.");
+ }
+}
+
 async function loadStudents(){
+ const list = $("studentsList");
+ list.textContent="جاري تحميل الطلاب...";
+
  try{
   const snapshot = await getDocs(collection(db,"students"));
-  const list = $("studentsList");
   list.innerHTML="";
 
   if(snapshot.empty){
@@ -169,15 +250,42 @@ async function loadStudents(){
    return;
   }
 
-  snapshot.forEach(doc=>{
-   const data=doc.data();
-   const item=document.createElement("div");
+  snapshot.forEach(studentDoc=>{
+   const data = studentDoc.data();
+   const item = document.createElement("div");
    item.className="student";
-   item.textContent=(data.name||"بدون اسم")+" — "+(data.stage||"بدون مرحلة");
+
+   const name = document.createElement("b");
+   name.textContent=data.name || "بدون اسم";
+
+   const stage = document.createElement("div");
+   stage.textContent="المرحلة: "+(data.stage || "غير محددة");
+
+   const status = statusInfo(data);
+   const statusLabel = document.createElement("span");
+   statusLabel.className=status.className;
+   statusLabel.textContent=status.text;
+
+   const dates = document.createElement("div");
+   dates.className="small";
+   dates.textContent="بداية الاشتراك: "+formatDate(data.subscriptionStart)
+    +" | النهاية: "+formatDate(data.subscriptionEnd);
+
+   const activate = document.createElement("button");
+   activate.textContent="تفعيل 30 يومًا";
+   activate.onclick=()=>activateStudent(studentDoc.id);
+
+   const stop = document.createElement("button");
+   stop.className="stop";
+   stop.textContent="إيقاف الطالب";
+   stop.onclick=()=>stopStudent(studentDoc.id);
+
+   item.append(name,stage,statusLabel,dates,activate,stop);
    list.appendChild(item);
   });
+
  }catch(error){
-  message("تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.");
+  list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";
  }
 }
 
