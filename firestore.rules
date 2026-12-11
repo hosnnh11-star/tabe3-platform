@@ -212,7 +212,12 @@ service cloud.firestore {
         && request.resource.data.status == "pending"
         && request.resource.data.createdAt == request.time
         && exists(/databases/$(database)/documents/parents/$(request.auth.uid))
-        && get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionStatus != "active";
+        && (
+          !("subscriptionStatus" in get(/databases/$(database)/documents/parents/$(request.auth.uid)).data)
+          || get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionStatus != "active"
+          || !("subscriptionEnd" in get(/databases/$(database)/documents/parents/$(request.auth.uid)).data)
+          || get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionEnd <= request.time
+        );
       allow get, list: if isAdmin() || (signedIn() && resource.data.parentUid == request.auth.uid);
       allow update, delete: if isAdmin();
     }
