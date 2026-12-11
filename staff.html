@@ -27,7 +27,17 @@ button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{backgr
 <input id="password" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
 <button id="mainBtn">إرسال طلب الانضمام</button><button id="switchBtn" class="secondary">لدي حساب موظف بالفعل</button>
 </section>
-<section class="card hidden" id="profileBox"><h2>حالة حساب الموظف</h2><div id="profileText"></div><div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
+<section class="card hidden" id="profileBox"><h2>حالة حساب الموظف</h2><div id="profileText"></div>
+<div id="staffContentPanel" class="hidden">
+<h3>إرسال محتوى تعليمي للمراجعة</h3>
+<p class="small">هذه الأداة متاحة لموظفي قسم إدارة المحتوى المعتمدين فقط. النشر النهائي للإدارة.</p>
+<select id="scStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<input id="scSubject" placeholder="المادة"><input id="scTitle" placeholder="عنوان المحتوى">
+<select id="scType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
+<input id="scUrl" type="url" placeholder="رابط HTTPS اختياري"><textarea id="scBody" placeholder="الوصف أو نص المحتوى"></textarea>
+<button id="scSubmit">إرسال للمراجعة</button><p id="scMessage" class="small" role="status"></p>
+</div>
+<div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
 <p id="message"></p>
 </main>
 <script type="module">
@@ -71,6 +81,14 @@ async function showProfile(user){
   $("profileText").textContent="الاسم: "+(d.name||"—")+" | القسم: "+(d.department||"—")+" | الدور: "+(d.role==="supervisor"?"مشرف قسم":"موظف")+" | الحالة: "+(d.status||"—");
  }catch(e){$("profileText").textContent="تعذر تحميل حالة الحساب. راجع نشر قواعد Firestore.";}
 }
+
+$("scSubmit").onclick=async()=>{
+ const stage=$("scStage").value,subject=$("scSubject").value.trim(),title=$("scTitle").value.trim(),type=$("scType").value,url=$("scUrl").value.trim(),body=$("scBody").value.trim();
+ if(!stage||!subject||!title||(!url&&!body)){$("scMessage").textContent="أكمل البيانات المطلوبة.";return;}
+ if(url&&!/^https:\/\/\S+$/i.test(url)){$("scMessage").textContent="الرابط يجب أن يبدأ بـ https://";return;}
+ try{const profile=await getDoc(doc(db,"staff",auth.currentUser.uid));if(!profile.exists()||profile.data().status!=="active"||profile.data().department!=="إدارة المحتوى")throw new Error("هذه الصلاحية لقسم إدارة المحتوى المعتمد فقط.");await addDoc(collection(db,"learningContent"),{stage,subject,title,type,url,body,status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid,creatorRole:"staff"});$("scMessage").textContent="تم إرسال المحتوى للمراجعة. لا يمكن نشره من حساب الموظف.";$("scTitle").value="";$("scUrl").value="";$("scBody").value="";}
+ catch(e){$("scMessage").textContent="تعذر الإرسال: "+e.message;}
+};
 $("logoutBtn").onclick=async()=>{await signOut(auth);$("profileBox").classList.add("hidden");$("authBox").classList.remove("hidden");formMode(true);};
 onAuthStateChanged(auth,user=>{if(user&&!busy)showProfile(user);else if(!user){$("profileBox").classList.add("hidden");$("authBox").classList.remove("hidden");}});
 </script></body></html>
