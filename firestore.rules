@@ -204,8 +204,10 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         signedIn()
         && resource.data.assignedTo == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt"])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt","completedAt"])
         && request.resource.data.status in ["open","in_progress","done"]
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.status != "done" || request.resource.data.completedAt == request.time)
       );
       allow delete: if isAdmin();
     }
