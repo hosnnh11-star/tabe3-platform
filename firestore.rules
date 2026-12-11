@@ -257,6 +257,24 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+
+    match /communityPosts/{postId} {
+      allow create: if isActiveStudent()
+        && request.resource.data.keys().hasOnly(["studentUid","studentName","stage","text","status","createdAt"])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.studentName is string
+        && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 3
+        && request.resource.data.text.size() <= 600
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin()
+        || (isActiveStudent() && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+          && (resource.data.status == "published" || resource.data.studentUid == request.auth.uid));
+      allow update, delete: if isAdmin();
+    }
+
     // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
   }
 }
