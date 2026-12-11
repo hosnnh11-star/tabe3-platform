@@ -101,7 +101,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
  getFirestore,collection,addDoc,getDocs,updateDoc,doc,
- serverTimestamp,Timestamp
+ serverTimestamp,Timestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -378,8 +378,10 @@ async function approvePayment(requestId,data){
   requireAdmin();
   if(!data.studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
   const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await updateDoc(doc(db,"students",data.studentUid),{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-  await updateDoc(doc(db,"paymentRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  const batch=writeBatch(db);
+  batch.update(doc(db,"students",data.studentUid),{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
+  batch.update(doc(db,"paymentRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await batch.commit();
   message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
   await loadRequests();await loadStudents();
  }catch(e){message("تعذر اعتماد الطلب: "+e.message);}
