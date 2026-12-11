@@ -20,7 +20,11 @@ service cloud.firestore {
     function isLinkedParent(studentId) {
       return signedIn()
         && exists(/databases/$(database)/documents/parentLinks/$(request.auth.uid))
-        && get(/databases/$(database)/documents/parentLinks/$(request.auth.uid)).data.studentUid == studentId;
+        && get(/databases/$(database)/documents/parentLinks/$(request.auth.uid)).data.studentUid == studentId
+        && exists(/databases/$(database)/documents/parents/$(request.auth.uid))
+        && get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionStatus == "active"
+        && get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionEnd is timestamp
+        && get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionEnd > request.time;
     }
 
     function isActiveTeacherForStage(stage) {
