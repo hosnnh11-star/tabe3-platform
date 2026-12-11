@@ -198,6 +198,25 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    match /parentSubscriptionRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.parentUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["parentUid","amount","currency","paymentMethod","paymentReference","paymentDate","status","createdAt"])
+        && request.resource.data.amount == 25
+        && request.resource.data.currency == "EGP"
+        && request.resource.data.paymentMethod == "mobile_wallet"
+        && request.resource.data.paymentReference is string
+        && request.resource.data.paymentReference.size() >= 4
+        && request.resource.data.paymentReference.size() <= 80
+        && request.resource.data.paymentDate is string
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/parents/$(request.auth.uid))
+        && get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.subscriptionStatus != "active";
+      allow get, list: if isAdmin() || (signedIn() && resource.data.parentUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     match /parentLinks/{parentId} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == parentId);
       allow list, create, update, delete: if isAdmin();
