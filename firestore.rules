@@ -67,8 +67,8 @@ service cloud.firestore {
         || (isActiveStudent()
           && resource.data.status == "published"
           && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
-      allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(["stage","subject","title","type","url","body","status","createdAt","createdBy"])
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["stage","subject","title","type","url","body","status","createdAt","createdBy","creatorRole"])
         && validStage(request.resource.data.stage)
         && request.resource.data.subject is string
         && request.resource.data.subject.size() >= 2
@@ -80,7 +80,16 @@ service cloud.firestore {
         && request.resource.data.body is string
         && request.resource.data.status == "pending"
         && request.resource.data.createdAt == request.time
-        && request.resource.data.createdBy == request.auth.uid;
+        && request.resource.data.createdBy == request.auth.uid
+        && (
+          isAdmin()
+          || (request.resource.data.creatorRole == "teacher"
+            && request.resource.data.stage == get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage
+            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active")
+          || (request.resource.data.creatorRole == "staff"
+            && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
+            && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == "إدارة المحتوى")
+        );
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","publishedAt","reviewedBy"])
         && request.resource.data.status in ["pending","published","rejected"]
