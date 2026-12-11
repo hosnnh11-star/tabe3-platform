@@ -17,6 +17,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.subscriptionEnd > request.time;
     }
 
+    function isLinkedParent(studentId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/parentLinks/$(request.auth.uid))
+        && get(/databases/$(database)/documents/parentLinks/$(request.auth.uid)).data.studentUid == studentId;
+    }
+
     function validStage(stage) {
       return stage in [
         "أولى إعدادي",
@@ -45,7 +51,7 @@ service cloud.firestore {
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
 
-      allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId);
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId) || isLinkedParent(studentId);
       allow list: if isAdmin();
       allow update, delete: if isAdmin();
     }
@@ -89,6 +95,37 @@ service cloud.firestore {
 
       allow get, list: if isAdmin();
       allow update, delete: if isAdmin();
+    }
+
+    match /parents/{parentId} {
+      allow create: if signedIn()
+        && request.auth.uid == parentId
+        && request.resource.data.keys().hasOnly(["name", "email", "phone", "createdAt"])
+        && request.resource.data.name is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == parentId);
+      allow list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /parentRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.parentUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["parentUid", "parentName", "parentPhone", "studentName", "studentPhone", "status", "createdAt"])
+        && request.resource.data.parentName is string
+        && request.resource.data.parentPhone is string
+        && request.resource.data.studentName is string
+        && request.resource.data.studentPhone is string
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin() || (signedIn() && resource.data.parentUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /parentLinks/{parentId} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == parentId);
+      allow list, create, update, delete: if isAdmin();
     }
 
     // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
