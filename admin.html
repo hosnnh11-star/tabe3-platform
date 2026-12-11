@@ -180,7 +180,10 @@ onAuthStateChanged(auth,async user=>{
   await loadLessons();
   await loadRequests();
   await loadParentRequests();
-  await loadTeacherRequests();\n  await loadStaffRequests();\n  await loadStaffAssignees();\n  await loadStaffTasks();
+  await loadTeacherRequests();
+  await loadStaffRequests();
+  await loadStaffAssignees();
+  await loadStaffTasks();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -537,7 +540,8 @@ async function rejectStaff(requestId){
  catch(e){message("تعذر رفض الطلب: "+e.message);}
 }
 $("refreshStaffBtn").onclick=loadStaffRequests;
-\nasync function loadTeacherRequests(){
+
+async function loadTeacherRequests(){
  const list=$("teacherRequestsList");list.textContent="جاري تحميل طلبات المدرسين...";
  try{
   requireAdmin();const snap=await getDocs(collection(db,"teacherRequests"));list.replaceChildren();
