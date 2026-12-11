@@ -514,10 +514,12 @@ async function saveStudyTask(){
  }catch(e){message("تعذر نشر المهمة: "+e.message);}
 }
 async function loadStudyTasksAdmin(){
- const list=$("studyTasksAdminList");list.textContent="جاري تحميل المهام...";
+ const list=$("studyTasksAdminList");list.textContent="جاري تحميل المهام ونسب الإنجاز...";
  try{requireAdmin();const snap=await getDocs(collection(db,"studyTasks"));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مهام.";return;}
- snap.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";item.textContent=(x.stage||"")+" — "+(x.title||"")+(x.dueDate?" | "+x.dueDate:"");list.append(item);});
- }catch(e){list.textContent="تعذر تحميل المهام: "+e.message;}
+ const progressSnap=await getDocs(collection(db,"studentTaskProgress"));
+ const counts={};progressSnap.forEach(p=>{const x=p.data();if(x.done===true)counts[x.taskId]=(counts[x.taskId]||0)+1;});
+ snap.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=(x.stage||"")+" — "+(x.title||"");const info=document.createElement("p");info.className="small";info.textContent=(x.dueDate?"آخر موعد: "+x.dueDate+" | ":"")+"عدد الطلاب الذين أتموا المهمة: "+(counts[d.id]||0);item.append(title,info);list.append(item);});
+ }catch(e){list.textContent="تعذر تحميل المهام أو نسب الإنجاز: "+e.message;}
 }
 $("saveStudyTaskBtn").onclick=saveStudyTask;
 async function saveLiveSession(){
