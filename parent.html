@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c9a44c"><title>تابع | حساب ولي الأمر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:760px;margin:auto;padding:20px}header{color:#d7b45b;font-size:27px;font-weight:bold;padding:15px 0}.card{background:#1b1b1b;border:1px solid #514633;border-radius:17px;padding:22px;margin:16px 0}h1,h2{color:#d7b45b}p{line-height:1.9;color:#c9c0b0}label{display:block;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #655638;border-radius:9px;font-size:16px}button{width:100%;padding:14px;background:#c9a44c;color:#111;border:0;border-radius:9px;font-weight:bold;font-size:16px;margin-top:16px}.note{padding:14px;background:#29251d;border-radius:10px;line-height:1.9;margin-top:15px}.hide{display:none!important}.muted{font-size:13px;color:#aaa}
+</style></head><body><main class="wrap">
+<header>تابع | حساب ولي الأمر</header>
+<section class="card"><h1>اطمّن على مشوار ابنك الدراسي</h1><p>أنشئ حساب ولي الأمر، وسجّل بيانات الطالب. بعد مراجعة الإدارة وربط الحساب، ستتمكن من متابعة بيانات ابنك فقط.</p><p><b>اشتراك ولي الأمر: 25 جنيهًا.</b> لا يتم تفعيل المتابعة المدفوعة إلا بعد مراجعة الإدارة وتأكيد الدفع.</p></section>
+<section class="card" id="registerBox"><h2>إنشاء حساب ولي أمر</h2>
+<label>اسم ولي الأمر</label><input id="parentName" autocomplete="name" placeholder="الاسم بالكامل">
+<label>رقم موبايل ولي الأمر</label><input id="parentPhone" inputmode="tel" placeholder="01xxxxxxxxx">
+<label>اسم الطالب بالكامل</label><input id="studentName" placeholder="اسم الطالب كما سجّل في تابع">
+<label>رقم موبايل الطالب المسجل</label><input id="studentPhone" inputmode="tel" placeholder="رقم الطالب للتأكد من الحساب">
+<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+<label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+<button id="createBtn">إنشاء الحساب وإرسال طلب الربط</button><div id="message" class="note hide" role="status"></div>
+</section>
+<section class="card hide" id="accountBox"><h2 id="welcome">حساب ولي الأمر</h2><div id="status" class="note">جاري تحميل حالة الطلب...</div><div id="childInfo" class="note hide"></div><button id="logoutBtn">تسجيل الخروج</button></section>
+<p class="muted">خصوصية: لا يمكن للحساب الاطلاع على بيانات أي طالب آخر. ربط الطالب يتم بعد مراجعة الإدارة.</p>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getFirestore,doc,setDoc,getDoc,addDoc,collection,query,where,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+function say(t){$("message").textContent=t;$("message").classList.remove("hide")}
+$("createBtn").onclick=async()=>{const name=$("parentName").value.trim(),phone=$("parentPhone").value.trim(),child=$("studentName").value.trim(),childPhone=$("studentPhone").value.trim(),email=$("email").value.trim(),password=$("password").value;
+if(!name||!phone||!child||!childPhone||!email||password.length<6){say("راجع البيانات كاملة، وكلمة المرور لا تقل عن 6 أحرف.");return}
+$("createBtn").disabled=true;
+try{const cred=await createUserWithEmailAndPassword(auth,email,password),uid=cred.user.uid;
+await setDoc(doc(db,"parents",uid),{name,email,phone,createdAt:serverTimestamp()});
+await addDoc(collection(db,"parentRequests"),{parentUid:uid,parentName:name,parentPhone:phone,studentName:child,studentPhone:childPhone,status:"pending",createdAt:serverTimestamp()});
+$("registerBox").classList.add("hide");$("accountBox").classList.remove("hide");$("welcome").textContent="أهلًا يا "+name;$("status").textContent="تم إرسال طلب ربط ابنك. الإدارة ستراجع البيانات ثم تربط الحساب. لا تظهر بيانات الطالب قبل اعتماد الربط.";
+}catch(e){say("تعذر إنشاء الحساب أو إرسال الطلب: "+e.message+" — لو ظهرت مشكلة صلاحيات، يجب نشر قواعد Firestore أولًا.");$("createBtn").disabled=false}
+};
+onAuthStateChanged(auth,async user=>{if(!user)return; $("registerBox").classList.add("hide");$("accountBox").classList.remove("hide");try{const p=await getDoc(doc(db,"parents",user.uid));$("welcome").textContent="أهلًا يا "+(p.exists()?p.data().name:"ولي الأمر");const rq=await getDocs(query(collection(db,"parentRequests"),where("parentUid","==",user.uid)));let pending=!rq.empty; if(pending){const latest=rq.docs[rq.docs.length-1].data();$("status").textContent=latest.status==="approved"?"تمت مراجعة طلبك. جاري تحميل بيانات الطالب.":latest.status==="rejected"?"تم رفض الطلب. تواصل مع الإدارة لتصحيح البيانات.":"طلب الربط قيد المراجعة."}
+const link=await getDoc(doc(db,"parentLinks",user.uid));if(link.exists()){const student=await getDoc(doc(db,"students",link.data().studentUid));if(student.exists()){$("childInfo").classList.remove("hide");const d=student.data();$("childInfo").textContent="الطالب: "+(d.name||"—")+" | المرحلة: "+(d.stage||"—")+" | حالة الاشتراك: "+(d.status||"قيد المراجعة")+(d.subscriptionEnd&&d.subscriptionEnd.toDate?" | ينتهي: "+d.subscriptionEnd.toDate().toLocaleDateString("ar-EG"):"")}}
+}catch(e){$("status").textContent="تعذر تحميل حالة الحساب. تأكد من نشر قواعد Firestore الجديدة. "+e.message}});
+$("logoutBtn").onclick=()=>signOut(auth);
+</script></body></html>
