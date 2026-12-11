@@ -123,6 +123,14 @@ button:disabled{opacity:.5}
 <div id="attendanceReport">اختر التاريخ ثم اعرض التقرير.</div>
 </div>
 
+
+<div class="card">
+<h2>متابعة الطالب بالتفصيل</h2>
+<p class="small">اختر طالبًا لعرض إنجاز مهامه وسجل حضوره وحالة اشتراكه.</p>
+<select id="followupStudent"><option value="">اختر الطالب</option></select>
+<button id="loadStudentFollowupBtn" class="secondary">عرض ملف المتابعة</button>
+<div id="studentFollowupReport">اختر طالبًا لعرض تقريره.</div>
+</div>
 <div class="card">
 <h2>إضافة مهام للطلاب</h2>
 <select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
@@ -206,6 +214,7 @@ onAuthStateChanged(auth,async user=>{
   $("dashboard").classList.remove("hidden");
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
+  await populateFollowupStudents();
   await loadLessons();
   await loadRequests();
   await loadParentRequests();
@@ -331,6 +340,24 @@ function formatDate(value){
  if(!value)return "غير محدد";
  return value.toDate().toLocaleDateString("ar-EG");
 }
+
+async function populateFollowupStudents(){
+ const select=$("followupStudent");
+ try{requireAdmin();const snap=await getDocs(collection(db,"students"));select.replaceChildren(new Option("اختر الطالب",""));snap.forEach(d=>{const x=d.data();select.add(new Option((x.name||"طالب")+" — "+(x.stage||"مرحلة غير محددة"),d.id));});}
+ catch(e){$("studentFollowupReport").textContent="تعذر تحميل قائمة الطلاب: "+e.message;}
+}
+async function loadStudentFollowup(){
+ const uid=$("followupStudent").value,box=$("studentFollowupReport");if(!uid){box.textContent="اختر طالبًا أولًا.";return;}box.textContent="جاري إعداد تقرير الطالب...";
+ try{requireAdmin();const studentSnap=await getDoc(doc(db,"students",uid));if(!studentSnap.exists())throw new Error("بيانات الطالب غير موجودة.");const student=studentSnap.data();
+ const [tasksSnap,progressSnap,attendanceSnap]=await Promise.all([getDocs(query(collection(db,"studyTasks"),where("stage","==",student.stage),where("status","==","published"))),getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",uid))),getDocs(query(collection(db,"attendance"),where("studentUid","==",uid)))]);
+ const completed=new Set();progressSnap.forEach(d=>{const x=d.data();if(x.done===true)completed.add(x.taskId);});const done=tasksSnap.docs.filter(t=>completed.has(t.id)).length;const days=[];attendanceSnap.forEach(d=>days.push(d.data().day));days.sort().reverse();box.replaceChildren();
+ const line=(label,value)=>{const p=document.createElement("p");p.className="item";p.textContent=label+": "+value;box.append(p);};const end=student.subscriptionEnd&&typeof student.subscriptionEnd.toDate==="function"?student.subscriptionEnd.toDate().toLocaleDateString("ar-EG"):"غير محدد";
+ line("اسم الطالب",student.name||"—");line("المرحلة",student.stage||"—");line("حالة الحساب",student.status||"غير محددة");line("نهاية الاشتراك",end);line("إنجاز المهام",done+" من "+tasksSnap.size);line("أيام الحضور المسجلة",attendanceSnap.size);
+ const h=document.createElement("h3");h.textContent="آخر أيام الحضور";box.append(h);const p=document.createElement("p");p.className="small";p.textContent=days.slice(0,10).join("، ")||"لا يوجد حضور مسجل.";box.append(p);
+ const th=document.createElement("h3");th.textContent="المهام المنشورة للمرحلة";box.append(th);tasksSnap.forEach(t=>{const x=t.data(),item=document.createElement("p");item.className="item";item.textContent=(completed.has(t.id)?"✓ ":"○ ")+(x.title||"مهمة");box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل تقرير الطالب: "+e.message;}
+}
+$("loadStudentFollowupBtn").onclick=loadStudentFollowup;
 
 async function loadStudents(){
  const list=$("studentsList");
