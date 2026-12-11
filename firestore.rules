@@ -31,6 +31,9 @@ service cloud.firestore {
       return signedIn()
         && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
         && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"
+        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.subscriptionStatus == "active"
+        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.subscriptionEnd is timestamp
+        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.subscriptionEnd > request.time
         && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == stage;
     }
 
@@ -97,8 +100,7 @@ service cloud.firestore {
         && (
           isAdmin()
           || (request.resource.data.creatorRole == "teacher"
-            && request.resource.data.stage == get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage
-            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active")
+            && isActiveTeacherForStage(request.resource.data.stage))
           || (request.resource.data.creatorRole == "staff"
             && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
             && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == "إدارة المحتوى")
@@ -330,9 +332,7 @@ service cloud.firestore {
         && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
         && ((isAdmin() && request.resource.data.creatorRole == "admin" && request.resource.data.status == "published")
           || (request.resource.data.creatorRole == "teacher" && request.resource.data.status == "pending"
-            && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
-            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"
-            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == request.resource.data.stage));
+            && isActiveTeacherForStage(request.resource.data.stage)));
       allow get, list: if isAdmin() || (isActiveStudent() && resource.data.status == "published"
         && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","reviewedBy","publishedAt"])
@@ -481,8 +481,7 @@ service cloud.firestore {
       ) || (
         signedIn()
         && request.resource.data.keys().hasOnly(["recipientUid","recipientRole","title","body","type","stage","relatedId","read","createdAt","createdBy"])
-        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"
+        && isActiveTeacherForStage(request.resource.data.stage)
         && request.resource.data.recipientRole == "student"
         && request.resource.data.type == "grade_update"
         && request.resource.data.stage == get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage
