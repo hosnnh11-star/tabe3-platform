@@ -85,6 +85,12 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>طلبات انضمام المدرسين</h2>
+<button id="refreshTeachersBtn" class="secondary">تحديث طلبات المدرسين</button>
+<div id="teacherRequestsList">جاري تحميل الطلبات...</div>
+</div>
+
+<div class="card">
 <h2>طلبات حسابات أولياء الأمور</h2>
 <p class="small">راجع بيانات ولي الأمر وتأكد من هوية الطالب قبل إدخال معرّف حسابه واعتماد الربط.</p>
 <button id="refreshParentsBtn" class="secondary">تحديث طلبات أولياء الأمور</button>
@@ -156,6 +162,7 @@ onAuthStateChanged(auth,async user=>{
   await loadLessons();
   await loadRequests();
   await loadParentRequests();
+  await loadTeacherRequests();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -449,6 +456,41 @@ async function rejectParentRequest(requestId){
  }catch(e){message("تعذر رفض الطلب: "+e.message);}
 }
 $("refreshParentsBtn").onclick=loadParentRequests;
+
+async function loadTeacherRequests(){
+ const list=$("teacherRequestsList");list.textContent="جاري تحميل طلبات المدرسين...";
+ try{
+  requireAdmin();const snap=await getDocs(collection(db,"teacherRequests"));list.replaceChildren();
+  const pending=[];snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
+  if(!pending.length){list.textContent="لا توجد طلبات مدرسين معلقة.";return;}
+  pending.forEach(({id,data})=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("b");title.textContent=data.name||"مدرس بدون اسم";
+   const details=document.createElement("div");details.textContent="المادة: "+(data.subject||"—")+" | المرحلة: "+(data.stage||"—")+" | الهاتف: "+(data.phone||"—")+" | البريد: "+(data.email||"—");
+   const uid=document.createElement("div");uid.className="small";uid.textContent="Teacher UID: "+(data.teacherUid||"—");
+   const approve=document.createElement("button");approve.textContent="اعتماد حساب المدرس";approve.onclick=()=>approveTeacher(id,data);
+   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectTeacher(id);
+   item.append(title,details,uid,approve,reject);list.append(item);
+  });
+ }catch(e){list.textContent="تعذر تحميل طلبات المدرسين: "+e.message;}
+}
+async function approveTeacher(requestId,data){
+ if(!confirm("هل راجعت بيانات المدرس وتريد اعتماد حسابه؟ اعتماد الحساب لا يعني تحصيل رسوم اشتراك المدرس."))return;
+ try{
+  requireAdmin();if(!data.teacherUid)throw new Error("معرّف حساب المدرس غير موجود.");
+  const batch=writeBatch(db);
+  batch.update(doc(db,"teachers",data.teacherUid),{status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  batch.update(doc(db,"teacherRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await batch.commit();message("تم اعتماد حساب المدرس. راجع تفاصيل الاشتراك بشكل منفصل.");await loadTeacherRequests();
+ }catch(e){message("تعذر اعتماد المدرس: "+e.message);}
+}
+async function rejectTeacher(requestId){
+ if(!confirm("هل تريد رفض طلب المدرس؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"teacherRequests",requestId),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم رفض طلب المدرس.");await loadTeacherRequests();}
+ catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshTeachersBtn").onclick=loadTeacherRequests;
+
 
 
 </script>
