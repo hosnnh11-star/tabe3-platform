@@ -759,9 +759,43 @@ async function loadStaffAssignees(){
 }
 async function loadStaffTasks(){
  const list=$("staffTasksList");list.textContent="جاري تحميل التكليفات...";
- try{requireAdmin();const snap=await getDocs(collection(db,"staffTasks"));list.replaceChildren();
- if(snap.empty){list.textContent="لا توجد تكليفات بعد.";return;}
- snap.forEach(d=>{const x=d.data();const item=document.createElement("div");item.className="item";const b=document.createElement("b");b.textContent=x.title||"مهمة";const p=document.createElement("div");p.textContent=(x.description||"")+" | الحالة: "+(x.status||"مفتوحة")+" | الموظف: "+(x.assignedTo||"");item.append(b,p);list.append(item);});
+ try{
+  requireAdmin();
+  const [tasksSnap,staffSnap]=await Promise.all([getDocs(collection(db,"staffTasks")),getDocs(collection(db,"staff"))]);
+  const names=new Map();staffSnap.forEach(d=>{const x=d.data();names.set(d.id,{name:x.name||"موظف",department:x.department||"قسم غير محدد"});});
+  const tasks=tasksSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  list.replaceChildren();
+  const followups=tasks.filter(x=>x.taskType==="followup");
+  const summary=document.createElement("p");summary.className="small";
+  summary.textContent="إجمالي التكليفات: "+tasks.length+" | حالات متابعة الطلاب: "+followups.length+" | مكتملة: "+followups.filter(x=>x.status==="done").length+" | قيد التنفيذ: "+followups.filter(x=>x.status==="in_progress").length+" | لم تبدأ: "+followups.filter(x=>x.status!=="done"&&x.status!=="in_progress").length;
+  list.append(summary);
+  const filter=document.createElement("select");
+  [["all","كل التكليفات"],["followup","متابعة الطلاب فقط"],["other","التكليفات الأخرى"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;filter.append(o);});
+  const results=document.createElement("div");list.append(filter,results);
+  const render=()=>{
+   results.replaceChildren();
+   const shown=tasks.filter(x=>filter.value==="all"||(filter.value==="followup"?x.taskType==="followup":x.taskType!=="followup"));
+   if(!shown.length){results.textContent="لا توجد تكليفات في هذا التصنيف.";return;}
+   shown.forEach(x=>{
+    const item=document.createElement("div");item.className="item";
+    const b=document.createElement("b");b.textContent=x.title||"مهمة";
+    const person=names.get(x.assignedTo)||{name:"موظف غير معروف",department:"—"};
+    const statusLabels={open:"لم تبدأ",in_progress:"قيد التنفيذ",done:"مكتملة"};
+    const details=document.createElement("p");details.className="small";
+    details.textContent="المسؤول: "+person.name+" — "+person.department+" | الحالة: "+(statusLabels[x.status]||x.status||"غير محددة");
+    item.append(b,details);
+    if(x.taskType==="followup"){
+     const student=document.createElement("p");student.textContent="الطالب: "+(x.studentName||"—")+" | المرحلة: "+(x.studentStage||"—");
+     const reason=document.createElement("p");reason.className="small";reason.textContent="سبب المتابعة: "+(x.alertReason||"غير محدد");
+     item.append(student,reason);
+    }
+    const created=document.createElement("p");created.className="small";created.textContent="تاريخ الإسناد: "+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("ar-EG"):"غير متاح");
+    item.append(created);
+    if(x.completedAt?.toDate){const done=document.createElement("p");done.className="small";done.textContent="تاريخ الإنجاز: "+x.completedAt.toDate().toLocaleString("ar-EG");item.append(done);}
+    results.append(item);
+   });
+  };
+  filter.onchange=render;render();
  }catch(e){list.textContent="تعذر تحميل التكليفات: "+e.message;}
 }
 $("createStaffTaskBtn").onclick=async()=>{
