@@ -65,7 +65,9 @@ service cloud.firestore {
 
     match /lessons/{lessonId} {
       allow read: if isAdmin()
-        || (isActiveStudent() && resource.data.status == "published");
+        || (isActiveStudent()
+          && resource.data.status == "published"
+          && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
       allow create, update, delete: if isAdmin();
     }
 
