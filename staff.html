@@ -37,7 +37,7 @@ button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{backgr
 <input id="scUrl" type="url" placeholder="رابط HTTPS اختياري"><textarea id="scBody" placeholder="الوصف أو نص المحتوى"></textarea>
 <button id="scSubmit">إرسال للمراجعة</button><p id="scMessage" class="small" role="status"></p>
 </div>
-<div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
+<div id="staffNotifications" class="item"><h3>إشعارات التكليفات</h3><button id="refreshStaffNotifications" class="secondary">تحديث الإشعارات</button><div id="staffNotificationsList">سجّل الدخول لعرض إشعاراتك.</div></div><div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
 <p id="message"></p>
 </main>
 <script type="module">
@@ -65,6 +65,25 @@ $("mainBtn").onclick=async()=>{
  }catch(e){say("تعذر تنفيذ العملية: "+(e.code==="auth/email-already-in-use"?"البريد مسجل بالفعل؛ سجّل الدخول.":e.message));}
  finally{busy=false;$("mainBtn").disabled=false;}
 };
+async function loadStaffNotifications(uid){
+ const box=$("staffNotificationsList");box.textContent="جاري تحميل الإشعارات...";
+ try{
+  const snap=await getDocs(query(collection(db,"notifications"),where("recipientUid","==",uid)));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  box.replaceChildren();
+  if(!rows.length){box.textContent="لا توجد إشعارات جديدة.";return;}
+  rows.slice(0,30).forEach(n=>{
+   const item=document.createElement("div");item.style.cssText="padding:10px 0;border-bottom:1px solid #514633";
+   const title=document.createElement("b");title.textContent=n.title||"إشعار";
+   const body=document.createElement("p");body.className="small";body.textContent=n.body||"";
+   const state=document.createElement("p");state.className="small";state.textContent=n.read?"مقروء":"جديد";
+   item.append(title,body,state);
+   if(!n.read){const btn=document.createElement("button");btn.className="secondary";btn.textContent="تعليم كمقروء";btn.onclick=async()=>{btn.disabled=true;try{await updateDoc(doc(db,"notifications",n.id),{read:true,readAt:serverTimestamp()});state.textContent="مقروء";}catch(e){btn.disabled=false;say("تعذر تحديث الإشعار: "+e.message);}};item.append(btn);}
+   box.append(item);
+  });
+ }catch(e){box.textContent="تعذر تحميل الإشعارات. تأكد من نشر قواعد Firestore.";}
+}
+$("refreshStaffNotifications").onclick=()=>{if(auth.currentUser)loadStaffNotifications(auth.currentUser.uid);};
 async function loadMyTasks(uid){
  const list=$("myTasksList");list.textContent="جاري تحميل المهام...";
  try{const q=query(collection(db,"staffTasks"),where("assignedTo","==",uid));const snap=await getDocs(q);list.replaceChildren();if(snap.empty){list.textContent="لا توجد مهام مسندة إليك حاليًا.";return;}
@@ -79,7 +98,10 @@ async function showProfile(user){
   if(!snap.exists()){$("profileText").textContent="طلبك قيد المراجعة أو لم يتم اعتماده بعد. لا توجد صلاحيات مفعّلة.";return;}
   const d=snap.data();
   $("staffContentPanel").classList.toggle("hidden",d.status!=="active"||d.department!=="إدارة المحتوى");
+  $("myTasks").classList.toggle("hidden",d.status!=="active");
+  $("staffNotifications").classList.toggle("hidden",d.status!=="active");
   $("profileText").textContent="الاسم: "+(d.name||"—")+" | القسم: "+(d.department||"—")+" | الدور: "+(d.role==="supervisor"?"مشرف قسم":"موظف")+" | الحالة: "+(d.status||"—");
+  if(d.status==="active"){await Promise.all([loadMyTasks(user.uid),loadStaffNotifications(user.uid)]);}
  }catch(e){$("profileText").textContent="تعذر تحميل حالة الحساب. راجع نشر قواعد Firestore.";}
 }
 
