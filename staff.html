@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010"><title>تابع | بوابة الموظفين</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}
+header{padding:25px;text-align:center;background:#c9a44c;color:#111}main{max-width:620px;margin:22px auto;padding:14px}
+.card{background:#1b1b1b;border:1px solid #514633;border-radius:16px;padding:20px;margin-bottom:16px}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;font-size:16px}
+input,select{background:#292929;color:#f5f0e4;border:1px solid #514633}
+button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{background:#393226;color:#f5f0e4}
+.small{color:#b8ad98;font-size:13px;line-height:1.8}.hidden{display:none}#message{line-height:1.9}
+</style></head><body>
+<header><h1>تابع | بوابة الموظفين</h1><p>طلب الانضمام ومتابعة حالة الحساب</p></header>
+<main>
+<section class="card" id="authBox">
+<h2 id="formTitle">طلب انضمام للفريق</h2>
+<p class="small">تقديم الطلب لا يمنح صلاحيات تلقائيًا. الإدارة وحدها تحدد القسم والدور بعد المراجعة.</p>
+<div id="registerFields">
+<input id="name" placeholder="الاسم بالكامل" autocomplete="name">
+<input id="phone" placeholder="رقم الهاتف" inputmode="tel">
+<label>القسم الذي تفضّل العمل به (للمراجعة فقط)</label>
+<select id="requestedDepartment"><option>خدمة العملاء</option><option>المتابعة التعليمية</option><option>التسويق</option><option>إدارة المحتوى</option><option>الإشراف العام</option></select>
+</div>
+<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+<input id="password" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
+<button id="mainBtn">إرسال طلب الانضمام</button><button id="switchBtn" class="secondary">لدي حساب موظف بالفعل</button>
+</section>
+<section class="card hidden" id="profileBox"><h2>حالة حساب الموظف</h2><div id="profileText"></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
+<p id="message"></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let registerMode=true,busy=false;
+function say(t){$("message").textContent=t;}
+function formMode(value){registerMode=value;$("registerFields").classList.toggle("hidden",!value);$("formTitle").textContent=value?"طلب انضمام للفريق":"دخول الموظف";$("mainBtn").textContent=value?"إرسال طلب الانضمام":"تسجيل الدخول";$("switchBtn").textContent=value?"لدي حساب موظف بالفعل":"تقديم طلب انضمام";say("");}
+$("switchBtn").onclick=()=>formMode(!registerMode);
+$("mainBtn").onclick=async()=>{
+ if(busy)return;const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ if(!email||password.length<6){say("اكتب البريد وكلمة مرور لا تقل عن 6 أحرف.");return;}
+ busy=true;$("mainBtn").disabled=true;
+ try{
+  if(registerMode){
+   const name=$("name").value.trim(),phone=$("phone").value.trim(),requestedDepartment=$("requestedDepartment").value;
+   if(name.length<2||phone.length<7){say("أكمل الاسم ورقم الهاتف.");return;}
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await addDoc(collection(db,"staffRequests"),{staffUid:cred.user.uid,name,phone,email:cred.user.email,requestedDepartment,status:"pending",createdAt:serverTimestamp()});
+   say("تم إرسال طلبك. انتظر مراجعة الإدارة وتحديد القسم والصلاحية.");
+  }else{await signInWithEmailAndPassword(auth,email,password);await showProfile(auth.currentUser);}
+ }catch(e){say("تعذر تنفيذ العملية: "+(e.code==="auth/email-already-in-use"?"البريد مسجل بالفعل؛ سجّل الدخول.":e.message));}
+ finally{busy=false;$("mainBtn").disabled=false;}
+};
+async function showProfile(user){
+ if(!user)return;
+ $("authBox").classList.add("hidden");$("profileBox").classList.remove("hidden");
+ try{
+  const snap=await getDoc(doc(db,"staff",user.uid));
+  if(!snap.exists()){$("profileText").textContent="طلبك قيد المراجعة أو لم يتم اعتماده بعد. لا توجد صلاحيات مفعّلة.";return;}
+  const d=snap.data();
+  $("profileText").textContent="الاسم: "+(d.name||"—")+" | القسم: "+(d.department||"—")+" | الدور: "+(d.role==="supervisor"?"مشرف قسم":"موظف")+" | الحالة: "+(d.status||"—");
+ }catch(e){$("profileText").textContent="تعذر تحميل حالة الحساب. راجع نشر قواعد Firestore.";}
+}
+$("logoutBtn").onclick=async()=>{await signOut(auth);$("profileBox").classList.add("hidden");$("authBox").classList.remove("hidden");formMode(true);};
+onAuthStateChanged(auth,user=>{if(user&&!busy)showProfile(user);else if(!user){$("profileBox").classList.add("hidden");$("authBox").classList.remove("hidden");}});
+</script></body></html>
