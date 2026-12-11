@@ -21,7 +21,7 @@ button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{backgr
 <input id="name" placeholder="الاسم بالكامل" autocomplete="name">
 <input id="phone" placeholder="رقم الهاتف" inputmode="tel">
 <label>القسم الذي تفضّل العمل به (للمراجعة فقط)</label>
-<select id="requestedDepartment"><option>خدمة العملاء</option><option>المتابعة التعليمية</option><option>التسويق</option><option>إدارة المحتوى</option><option>الإشراف العام</option></select>
+<select id="requestedDepartment"><option>خدمة العملاء</option><option>المتابعة التعليمية</option><option>الدعم والإرشاد</option><option>التسويق</option><option>إدارة المحتوى</option><option>الإشراف العام</option></select>
 </div>
 <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
 <input id="password" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
@@ -97,24 +97,30 @@ async function loadMyTasks(uid){
  }catch(e){list.textContent="تعذر تحميل مهامك. راجع قواعد Firestore.";}}
 
 async function loadDepartmentSupport(uid,department){
- const box=$("deptSupportList");box.textContent="جاري تحميل طلبات القسم...";
+ const box=$("deptSupportList");box.textContent="جاري تحميل محادثات القسم...";
  try{
-  const q=query(collection(db,"supportTickets"),where("assignedDepartment","==",department));
-  const snap=await getDocs(q);box.replaceChildren();
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  if(!rows.length){box.textContent="لا توجد طلبات محوّلة لقسمك حاليًا.";return;}
+  const [ticketSnap,messageSnap]=await Promise.all([
+   getDocs(query(collection(db,"supportTickets"),where("assignedDepartment","==",department))),
+   getDocs(query(collection(db,"supportMessages"),where("assignedDepartment","==",department)))
+  ]);
+  box.replaceChildren();
+  const messages=messageSnap.docs.map(d=>d.data());
+  const rows=ticketSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لا توجد محادثات محوّلة لقسمك حاليًا.";return;}
   rows.forEach(x=>{
-   const item=document.createElement("div");item.style.cssText="padding:12px 0;border-bottom:1px solid #514633";
-   const title=document.createElement("b");title.textContent=x.subject;
-   const meta=document.createElement("p");meta.className="small";meta.textContent="التصنيف: "+x.category+" | الحالة: "+x.status;
-   const body=document.createElement("p");body.textContent=x.message;
-   const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رد القسم";reply.value=x.staffReply||"";
-   const state=document.createElement("select");[["open","جديد"],["in_progress","قيد المراجعة"],["answered","تم الرد"],["closed","مغلق"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;state.append(o)});state.value=x.status||"open";
-   const save=document.createElement("button");save.textContent="حفظ الرد";
-   save.onclick=async()=>{try{save.disabled=true;await updateDoc(doc(db,"supportTickets",x.id),{staffReply:reply.value.trim(),status:state.value,staffRepliedBy:uid,staffRepliedAt:serverTimestamp(),updatedAt:serverTimestamp()});say("تم حفظ رد القسم.");await loadDepartmentSupport(uid,department);}catch(e){say("تعذر حفظ الرد: "+e.message);save.disabled=false;}};
-   item.append(title,meta,body,reply,state,save);if(x.adminReply){const a=document.createElement("p");a.className="small";a.textContent="رد الإدارة: "+x.adminReply;item.append(a);}box.append(item);
+   const item=document.createElement("div");item.style.cssText="padding:14px 0;border-bottom:1px solid #514633";
+   const title=document.createElement("b");title.textContent=x.subject||"محادثة دعم";
+   const meta=document.createElement("p");meta.className="small";meta.textContent="التصنيف: "+(x.category==="wellbeing"?"دعم ومساندة":x.category)+" | الحالة: "+x.status;
+   const transcript=document.createElement("div");transcript.style.cssText="background:#211e19;border-radius:12px;padding:10px;margin:8px 0";
+   const first=document.createElement("p");first.className="small";first.textContent="الرسالة الأولى من صاحب الحساب: "+x.message;transcript.append(first);
+   messages.filter(m=>m.ticketId===x.id).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(m=>{const p=document.createElement("p");p.className="small";p.textContent=(m.senderRole==="staff"?"رد القسم: ":m.senderRole==="admin"?"رد الإدارة: ":"رسالة صاحب الحساب: ")+m.text;transcript.append(p);});
+   const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رسالتك في المحادثة";
+   const state=document.createElement("select");[["open","بانتظار الفريق"],["in_progress","قيد المتابعة"],["answered","تم الرد"],["closed","مغلقة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;state.append(o)});state.value=x.status||"open";
+   const save=document.createElement("button");save.textContent="إرسال الرد";
+   save.onclick=async()=>{const value=reply.value.trim();if(!value){say("اكتب رسالة قبل الإرسال.");return;}try{save.disabled=true;await addDoc(collection(db,"supportMessages"),{ticketId:x.id,ownerUid:x.ownerUid,studentUid:x.studentUid,assignedDepartment:x.assignedDepartment,senderUid:uid,senderRole:"staff",text:value,createdAt:serverTimestamp()});await updateDoc(doc(db,"supportTickets",x.id),{staffReply:value,status:state.value,staffRepliedBy:uid,staffRepliedAt:serverTimestamp(),updatedAt:serverTimestamp()});say("تم إرسال ردك في المحادثة.");await loadDepartmentSupport(uid,department);}catch(e){say("تعذر إرسال الرد: "+e.message);save.disabled=false;}};
+   item.append(title,meta,transcript,reply,state,save);box.append(item);
   });
- }catch(e){box.textContent="تعذر تحميل طلبات القسم: "+e.message;}
+ }catch(e){box.textContent="تعذر تحميل محادثات القسم: "+e.message;}
 }
 $("refreshDeptSupport").onclick=()=>{if(auth.currentUser)getDoc(doc(db,"staff",auth.currentUser.uid)).then(s=>s.exists()&&loadDepartmentSupport(auth.currentUser.uid,s.data().department));};
 
