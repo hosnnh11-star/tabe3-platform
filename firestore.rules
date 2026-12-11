@@ -223,9 +223,15 @@ service cloud.firestore {
     }
 
     match /studentTaskProgress/{progressId} {
-      allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow get: if isAdmin() || (signedIn() && progressId.matches(request.auth.uid + "_.*"));
+      allow list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
       allow create: if isActiveStudent()
         && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.taskId is string
+        && progressId == request.auth.uid + "_" + request.resource.data.taskId
+        && exists(/databases/$(database)/documents/studyTasks/$(request.resource.data.taskId))
+        && get(/databases/$(database)/documents/studyTasks/$(request.resource.data.taskId)).data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+        && get(/databases/$(database)/documents/studyTasks/$(request.resource.data.taskId)).data.status == "published"
         && request.resource.data.keys().hasOnly(["studentUid","taskId","done","completedAt"])
         && request.resource.data.done == true
         && request.resource.data.completedAt == request.time;
