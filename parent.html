@@ -17,13 +17,14 @@
 <label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
 <button id="createBtn">إنشاء الحساب وإرسال طلب الربط</button><div id="message" class="note hide" role="status"></div>
 </section>
-<section class="card hide" id="accountBox"><h2 id="welcome">حساب ولي الأمر</h2><div id="status" class="note">جاري تحميل حالة الطلب...</div><div id="childInfo" class="note hide"></div><section id="childReport" class="hide"><h2>متابعة الابن الدراسية</h2><div id="reportSummary" class="note">جاري تحميل التقرير...</div><h3>نتائج الواجبات</h3><div id="parentGrades" class="note">جاري تحميل النتائج...</div><h3>المهام اليومية</h3><div id="parentTasks" class="note"></div><h3>الحضور</h3><div id="parentAttendance" class="note"></div><p class="muted">يعرض هذا التقرير بيانات الحساب المرتبط فقط، وقد تتأخر النتائج حتى يسجل الطالب إنجازه أو يصحح المدرس الواجب.</p></section><button id="logoutBtn">تسجيل الخروج</button></section>
+<section class="card hide" id="accountBox"><section class="card"><h2>🔔 إشعارات ولي الأمر</h2><p class="muted">التنبيهات المرسلة إلى حسابك من إدارة تابع.</p><div id="parentNotifications">جاري تحميل الإشعارات...</div></section>
+<h2 id="welcome">حساب ولي الأمر</h2><div id="status" class="note">جاري تحميل حالة الطلب...</div><div id="childInfo" class="note hide"></div><section id="childReport" class="hide"><h2>متابعة الابن الدراسية</h2><div id="reportSummary" class="note">جاري تحميل التقرير...</div><h3>نتائج الواجبات</h3><div id="parentGrades" class="note">جاري تحميل النتائج...</div><h3>المهام اليومية</h3><div id="parentTasks" class="note"></div><h3>الحضور</h3><div id="parentAttendance" class="note"></div><p class="muted">يعرض هذا التقرير بيانات الحساب المرتبط فقط، وقد تتأخر النتائج حتى يسجل الطالب إنجازه أو يصحح المدرس الواجب.</p></section><button id="logoutBtn">تسجيل الخروج</button></section>
 <p class="muted">خصوصية: لا يمكن للحساب الاطلاع على بيانات أي طالب آخر. ربط الطالب يتم بعد مراجعة الإدارة.</p>
 </main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import{getFirestore,doc,setDoc,getDoc,addDoc,collection,query,where,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import{getFirestore,doc,setDoc,getDoc,addDoc,updateDoc,collection,query,where,getDocs,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"});
 const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 function say(t){$("message").textContent=t;$("message").classList.remove("hide")}
@@ -41,4 +42,16 @@ const link=await getDoc(doc(db,"parentLinks",user.uid));if(link.exists()){const 
 }catch(e){$("status").textContent="تعذر تحميل حالة الحساب. تأكد من نشر قواعد Firestore الجديدة. "+e.message}});
 async function loadParentReport(studentUid,student){const summary=$("reportSummary"),grades=$("parentGrades"),tasks=$("parentTasks"),attendance=$("parentAttendance");summary.textContent="جاري تحميل الملخص...";try{const [progressSnap,attendanceSnap,submissionSnap]=await Promise.all([getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",studentUid))),getDocs(query(collection(db,"attendance"),where("studentUid","==",studentUid))),getDocs(query(collection(db,"assignmentSubmissions"),where("studentUid","==",studentUid)))]);const done=progressSnap.docs.filter(x=>x.data().done===true).length;const end=student.subscriptionEnd&&student.subscriptionEnd.toDate?student.subscriptionEnd.toDate().toLocaleDateString("ar-EG"):"غير محدد";summary.textContent="المرحلة: "+(student.stage||"—")+" | حالة الاشتراك: "+(student.status||"غير محدد")+" | نهاية الاشتراك: "+end;tasks.textContent="المهام المكتملة: "+done+" من أصل "+progressSnap.size+" مهمة مسجلة.";const days=attendanceSnap.docs.map(x=>x.data().day).filter(Boolean).sort().reverse();attendance.textContent="أيام الحضور المسجلة: "+days.length+(days.length?" | آخر حضور: "+days[0]:" | لا يوجد حضور مسجل بعد.");grades.replaceChildren();if(submissionSnap.empty){grades.textContent="لا توجد إجابات واجبات مسجلة حتى الآن.";return;}const rows=submissionSnap.docs.map(x=>x.data()).sort((a,b)=>(b.submittedAt?.seconds||0)-(a.submittedAt?.seconds||0));for(const x of rows){const item=document.createElement("div"),title=document.createElement("b"),detail=document.createElement("p");item.className="note";title.textContent=x.assignmentTitle||"واجب";detail.textContent=x.status==="graded"?"الدرجة: "+x.grade+"/100"+(x.feedback?" | ملاحظة المدرس: "+x.feedback:""):"تم استلام الإجابة — في انتظار التصحيح.";item.append(title,detail);grades.append(item);}}catch(e){summary.textContent="تعذر تحميل التقرير: "+e.message;grades.textContent="تأكد من نشر قواعد Firestore المحدثة.";}}
 $("logoutBtn").onclick=()=>signOut(auth);
+
+async function loadParentNotifications(user){
+ const box=$("parentNotifications");if(!box||!user)return;box.textContent="جاري تحميل الإشعارات...";
+ try{
+  const snap=await getDocs(query(collection(db,"notifications"),where("recipientUid","==",user.uid)));
+  box.replaceChildren();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لا توجد إشعارات حتى الآن.";return;}
+  rows.forEach(n=>{const item=document.createElement("div");item.className="note";const h=document.createElement("b");h.textContent=n.title||"إشعار";const body=document.createElement("p");body.textContent=n.body||"";const state=document.createElement("p");state.className="muted";state.textContent=n.read?"مقروء":"جديد";item.append(h,body,state);if(!n.read){const btn=document.createElement("button");btn.textContent="تعليم كمقروء";btn.onclick=async()=>{try{await updateDoc(doc(db,"notifications",n.id),{read:true,readAt:serverTimestamp()});await loadParentNotifications(user);}catch(e){state.textContent="تعذر تحديث حالة الإشعار.";}};item.append(btn);}box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل الإشعارات. قد تحتاج الإدارة إلى نشر قواعد Firestore الجديدة.";}
+}
+onAuthStateChanged(auth,user=>{if(user&&$("parentNotifications"))loadParentNotifications(user);});
+
 </script></body></html>
