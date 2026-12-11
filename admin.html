@@ -162,7 +162,7 @@ onAuthStateChanged(auth,async user=>{
   await loadLessons();
   await loadRequests();
   await loadParentRequests();
-  await loadTeacherRequests();
+  await loadTeacherRequests();\n  await loadStaffRequests();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -457,7 +457,47 @@ async function rejectParentRequest(requestId){
 }
 $("refreshParentsBtn").onclick=loadParentRequests;
 
-async function loadTeacherRequests(){
+
+const STAFF_DEPARTMENTS=["خدمة العملاء","المتابعة التعليمية","التسويق","إدارة المحتوى","الإشراف العام"];
+async function loadStaffRequests(){
+ const list=$("staffRequestsList");list.textContent="جاري تحميل الطلبات...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"staffRequests"));list.replaceChildren();
+  const pending=[];snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
+  if(!pending.length){list.textContent="لا توجد طلبات موظفين معلقة.";return;}
+  pending.forEach(({id,data})=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("b");title.textContent=data.name||"موظف بدون اسم";
+   const details=document.createElement("div");details.textContent="الهاتف: "+(data.phone||"—")+" | البريد: "+(data.email||"—")+" | القسم المطلوب: "+(data.requestedDepartment||"غير محدد");
+   const uid=document.createElement("div");uid.className="small";uid.textContent="معرّف الحساب: "+(data.staffUid||"—");
+   const department=document.createElement("select");
+   STAFF_DEPARTMENTS.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;department.append(option);});
+   const role=document.createElement("select");
+   [["member","موظف"],["supervisor","مشرف قسم"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;role.append(option);});
+   const approve=document.createElement("button");approve.textContent="اعتماد وتعيين القسم";approve.onclick=()=>approveStaff(id,data,department.value,role.value);
+   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectStaff(id);
+   item.append(title,details,uid,department,role,approve,reject);list.append(item);
+  });
+ }catch(e){list.textContent="تعذر تحميل طلبات الموظفين: "+e.message;}
+}
+async function approveStaff(requestId,data,department,role){
+ if(!confirm("اعتماد الموظف في قسم "+department+" بدور "+(role==="supervisor"?"مشرف قسم":"موظف")+"؟"))return;
+ try{
+  requireAdmin();if(!data.staffUid)throw new Error("معرّف حساب الموظف غير موجود.");
+  const batch=writeBatch(db);
+  batch.set(doc(db,"staff",data.staffUid),{staffUid:data.staffUid,name:data.name||"",email:data.email||"",department,role,status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  batch.update(doc(db,"staffRequests",requestId),{status:"approved",assignedDepartment:department,assignedRole:role,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await batch.commit();message("تم اعتماد الموظف وتحديد قسمه وصلاحيته.");await loadStaffRequests();
+ }catch(e){message("تعذر اعتماد الموظف: "+e.message);}
+}
+async function rejectStaff(requestId){
+ if(!confirm("هل تريد رفض طلب الموظف؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"staffRequests",requestId),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم رفض الطلب.");await loadStaffRequests();}
+ catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshStaffBtn").onclick=loadStaffRequests;
+\nasync function loadTeacherRequests(){
  const list=$("teacherRequestsList");list.textContent="جاري تحميل طلبات المدرسين...";
  try{
   requireAdmin();const snap=await getDocs(collection(db,"teacherRequests"));list.replaceChildren();
