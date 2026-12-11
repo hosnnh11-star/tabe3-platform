@@ -389,10 +389,12 @@ async function loadFollowupAlerts(){
  const box=$("followupAlerts");box.textContent="جاري فحص مؤشرات المتابعة...";
  try{
   requireAdmin();
-  const [studentsSnap,attendanceSnap,progressSnap,tasksSnap]=await Promise.all([
+  const [studentsSnap,attendanceSnap,progressSnap,tasksSnap,staffSnap]=await Promise.all([
    getDocs(collection(db,"students")),getDocs(collection(db,"attendance")),
-   getDocs(collection(db,"studentTaskProgress")),getDocs(query(collection(db,"studyTasks"),where("status","==","published")))
+   getDocs(collection(db,"studentTaskProgress")),getDocs(query(collection(db,"studyTasks"),where("status","==","published"))),
+   getDocs(collection(db,"staff"))
   ]);
+  const activeStaff=staffSnap.docs.filter(d=>d.data().status==="active").map(d=>({uid:d.id,name:d.data().name||"موظف",department:d.data().department||""}));
   const today=new Date();today.setHours(0,0,0,0);
   const cutoff=new Date(today);cutoff.setDate(cutoff.getDate()-7);
   const lastAttendance=new Map();
@@ -412,7 +414,19 @@ async function loadFollowupAlerts(){
   });
   box.replaceChildren();const summary=document.createElement("p");summary.className="small";summary.textContent="عدد مؤشرات المتابعة التي تحتاج مراجعة: "+alerts.length+" — المؤشرات لا تعني بالضرورة وجود مشكلة.";box.append(summary);
   if(!alerts.length){const p=document.createElement("p");p.textContent="لا توجد مؤشرات متابعة ظاهرة حاليًا.";box.append(p);return;}
-  alerts.forEach(a=>{const item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=a.name+" — "+(a.stage||"مرحلة غير محددة");const reason=document.createElement("p");reason.textContent="يحتاج مراجعة: "+a.reason;const open=document.createElement("button");open.className="secondary";open.textContent="فتح ملف المتابعة";open.onclick=()=>{$("followupStudent").value=a.id;loadStudentFollowup();loadFollowupNotes(a.id);$("studentFollowupReport").scrollIntoView({behavior:"smooth",block:"start"});};item.append(title,reason,open);box.append(item);});
+  alerts.forEach(a=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("b");title.textContent=a.name+" — "+(a.stage||"مرحلة غير محددة");
+   const reason=document.createElement("p");reason.textContent="يحتاج مراجعة: "+a.reason;
+   const open=document.createElement("button");open.className="secondary";open.textContent="فتح ملف المتابعة";
+   open.onclick=()=>{$("followupStudent").value=a.id;loadStudentFollowup();loadFollowupNotes(a.id);$("studentFollowupReport").scrollIntoView({behavior:"smooth",block:"start"});};
+   const assign=document.createElement("div");assign.className="small";assign.textContent="إسناد متابعة لموظف:";
+   const choose=document.createElement("select");const first=document.createElement("option");first.value="";first.textContent="اختر موظف متابعة معتمدًا";choose.append(first);
+   activeStaff.forEach(person=>{const o=document.createElement("option");o.value=person.uid;o.textContent=person.name+" — "+person.department;choose.append(o);});
+   const send=document.createElement("button");send.textContent="إسناد الحالة";
+   send.onclick=async()=>{try{requireAdmin();if(!choose.value)throw new Error("اختر الموظف أولًا.");send.disabled=true;await addDoc(collection(db,"staffTasks"),{assignedTo:choose.value,title:"متابعة طالب: "+a.name,description:"سبب المراجعة: "+a.reason+" | المرحلة: "+(a.stage||"غير محددة"),studentUid:a.id,studentName:a.name,studentStage:a.stage||"",alertReason:a.reason,taskType:"followup",status:"open",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});send.textContent="تم الإسناد";message("تم إسناد متابعة الحالة للموظف المحدد.");await loadStaffTasks();}catch(e){send.disabled=false;message("تعذر إسناد الحالة: "+e.message);}};
+   item.append(title,reason,open,assign,choose,send);box.append(item);
+  });
  }catch(e){box.textContent="تعذر تحميل التنبيهات: "+e.message+" — تأكد من نشر قواعد Firestore وتسجيل دخول المدير.";}
 }
 $("refreshFollowupAlertsBtn").onclick=loadFollowupAlerts;
