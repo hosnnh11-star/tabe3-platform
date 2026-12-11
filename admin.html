@@ -116,6 +116,13 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<div class="card">
+<h2>تنبيهات المتابعة الإدارية</h2>
+<p class="small">مؤشرات تحتاج مراجعة بشرية فقط؛ لا ترسل تنبيهًا تلقائيًا للطالب ولا تصدر حكمًا عليه.</p>
+<button id="refreshFollowupAlertsBtn" class="secondary">تحديث التنبيهات</button>
+<div id="followupAlerts">اضغط تحديث التنبيهات لعرض الحالات التي تحتاج مراجعة.</div>
+</div>
+
 <h2>تقرير الحضور اليومي</h2>
 <p class="small">يعرض تسجيلات الحضور التي قام بها الطلاب من حساباتهم.</p>
 <input id="attendanceDate" type="date">
@@ -377,6 +384,39 @@ async function loadStudentFollowup(){
  const th=document.createElement("h3");th.textContent="المهام المنشورة للمرحلة";box.append(th);tasksSnap.forEach(t=>{const x=t.data(),item=document.createElement("p");item.className="item";item.textContent=(completed.has(t.id)?"✓ ":"○ ")+(x.title||"مهمة");box.append(item);});
  }catch(e){box.textContent="تعذر تحميل تقرير الطالب: "+e.message;}
 }
+
+async function loadFollowupAlerts(){
+ const box=$("followupAlerts");box.textContent="جاري فحص مؤشرات المتابعة...";
+ try{
+  requireAdmin();
+  const [studentsSnap,attendanceSnap,progressSnap,tasksSnap]=await Promise.all([
+   getDocs(collection(db,"students")),getDocs(collection(db,"attendance")),
+   getDocs(collection(db,"studentTaskProgress")),getDocs(query(collection(db,"studyTasks"),where("status","==","published")))
+  ]);
+  const today=new Date();today.setHours(0,0,0,0);
+  const cutoff=new Date(today);cutoff.setDate(cutoff.getDate()-7);
+  const lastAttendance=new Map();
+  attendanceSnap.forEach(d=>{const x=d.data();if(!x.studentUid||!x.day)return;const old=lastAttendance.get(x.studentUid)||"";if(x.day>old)lastAttendance.set(x.studentUid,x.day);});
+  const completedByStudent=new Map();
+  progressSnap.forEach(d=>{const x=d.data();if(x.done===true&&x.studentUid&&x.taskId){if(!completedByStudent.has(x.studentUid))completedByStudent.set(x.studentUid,new Set());completedByStudent.get(x.studentUid).add(x.taskId);}});
+  const tasksByStage=new Map();
+  tasksSnap.forEach(d=>{const stage=d.data().stage;if(!tasksByStage.has(stage))tasksByStage.set(stage,[]);tasksByStage.get(stage).push(d.id);});
+  const alerts=[];
+  studentsSnap.forEach(d=>{
+   const x=d.data(),name=x.name||"طالب بدون اسم",last=lastAttendance.get(d.id);
+   if(!last)alerts.push({id:d.id,name,stage:x.stage,reason:"لا يوجد حضور مسجل حتى الآن"});
+   else{const parsed=new Date(last+"T00:00:00");if(!Number.isNaN(parsed.getTime())&&parsed<cutoff)alerts.push({id:d.id,name,stage:x.stage,reason:"آخر حضور مسجل أقدم من 7 أيام ("+last+")"});}
+   const stageTasks=tasksByStage.get(x.stage)||[],completed=completedByStudent.get(d.id)||new Set();
+   if(stageTasks.length&&!stageTasks.some(taskId=>completed.has(taskId)))alerts.push({id:d.id,name,stage:x.stage,reason:"لم يسجل إنجاز أي مهمة من المهام المنشورة"});
+   if(x.subscriptionEnd&&typeof x.subscriptionEnd.toDate==="function"){const days=Math.ceil((x.subscriptionEnd.toDate()-today)/86400000);if(days<0)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك منتهٍ ويحتاج مراجعة"});else if(days<=3)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك ينتهي خلال "+days+" يوم"});}
+  });
+  box.replaceChildren();const summary=document.createElement("p");summary.className="small";summary.textContent="عدد مؤشرات المتابعة التي تحتاج مراجعة: "+alerts.length+" — المؤشرات لا تعني بالضرورة وجود مشكلة.";box.append(summary);
+  if(!alerts.length){const p=document.createElement("p");p.textContent="لا توجد مؤشرات متابعة ظاهرة حاليًا.";box.append(p);return;}
+  alerts.forEach(a=>{const item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=a.name+" — "+(a.stage||"مرحلة غير محددة");const reason=document.createElement("p");reason.textContent="يحتاج مراجعة: "+a.reason;const open=document.createElement("button");open.className="secondary";open.textContent="فتح ملف المتابعة";open.onclick=()=>{$("followupStudent").value=a.id;loadStudentFollowup();loadFollowupNotes(a.id);$("studentFollowupReport").scrollIntoView({behavior:"smooth",block:"start"});};item.append(title,reason,open);box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل التنبيهات: "+e.message+" — تأكد من نشر قواعد Firestore وتسجيل دخول المدير.";}
+}
+$("refreshFollowupAlertsBtn").onclick=loadFollowupAlerts;
+
 $("loadStudentFollowupBtn").onclick=loadStudentFollowup;
 $("followupStudent").addEventListener("change",()=>{const uid=$("followupStudent").value;if(uid)loadFollowupNotes(uid);else $("followupNotesList").textContent="اختر طالبًا لعرض الملاحظات.";});
 
