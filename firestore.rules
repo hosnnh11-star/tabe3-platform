@@ -409,7 +409,7 @@ service cloud.firestore {
 
 
     match /notifications/{notificationId} {
-      allow create: if (
+      allow create: if ((
         isAdmin()
         && request.resource.data.keys().hasOnly(["recipientUid","recipientRole","title","body","type","read","createdAt","createdBy"])
         && request.resource.data.recipientRole in ["student","parent"]
@@ -426,7 +426,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/students/$(request.resource.data.recipientUid)).data.stage == request.resource.data.stage
         && request.resource.data.relatedId is string
         && request.resource.data.createdBy == request.auth.uid
-      )
+      ))
       && request.resource.data.recipientUid is string
       && request.resource.data.recipientUid.size() >= 10
       && request.resource.data.title is string
