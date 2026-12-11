@@ -78,6 +78,7 @@ async function showProfile(user){
   const snap=await getDoc(doc(db,"staff",user.uid));
   if(!snap.exists()){$("profileText").textContent="طلبك قيد المراجعة أو لم يتم اعتماده بعد. لا توجد صلاحيات مفعّلة.";return;}
   const d=snap.data();
+  $("staffContentPanel").classList.toggle("hidden",d.status!=="active"||d.department!=="إدارة المحتوى");
   $("profileText").textContent="الاسم: "+(d.name||"—")+" | القسم: "+(d.department||"—")+" | الدور: "+(d.role==="supervisor"?"مشرف قسم":"موظف")+" | الحالة: "+(d.status||"—");
  }catch(e){$("profileText").textContent="تعذر تحميل حالة الحساب. راجع نشر قواعد Firestore.";}
 }
