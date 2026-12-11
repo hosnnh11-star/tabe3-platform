@@ -1,0 +1,262 @@
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment
+} from "@firebase/rules-unit-testing";
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where
+} from "firebase/firestore";
+
+const projectId = "demo-tabe3-rules";
+const rules = fs.readFileSync("firestore.rules", "utf8");
+const futureDate = new Date("2099-01-01T00:00:00.000Z");
+const expiredDate = new Date("2020-01-01T00:00:00.000Z");
+const stageA = "تالتة ثانوي";
+const stageB = "أولى إعدادي";
+
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId,
+    firestore: { rules }
+  });
+});
+
+after(async () => {
+  await env.cleanup();
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+
+    await setDoc(doc(db, "students", "student-a"), {
+      name: "طالب أ",
+      stage: stageA,
+      status: "active",
+      subscriptionEnd: futureDate
+    });
+    await setDoc(doc(db, "students", "student-b"), {
+      name: "طالب ب",
+      stage: stageB,
+      status: "active",
+      subscriptionEnd: futureDate
+    });
+    await setDoc(doc(db, "students", "student-expired"), {
+      name: "طالب منتهي",
+      stage: stageA,
+      status: "active",
+      subscriptionEnd: expiredDate
+    });
+
+    await setDoc(doc(db, "lessons", "lesson-a"), {
+      title: "درس أ",
+      stage: stageA,
+      status: "published"
+    });
+    await setDoc(doc(db, "lessons", "lesson-b"), {
+      title: "درس ب",
+      stage: stageB,
+      status: "published"
+    });
+
+    await setDoc(doc(db, "parents", "parent-a"), {
+      name: "ولي أمر أ",
+      subscriptionStatus: "active",
+      subscriptionEnd: futureDate
+    });
+    await setDoc(doc(db, "parentLinks", "parent-a"), {
+      studentUid: "student-a"
+    });
+    await setDoc(doc(db, "parents", "parent-expired"), {
+      name: "ولي أمر منتهي",
+      subscriptionStatus: "active",
+      subscriptionEnd: expiredDate
+    });
+    await setDoc(doc(db, "parentLinks", "parent-expired"), {
+      studentUid: "student-a"
+    });
+    await setDoc(doc(db, "attendance", "attendance-a"), {
+      studentUid: "student-a",
+      studentName: "طالب أ",
+      stage: stageA,
+      day: "2026-12-11",
+      status: "present"
+    });
+    await setDoc(doc(db, "attendance", "attendance-b"), {
+      studentUid: "student-b",
+      studentName: "طالب ب",
+      stage: stageB,
+      day: "2026-12-11",
+      status: "present"
+    });
+
+    await setDoc(doc(db, "teachers", "teacher-a"), {
+      name: "مدرس أ",
+      status: "active",
+      subscriptionStatus: "active",
+      subscriptionEnd: futureDate,
+      stage: stageA
+    });
+    await setDoc(doc(db, "teachers", "teacher-expired"), {
+      name: "مدرس منتهي",
+      status: "active",
+      subscriptionStatus: "active",
+      subscriptionEnd: expiredDate,
+      stage: stageA
+    });
+
+    await setDoc(doc(db, "staff", "staff-a"), {
+      status: "active",
+      department: "المتابعة التعليمية"
+    });
+    await setDoc(doc(db, "staffTasks", "task-a"), {
+      assignedTo: "staff-a",
+      title: "متابعة طالب",
+      description: "مهمة متابعة",
+      status: "open",
+      createdBy: "admin",
+      createdAt: new Date()
+    });
+
+    await setDoc(doc(db, "assignments", "assignment-a"), {
+      stage: stageA,
+      subject: "علوم",
+      title: "واجب تجريبي",
+      description: "وصف الواجب",
+      dueAt: futureDate,
+      status: "published",
+      createdBy: "admin",
+      creatorRole: "admin"
+    });
+  });
+});
+
+test("student can read only their own student record", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(db, "students", "student-a")));
+  await assertFails(getDoc(doc(db, "students", "student-b")));
+});
+
+test("student can read published lessons for their stage only", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
+  await assertFails(getDoc(doc(db, "lessons", "lesson-b")));
+});
+
+test("expired student subscription blocks learning access", async () => {
+  const db = env.authenticatedContext("student-expired").firestore();
+  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
+});
+
+test("parent can query attendance for the linked child only while subscribed", async () => {
+  const db = env.authenticatedContext("parent-a").firestore();
+  const ownRecords = query(
+    collection(db, "attendance"),
+    where("studentUid", "==", "student-a")
+  );
+  const otherRecords = query(
+    collection(db, "attendance"),
+    where("studentUid", "==", "student-b")
+  );
+  const ownSnapshot = await assertSucceeds(getDocs(ownRecords));
+  assert.equal(ownSnapshot.size, 1);
+  await assertFails(getDocs(otherRecords));
+});
+
+test("expired parent subscription blocks child attendance reports", async () => {
+  const db = env.authenticatedContext("parent-expired").firestore();
+  const records = query(
+    collection(db, "attendance"),
+    where("studentUid", "==", "student-a")
+  );
+  await assertFails(getDocs(records));
+});
+
+test("active teacher can submit pending content for their stage", async () => {
+  const db = env.authenticatedContext("teacher-a").firestore();
+  await assertSucceeds(addDoc(collection(db, "learningContent"), {
+    stage: stageA,
+    subject: "علوم",
+    title: "شرح تجريبي",
+    type: "text",
+    url: "",
+    body: "محتوى تجريبي",
+    status: "pending",
+    createdAt: serverTimestamp(),
+    createdBy: "teacher-a",
+    creatorRole: "teacher"
+  }));
+});
+
+test("expired teacher subscription blocks content submission", async () => {
+  const db = env.authenticatedContext("teacher-expired").firestore();
+  await assertFails(addDoc(collection(db, "learningContent"), {
+    stage: stageA,
+    subject: "علوم",
+    title: "شرح غير مسموح",
+    type: "text",
+    url: "",
+    body: "محتوى تجريبي",
+    status: "pending",
+    createdAt: serverTimestamp(),
+    createdBy: "teacher-expired",
+    creatorRole: "teacher"
+  }));
+});
+
+test("student can submit their own assignment but cannot change grading fields", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  const submission = doc(db, "assignmentSubmissions", "student-a_assignment-a");
+  await assertSucceeds(setDoc(submission, {
+    studentUid: "student-a",
+    studentName: "طالب أ",
+    stage: stageA,
+    assignmentId: "assignment-a",
+    assignmentTitle: "واجب تجريبي",
+    answerText: "إجابة الطالب",
+    answerUrl: "",
+    status: "submitted",
+    submittedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(submission, { grade: 100, feedback: "تم التصحيح" }));
+});
+
+test("staff member can update task status but cannot rewrite task details", async () => {
+  const db = env.authenticatedContext("staff-a").firestore();
+  const task = doc(db, "staffTasks", "task-a");
+  await assertFails(updateDoc(task, { description: "تغيير غير مسموح" }));
+  await assertSucceeds(updateDoc(task, {
+    status: "in_progress",
+    startedAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }));
+});
+
+test("community post starts pending and cannot be published by a student", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  const post = doc(db, "communityPosts", "post-a");
+  await assertSucceeds(setDoc(post, {
+    studentUid: "student-a",
+    studentName: "طالب أ",
+    stage: stageA,
+    text: "سؤال دراسي تجريبي",
+    status: "pending",
+    createdAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(post, { status: "published" }));
+});
