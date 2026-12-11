@@ -85,6 +85,13 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>طلبات حسابات أولياء الأمور</h2>
+<p class="small">راجع بيانات ولي الأمر وتأكد من هوية الطالب قبل إدخال معرّف حسابه واعتماد الربط.</p>
+<button id="refreshParentsBtn" class="secondary">تحديث طلبات أولياء الأمور</button>
+<div id="parentRequestsList">جاري تحميل الطلبات...</div>
+</div>
+
+<div class="card">
 <h2>إدارة الطلاب والاشتراكات</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
@@ -100,7 +107,7 @@ import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
- getFirestore,collection,addDoc,getDocs,updateDoc,doc,
+ getFirestore,collection,addDoc,getDocs,getDoc,setDoc,updateDoc,doc,
  serverTimestamp,Timestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -148,6 +155,7 @@ onAuthStateChanged(auth,async user=>{
   await loadStudents();
   await loadLessons();
   await loadRequests();
+  await loadParentRequests();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -396,6 +404,52 @@ async function rejectPayment(requestId){
  }catch(e){message("تعذر رفض الطلب: "+e.message);}
 }
 $("refreshRequestsBtn").onclick=loadRequests;
+
+async function loadParentRequests(){
+ const list=$("parentRequestsList");list.textContent="جاري تحميل الطلبات...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"parentRequests"));list.replaceChildren();
+  const pending=[];snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
+  if(!pending.length){list.textContent="لا توجد طلبات ربط معلقة.";return;}
+  pending.forEach(({id,data})=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("b");title.textContent="ولي الأمر: "+(data.parentName||"—");
+   const details=document.createElement("div");details.textContent="هاتف ولي الأمر: "+(data.parentPhone||"—")+" | الطالب: "+(data.studentName||"—")+" | هاتف الطالب: "+(data.studentPhone||"—");
+   const uid=document.createElement("div");uid.className="small";uid.textContent="Parent UID: "+(data.parentUid||"—");
+   const input=document.createElement("input");input.placeholder="أدخل UID حساب الطالب بعد التحقق";
+   input.style.cssText="width:100%;padding:12px;margin:8px 0;border-radius:8px";
+   const approve=document.createElement("button");approve.textContent="اعتماد الربط";
+   approve.onclick=()=>approveParentRequest(id,data,input.value.trim());
+   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";
+   reject.onclick=()=>rejectParentRequest(id);
+   item.append(title,details,uid,input,approve,reject);list.append(item);
+  });
+ }catch(e){list.textContent="تعذر تحميل طلبات أولياء الأمور: "+e.message;}
+}
+async function approveParentRequest(requestId,data,studentUid){
+ try{
+  requireAdmin();
+  if(!studentUid)throw new Error("أدخل UID الطالب بعد التأكد من هويته.");
+  const student=await getDoc(doc(db,"students",studentUid));
+  if(!student.exists())throw new Error("لم يتم العثور على حساب الطالب بهذا المعرّف.");
+  if(!confirm("تأكدت من تطابق اسم الطالب ورقم هاتفه؟ سيتم منح ولي الأمر إمكانية قراءة ملف هذا الطالب فقط."))return;
+  const batch=writeBatch(db);
+  batch.set(doc(db,"parentLinks",data.parentUid),{studentUid,parentUid:data.parentUid,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+  batch.update(doc(db,"parentRequests",requestId),{status:"approved",linkedStudentUid:studentUid,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await batch.commit();
+  message("تم ربط حساب ولي الأمر بالطالب المحدد فقط.");
+  await loadParentRequests();
+ }catch(e){message("تعذر اعتماد ربط ولي الأمر: "+e.message);}
+}
+async function rejectParentRequest(requestId){
+ try{requireAdmin();if(!confirm("هل تريد رفض طلب الربط؟"))return;
+ await updateDoc(doc(db,"parentRequests",requestId),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+ message("تم رفض طلب ولي الأمر.");await loadParentRequests();
+ }catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshParentsBtn").onclick=loadParentRequests;
+
 
 </script>
 </body>
