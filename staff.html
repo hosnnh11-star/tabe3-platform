@@ -27,13 +27,13 @@ button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{backgr
 <input id="password" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
 <button id="mainBtn">إرسال طلب الانضمام</button><button id="switchBtn" class="secondary">لدي حساب موظف بالفعل</button>
 </section>
-<section class="card hidden" id="profileBox"><h2>حالة حساب الموظف</h2><div id="profileText"></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
+<section class="card hidden" id="profileBox"><h2>حالة حساب الموظف</h2><div id="profileText"></div><div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
 <p id="message"></p>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp,query,where,getDocs,updateDoc} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let registerMode=true,busy=false;
@@ -55,7 +55,7 @@ $("mainBtn").onclick=async()=>{
  }catch(e){say("تعذر تنفيذ العملية: "+(e.code==="auth/email-already-in-use"?"البريد مسجل بالفعل؛ سجّل الدخول.":e.message));}
  finally{busy=false;$("mainBtn").disabled=false;}
 };
-async function showProfile(user){
+async function loadMyTasks(uid){\n const list=$("myTasksList");list.textContent="جاري تحميل المهام...";\n try{const q=query(collection(db,"staffTasks"),where("assignedTo","==",uid));const snap=await getDocs(q);list.replaceChildren();if(snap.empty){list.textContent="لا توجد مهام مسندة إليك حاليًا.";return;}\n snap.forEach(d=>{const x=d.data(),card=document.createElement("div");card.style.cssText="padding:12px 0;border-bottom:1px solid #514633";const title=document.createElement("b");title.textContent=x.title||"مهمة";const desc=document.createElement("p");desc.className="small";desc.textContent=x.description||"";const status=document.createElement("p");status.textContent="الحالة: "+(x.status||"open");const select=document.createElement("select");[["open","لم تبدأ"],["in_progress","قيد التنفيذ"],["done","مكتملة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);});select.value=x.status||"open";select.onchange=async()=>{try{await updateDoc(doc(db,"staffTasks",d.id),{status:select.value,updatedAt:serverTimestamp()});status.textContent="الحالة: "+select.options[select.selectedIndex].text;}catch(e){say("تعذر تحديث حالة المهمة: "+e.message);}};card.append(title,desc,status,select);list.append(card);});\n }catch(e){list.textContent="تعذر تحميل مهامك. راجع قواعد Firestore.";}}\nasync function showProfile(user){
  if(!user)return;
  $("authBox").classList.add("hidden");$("profileBox").classList.remove("hidden");
  try{
