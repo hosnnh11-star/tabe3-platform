@@ -791,7 +791,7 @@ async function loadStaffTasks(){
     }
     const created=document.createElement("p");created.className="small";created.textContent="تاريخ الإسناد: "+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("ar-EG"):"غير متاح");
     item.append(created);
-    if(x.completedAt?.toDate){const done=document.createElement("p");done.className="small";done.textContent="تاريخ الإنجاز: "+x.completedAt.toDate().toLocaleString("ar-EG");item.append(done);}
+    if(x.startedAt?.toDate){const started=document.createElement("p");started.className="small";started.textContent="تاريخ بدء العمل: "+x.startedAt.toDate().toLocaleString("ar-EG");item.append(started);}if(x.completedAt?.toDate){const done=document.createElement("p");done.className="small";done.textContent="تاريخ الإنجاز: "+x.completedAt.toDate().toLocaleString("ar-EG");item.append(done);}
     if(x.taskType==="followup"&&x.completionNote){const outcome=document.createElement("p");outcome.className="small";outcome.textContent="نتيجة المتابعة: "+x.completionNote;item.append(outcome);}
     results.append(item);
    });
