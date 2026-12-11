@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>تابع | مجتمع الطلاب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}header{background:#c9a44c;color:#111;padding:22px;text-align:center}main{max-width:760px;margin:20px auto;padding:14px}.card{background:#1b1b1b;border:1px solid #514633;border-radius:15px;padding:18px;margin-bottom:16px}textarea,input,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;font-size:16px}textarea,input{background:#292929;color:#f5f0e4;border:1px solid #514633}button{background:#c9a44c;color:#111;border:0;font-weight:bold}.muted{color:#b8ad98;font-size:13px;line-height:1.9}.post{padding:14px 0;border-bottom:1px solid #514633;line-height:1.9}.hidden{display:none}
+</style></head><body><header><h1>تابع | مجتمع الطلاب</h1><p>نتعلم ونشجع بعض باحترام</p></header><main>
+<section class="card" id="loginCard"><h2>سجّل دخولك</h2><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور"><button id="loginBtn">تسجيل الدخول</button><p id="loginMessage" class="muted"></p></section>
+<section id="community" class="hidden">
+<div class="card"><h2 id="welcome">مجتمع مرحلتك</h2><p class="muted">اكتب سؤالًا دراسيًا أو مشاركة مفيدة. مشاركتك لن تظهر للطلاب إلا بعد مراجعة الإدارة. ممنوع نشر أرقام الهاتف أو كلمات المرور أو البيانات الشخصية، واحترم الآخرين.</p>
+<textarea id="postText" maxlength="600" placeholder="اكتب مشاركتك أو سؤالك (حتى 600 حرف)"></textarea><button id="sendPostBtn">إرسال للمراجعة</button><p id="postMessage" class="muted"></p></div>
+<div class="card"><h2>مشاركات مرحلتك</h2><div id="postsList" class="muted">جاري تحميل المشاركات...</div></div>
+<button id="logoutBtn">تسجيل الخروج</button>
+</section></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,addDoc,query,where,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let profile=null;
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMessage").textContent="تم تسجيل الدخول.";}catch(e){$("loginMessage").textContent="تعذر الدخول. راجع البريد وكلمة المرور.";}};
+async function loadPosts(){const list=$("postsList");list.textContent="جاري تحميل المشاركات...";
+try{const snap=await getDocs(query(collection(db,"communityPosts"),where("stage","==",profile.stage),where("status","==","published")));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مشاركات منشورة بعد.";return;}
+snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="post";const who=document.createElement("b");who.textContent=x.studentName||"طالب";const body=document.createElement("p");body.textContent=x.text||"";el.append(who,body);list.append(el);});
+}catch(e){list.textContent="تعذر تحميل المجتمع. تأكد من نشر قواعد Firestore.";}
+}
+$("sendPostBtn").onclick=async()=>{const value=$("postText").value.trim();if(value.length<3){$("postMessage").textContent="اكتب مشاركة لا تقل عن 3 أحرف.";return;}
+try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.uid,studentName:profile.name||"طالب",stage:profile.stage,text:value,status:"pending",createdAt:serverTimestamp()});$("postText").value="";$("postMessage").textContent="وصلت مشاركتك للإدارة للمراجعة قبل النشر.";}catch(e){$("postMessage").textContent="تعذر إرسال المشاركة. تحقق من الاشتراك وقواعد Firestore.";}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{if(!user){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");profile=null;return;}
+try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists())throw new Error("student");
+profile=snap.data();const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
+$("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage;await loadPosts();
+}catch(e){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");$("loginMessage").textContent="المجتمع متاح للطلاب أصحاب الاشتراك النشط فقط. راجع حسابك مع الإدارة.";await signOut(auth);}
+});
+</script></body></html>
