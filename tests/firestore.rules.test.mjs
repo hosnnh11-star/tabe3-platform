@@ -196,6 +196,30 @@ test("expired student subscription blocks learning access", async () => {
   await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
 });
 
+test("active teacher can view attendance records for their stage only", async () => {
+  const db = env.authenticatedContext("teacher-a").firestore();
+  const ownStage = query(
+    collection(db, "attendance"),
+    where("stage", "==", stageA)
+  );
+  const otherStage = query(
+    collection(db, "attendance"),
+    where("stage", "==", stageB)
+  );
+  const ownSnapshot = await assertSucceeds(getDocs(ownStage));
+  assert.equal(ownSnapshot.size, 1);
+  await assertFails(getDocs(otherStage));
+});
+
+test("expired teacher cannot view attendance records", async () => {
+  const db = env.authenticatedContext("teacher-expired").firestore();
+  const records = query(
+    collection(db, "attendance"),
+    where("stage", "==", stageA)
+  );
+  await assertFails(getDocs(records));
+});
+
 test("parent can query attendance for the linked child only while subscribed", async () => {
   const db = env.authenticatedContext("parent-a").firestore();
   const ownRecords = query(
