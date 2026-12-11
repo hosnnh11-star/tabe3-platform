@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.uid == "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+    }
+
+    function validStage(stage) {
+      return stage in [
+        "أولى إعدادي",
+        "تانية إعدادي",
+        "تالتة إعدادي",
+        "أولى ثانوي",
+        "تانية ثانوي",
+        "تالتة ثانوي"
+      ];
+    }
+
+    match /students/{studentId} {
+      allow create: if signedIn()
+        && request.auth.uid == studentId
+        && request.resource.data.keys().hasAll([
+          "name", "stage", "email", "status", "createdAt", "createdBy"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "name", "stage", "email", "status", "createdAt", "createdBy"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && validStage(request.resource.data.stage)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId);
+      allow list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.status == "published");
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /paymentRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          "studentUid", "studentName", "stage", "amount", "currency",
+          "paymentMethod", "paymentReference", "paymentDate", "status", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "studentUid", "studentName", "stage", "amount", "currency",
+          "paymentMethod", "paymentReference", "paymentDate", "status", "createdAt"
+        ])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.studentName is string
+        && request.resource.data.stage is string
+        && request.resource.data.amount == 50
+        && request.resource.data.currency == "EGP"
+        && request.resource.data.paymentMethod == "mobile_wallet"
+        && request.resource.data.paymentReference is string
+        && request.resource.data.paymentReference.size() >= 4
+        && request.resource.data.paymentReference.size() <= 80
+        && request.resource.data.paymentDate is string
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/students/$(request.auth.uid))
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status != "active"
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.name == request.resource.data.studentName
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage == request.resource.data.stage;
+
+      allow get, list: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
+  }
+}
