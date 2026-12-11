@@ -54,7 +54,8 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 </section>
 
 <div style="text-align:center;margin:16px 0"><a href="parent.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">حساب ولي الأمر</a></div>
-<div style="text-align:center;margin:16px 0"><a href="staff.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">بوابة الموظفين</a></div>\n<div style="text-align:center;margin:16px 0"><a href="teacher.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">بوابة المدرس</a></div>
+<div style="text-align:center;margin:16px 0"><a href="staff.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">بوابة الموظفين</a></div>
+<div style="text-align:center;margin:16px 0"><a href="teacher.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">بوابة المدرس</a></div>
 
 <section id="welcome" class="grid">
 <div class="card">
@@ -117,15 +118,13 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 
 <div class="grid">
 <div class="card">
-<h2>📅 مهامك اليومية</h2>
-<div class="item">راجع درس اليوم</div>
-<div class="item">حل مجموعة أسئلة</div>
-<div class="item">راجع أخطاءك</div>
-<p class="muted">تابع مهامك اليومية باستمرار.</p>
+<h2>✅ مهامك اليومية</h2>
+<p class="muted">المهام التي تحددها الإدارة لمرحلتك الدراسية.</p>
+<div id="studentTasksStatus" class="note">جاري تحميل المهام...</div><div id="studentTasksList"></div>
 </div>
 <div class="card">
-<h2>🎥 مواعيد المتابعة واللايف</h2>
-<p class="muted">سيتم عرض مواعيد مرحلتك هنا بعد إضافتها من الإدارة.</p>
+<h2>🎥 مواعيد اللايف والمتابعة</h2>
+<div id="studentLivesStatus" class="note">جاري تحميل المواعيد...</div><div id="studentLivesList"></div>
 </div>
 </div>
 </div>
@@ -275,6 +274,44 @@ async function loadLessons(stage) {
  }
 }
 
+
+async function loadStudentTasks(stage){
+ const status=document.getElementById("studentTasksStatus"),list=document.getElementById("studentTasksList");
+ status.textContent="جاري تحميل المهام...";list.replaceChildren();
+ try{
+  const snap=await getDocs(query(collection(db,"studyTasks"),where("stage","==",stage)));
+  if(snap.empty){status.textContent="لا توجد مهام منشورة لمرحلتك حاليًا.";return;}
+  status.textContent="مهام مرحلتك: "+snap.size;
+  for(const d of snap.docs){
+   const x=d.data(),card=document.createElement("div");card.className="item";
+   const title=document.createElement("b");title.textContent=x.title||"مهمة دراسية";
+   const desc=document.createElement("p");desc.className="muted";desc.textContent=x.description||"";
+   const due=document.createElement("p");due.className="muted";due.textContent=x.dueDate?"آخر موعد: "+x.dueDate:"";
+   const progressRef=doc(db,"studentTaskProgress",auth.currentUser.uid+"_"+d.id);
+   const progress=await getDoc(progressRef),done=progress.exists()&&progress.data().done===true;
+   const btn=document.createElement("button");btn.textContent=done?"تم الإنجاز ✓":"علّمها كمكتملة";btn.disabled=done;
+   btn.onclick=async()=>{try{await setDoc(progressRef,{studentUid:auth.currentUser.uid,taskId:d.id,done:true,completedAt:serverTimestamp()});btn.textContent="تم الإنجاز ✓";btn.disabled=true;}catch(e){status.textContent="تعذر حفظ الإنجاز. راجع قواعد Firestore.";}}
+   card.append(title,desc,due,btn);list.append(card);
+  }
+ }catch(e){status.textContent="تعذر تحميل المهام. تحقق من نشر قواعد Firestore.";}
+}
+async function loadStudentLives(stage){
+ const status=document.getElementById("studentLivesStatus"),list=document.getElementById("studentLivesList");
+ status.textContent="جاري تحميل المواعيد...";list.replaceChildren();
+ try{
+  const snap=await getDocs(query(collection(db,"liveSessions"),where("stage","==",stage)));
+  if(snap.empty){status.textContent="لم تُضف مواعيد بعد.";return;}
+  status.textContent="مواعيد المتابعة: "+snap.size;
+  snap.forEach(d=>{const x=d.data(),card=document.createElement("div");card.className="item";
+   const title=document.createElement("b");title.textContent=x.title||"لقاء مباشر";
+   const date=document.createElement("p");date.className="muted";date.textContent="الموعد: "+(x.dateTime||"سيتم تحديده");
+   const desc=document.createElement("p");desc.className="muted";desc.textContent=x.description||"";
+   card.append(title,date,desc);
+   if(x.url){const link=document.createElement("a");link.href=x.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="دخول اللقاء";link.style.cssText="display:inline-block;padding:10px;background:#c9a44c;color:#111;border-radius:8px;text-decoration:none";card.append(link);}
+   list.append(card);
+  });
+ }catch(e){status.textContent="تعذر تحميل المواعيد. تحقق من قواعد Firestore.";}
+}
 function showDashboard(profile, email) {
  document.getElementById("hello").textContent =
   "أهلًا يا " + (profile.name || "طالب تابع");
@@ -300,6 +337,8 @@ function showDashboard(profile, email) {
    ". أهلًا بك في تابع!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
+  loadStudentTasks(profile.stage);
+  loadStudentLives(profile.stage);
  } else {
   lessonsList.replaceChildren();
   lessonsStatus.textContent = "";
