@@ -952,7 +952,29 @@ $("sendNoticeBtn").onclick=sendPlatformNotice;
 $("refreshNoticesBtn").onclick=loadAdminNotices;
 
 
-async function loadSupportQueue(){const box=$("supportQueue");box.textContent="جاري تحميل طلبات الدعم...";try{requireAdmin();const snap=await getDocs(collection(db,"supportTickets"));box.replaceChildren();const rows=snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));if(!rows.length){box.textContent="لا توجد طلبات دعم.";return;}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const h=document.createElement("b");h.textContent=x.subject+" — "+(x.ownerRole==="parent"?"ولي أمر":"طالب");const p=document.createElement("p");p.textContent="النوع: "+({technical:"فني",study:"دراسي",followup:"متابعة",other:"عام"}[x.category]||x.category)+" | الحالة: "+x.status+" | الحساب: "+x.ownerUid;const body=document.createElement("p");body.textContent=x.message;const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رد فريق تابع";reply.value=x.adminReply||"";const status=document.createElement("select");[["open","جديد"],["in_progress","قيد المراجعة"],["answered","تم الرد"],["closed","مغلق"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;status.append(o)});status.value=x.status||"open";const save=document.createElement("button");save.textContent="حفظ الرد والحالة";save.onclick=async()=>{try{requireAdmin();const value=reply.value.trim();await updateDoc(doc(db,"supportTickets",d.id),{adminReply:value,status:status.value,repliedAt:value?serverTimestamp():null,updatedAt:serverTimestamp()});message("تم حفظ الرد.");await loadSupportQueue();}catch(e){message("تعذر حفظ الرد: "+e.message)}};item.append(h,p,body,reply,status,save);box.append(item);});}catch(e){box.textContent="تعذر تحميل طلبات الدعم: "+e.message;}}
+async function loadSupportQueue(){
+ const box=$("supportQueue");box.textContent="جاري تحميل المحادثات...";
+ try{
+  requireAdmin();
+  const [snap,messageSnap]=await Promise.all([getDocs(collection(db,"supportTickets")),getDocs(collection(db,"supportMessages"))]);
+  box.replaceChildren();
+  const messages=messageSnap.docs.map(d=>d.data());
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لا توجد محادثات دعم.";return;}
+  rows.forEach(x=>{
+   const item=document.createElement("div");item.className="item";
+   const h=document.createElement("b");h.textContent=(x.subject||"محادثة دعم")+" — "+(x.ownerRole==="parent"?"ولي أمر":"طالب");
+   const p=document.createElement("p");p.textContent="القسم: "+x.assignedDepartment+" | النوع: "+({technical:"فني",study:"دراسي",followup:"متابعة",wellbeing:"دعم ومساندة",other:"عام"}[x.category]||x.category)+" | الحالة: "+x.status+" | الحساب: "+x.ownerUid;
+   const transcript=document.createElement("div");transcript.className="note";const first=document.createElement("p");first.textContent="الرسالة الأولى: "+x.message;transcript.append(first);
+   messages.filter(m=>m.ticketId===x.id).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(m=>{const line=document.createElement("p");line.textContent=(m.senderRole==="staff"?"الموظف: ":m.senderRole==="admin"?"الإدارة: ":"صاحب الحساب: ")+m.text;transcript.append(line);});
+   const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رسالة من الإدارة";
+   const status=document.createElement("select");[["open","بانتظار الفريق"],["in_progress","قيد المتابعة"],["answered","تم الرد"],["closed","مغلقة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;status.append(o)});status.value=x.status||"open";
+   const save=document.createElement("button");save.textContent="إرسال رسالة الإدارة";
+   save.onclick=async()=>{const value=reply.value.trim();if(!value){message("اكتب رسالة قبل الإرسال.");return;}try{requireAdmin();save.disabled=true;await addDoc(collection(db,"supportMessages"),{ticketId:x.id,ownerUid:x.ownerUid,studentUid:x.studentUid,assignedDepartment:x.assignedDepartment,senderUid:auth.currentUser.uid,senderRole:"admin",text:value,createdAt:serverTimestamp()});await updateDoc(doc(db,"supportTickets",x.id),{adminReply:value,status:status.value,repliedAt:serverTimestamp(),updatedAt:serverTimestamp()});message("تم إرسال رسالة الإدارة.");await loadSupportQueue();}catch(e){message("تعذر إرسال الرسالة: "+e.message);save.disabled=false;}};
+   item.append(h,p,transcript,reply,status,save);box.append(item);
+  });
+ }catch(e){box.textContent="تعذر تحميل محادثات الدعم: "+e.message;}
+}
 $("refreshSupportBtn").onclick=loadSupportQueue;
 </script>
 </body>
