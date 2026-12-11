@@ -135,6 +135,7 @@ button:disabled{opacity:.5}
 <div id="liveAdminList"></div>
 </div>
 
+<div class="card"><h2>مراجعة مشاركات المجتمع</h2><p class="small">المشاركات لا تظهر للطلاب قبل اعتماد الإدارة.</p><button id="refreshCommunityBtn" class="secondary">تحديث المشاركات</button><div id="communityQueue"></div></div>
 <div class="card">
 <h2>إدارة الطلاب والاشتراكات</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
@@ -151,7 +152,7 @@ import {
  getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
- getFirestore,collection,addDoc,getDocs,getDoc,setDoc,updateDoc,doc,
+ getFirestore,collection,addDoc,getDocs,getDoc,setDoc,updateDoc,deleteDoc,doc,
  serverTimestamp,Timestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -206,6 +207,7 @@ onAuthStateChanged(auth,async user=>{
   await loadStaffTasks();
   await loadStudyTasksAdmin();
   await loadLiveAdmin();
+  await loadCommunityQueue();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -533,6 +535,15 @@ async function loadLiveAdmin(){
  }catch(e){list.textContent="تعذر تحميل المواعيد: "+e.message;}
 }
 $("saveLiveBtn").onclick=saveLiveSession;
+
+
+async function loadCommunityQueue(){
+ const list=$("communityQueue");list.textContent="جاري تحميل المشاركات...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"communityPosts"));list.replaceChildren();const pending=[];snap.forEach(d=>{if(d.data().status==="pending")pending.push({id:d.id,data:d.data()});});if(!pending.length){list.textContent="لا توجد مشاركات معلقة.";return;}
+ pending.forEach(({id,data})=>{const item=document.createElement("div");item.className="item";const who=document.createElement("b");who.textContent=(data.studentName||"طالب")+" — "+(data.stage||"");const body=document.createElement("p");body.textContent=data.text||"";const approve=document.createElement("button");approve.textContent="اعتماد ونشر";approve.onclick=async()=>{try{requireAdmin();await updateDoc(doc(db,"communityPosts",id),{status:"published",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم نشر المشاركة.");await loadCommunityQueue();}catch(e){message("تعذر النشر: "+e.message);}};const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض وحذف";reject.onclick=async()=>{try{requireAdmin();if(!confirm("حذف المشاركة؟"))return;await deleteDoc(doc(db,"communityPosts",id));message("تم حذف المشاركة.");await loadCommunityQueue();}catch(e){message("تعذر الحذف: "+e.message);}};item.append(who,body,approve,reject);list.append(item);});
+ }catch(e){list.textContent="تعذر تحميل المشاركات: "+e.message;}
+}
+$("refreshCommunityBtn").onclick=loadCommunityQueue;
 
 async function loadStaffAssignees(){
  const select=$("staffTaskAssignee");select.replaceChildren();
