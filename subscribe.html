@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c9a44c"><title>اشتراك تابع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial;padding:18px}
+.card{max-width:560px;margin:28px auto;background:#191919;border:1px solid #514633;border-radius:18px;padding:22px}
+h1,h2{color:#d7b45b}.price{text-align:center;font-size:30px;font-weight:bold;color:#d7b45b}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;font-size:16px}
+input{background:#252525;color:#fff;border:1px solid #514633}button{background:#c9a44c;color:#111;border:0;font-weight:bold}
+.note{background:#29231a;border-radius:10px;padding:13px;line-height:1.9}.muted{color:#b8ad98;line-height:1.8}
+#message{line-height:1.8;color:#f2c66d}
+a{color:#e3c36b}
+</style></head>
+<body><main class="card">
+<h1>تابع | تأكيد الاشتراك</h1>
+<div class="price">50 جنيه</div><p class="muted" style="text-align:center">اشتراك الطالب لمدة 30 يومًا</p>
+<div class="note">حوّل قيمة الاشتراك إلى رقم اتصالات كاش المسجل رسميًا لدى إدارة تابع، ثم أدخل بيانات العملية أدناه. لا ترسل كلمة مرور أو رقمًا سريًا أو رمز تحقق.</div>
+<h2>بيانات التحويل</h2>
+<p id="accountInfo" class="muted">جاري التحقق من حسابك...</p>
+<form id="requestForm">
+<label>رقم مرجع التحويل</label><input id="reference" required maxlength="80" autocomplete="off" placeholder="رقم العملية كما يظهر في رسالة التحويل">
+<label>تاريخ التحويل</label><input id="paymentDate" type="date" required>
+<button id="sendBtn" type="submit">إرسال طلب المراجعة</button>
+</form>
+<p id="message"></p>
+<p class="muted">إرسال الطلب لا يعني تفعيل الاشتراك تلقائيًا. ستراجع الإدارة التحويل، ثم يظهر التفعيل في حسابك بعد الموافقة.</p>
+<p><a href="index.html">العودة إلى حساب الطالب</a></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const config={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);let currentUser=null,profile=null;
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){$("accountInfo").textContent="يجب تسجيل الدخول أولًا. ارجع لصفحة الطالب وسجّل دخولك."; $("requestForm").hidden=true;return;}
+ try{
+  const snap=await getDoc(doc(db,"students",user.uid));
+  if(!snap.exists()){ $("accountInfo").textContent="لم يتم العثور على ملف طالب مرتبط بهذا الحساب."; $("requestForm").hidden=true;return;}
+  profile=snap.data();
+  $("accountInfo").textContent="الطالب: "+(profile.name||"")+" — المرحلة: "+(profile.stage||"");
+ }catch(e){$("accountInfo").textContent="تعذر قراءة ملف الطالب. راجع صلاحيات قاعدة البيانات.";$("requestForm").hidden=true;}
+});
+$("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();const reference=$("reference").value.trim(),paymentDate=$("paymentDate").value;
+ if(!currentUser||!profile){$("message").textContent="سجّل الدخول بحساب الطالب أولًا.";return;}
+ if(reference.length<4||!paymentDate){$("message").textContent="أدخل مرجع التحويل وتاريخه بشكل صحيح.";return;}
+ if(new Date(paymentDate+"T00:00:00")>new Date()){ $("message").textContent="تاريخ التحويل لا يمكن أن يكون في المستقبل.";return;}
+ $("sendBtn").disabled=true;$("message").textContent="جاري إرسال الطلب...";
+ try{
+  await addDoc(collection(db,"paymentRequests"),{studentUid:currentUser.uid,studentName:profile.name||"",stage:profile.stage||"",amount:50,currency:"EGP",paymentMethod:"mobile_wallet",paymentReference:reference,paymentDate,status:"pending",createdAt:serverTimestamp()});
+  $("requestForm").reset();$("message").textContent="تم إرسال طلبك للمراجعة. لن يتفعل الاشتراك إلا بعد مراجعة الإدارة.";
+ }catch(err){console.error(err);$("message").textContent="لم يُرسل الطلب. غالبًا قواعد Firestore لا تسمح بإنشاء طلبات الاشتراك بعد. لم يتم خصم أي مبلغ من خلال هذه الصفحة.";}
+ finally{$("sendBtn").disabled=false;}
+});
+</script></body></html>
