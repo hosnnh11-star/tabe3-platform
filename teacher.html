@@ -41,7 +41,7 @@ $("tcSubmit").onclick=async()=>{
  catch(e){$("tcMessage").textContent="تعذر الإرسال: "+e.message;}
 };
 
-function teacherLocalDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function teacherLocalDayKey(){return new Date().toISOString().slice(0,10);}
 async function loadTeacherAttendance(){
  const summary=$("teacherAttendanceSummary"),list=$("teacherAttendanceList");
  summary.textContent="جاري تحميل كشف الحضور...";list.replaceChildren();
