@@ -623,6 +623,7 @@ async function approvePayment(requestId,data){
   const batch=writeBatch(db);
   batch.update(doc(db,"students",data.studentUid),{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
   batch.update(doc(db,"paymentRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  batch.set(doc(collection(db,"notifications")),{recipientUid:data.studentUid,recipientRole:"student",title:"تم تفعيل اشتراكك",body:"تمت مراجعة طلب الدفع وتفعيل حسابك لمدة 30 يومًا. ابدأ متابعة مهامك ودروس مرحلتك من لوحة الطالب.",type:"subscription_activated",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
   await batch.commit();
   message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
   await loadRequests();await loadStudents();
@@ -671,6 +672,7 @@ async function approveParentRequest(requestId,data,studentUid){
   const batch=writeBatch(db);
   batch.set(doc(db,"parentLinks",data.parentUid),{studentUid,parentUid:data.parentUid,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
   batch.update(doc(db,"parentRequests",requestId),{status:"approved",linkedStudentUid:studentUid,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  batch.set(doc(collection(db,"notifications")),{recipientUid:data.parentUid,recipientRole:"parent",title:"تم ربط حساب ولي الأمر",body:"تم اعتماد ربط حسابك بالطالب المحدد. يمكنك الآن متابعة تقريره الدراسي من حساب ولي الأمر.",type:"parent_link_approved",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
   await batch.commit();
   message("تم ربط حساب ولي الأمر بالطالب المحدد فقط.");
   await loadParentRequests();
