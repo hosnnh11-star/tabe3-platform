@@ -37,6 +37,12 @@ button{background:#c9a44c;color:#111;border:0;font-weight:bold}.secondary{backgr
 <input id="scUrl" type="url" placeholder="رابط HTTPS اختياري"><textarea id="scBody" placeholder="الوصف أو نص المحتوى"></textarea>
 <button id="scSubmit">إرسال للمراجعة</button><p id="scMessage" class="small" role="status"></p>
 </div>
+<div id="staffSupportPanel" class="hidden">
+<h3>طلبات الدعم الخاصة بقسمك</h3>
+<p class="small">تظهر هنا الطلبات المحوّلة إلى قسمك فقط. لا تطلب من الطالب كلمة المرور أو بيانات دفع سرية.</p>
+<button id="refreshDeptSupport" class="secondary">تحديث الطلبات</button>
+<div id="deptSupportList">سجّل الدخول لعرض الطلبات.</div>
+</div>
 <div id="staffNotifications" class="item"><h3>إشعارات التكليفات</h3><button id="refreshStaffNotifications" class="secondary">تحديث الإشعارات</button><div id="staffNotificationsList">سجّل الدخول لعرض إشعاراتك.</div></div><div id="myTasks" class="hidden"><h3>تكليفاتي</h3><div id="myTasksList">جاري تحميل المهام...</div></div><button id="logoutBtn" class="secondary">تسجيل الخروج</button></section>
 <p id="message"></p>
 </main>
@@ -89,6 +95,29 @@ async function loadMyTasks(uid){
  try{const q=query(collection(db,"staffTasks"),where("assignedTo","==",uid));const snap=await getDocs(q);list.replaceChildren();if(snap.empty){list.textContent="لا توجد مهام مسندة إليك حاليًا.";return;}
  snap.forEach(d=>{const x=d.data(),card=document.createElement("div");card.style.cssText="padding:12px 0;border-bottom:1px solid #514633";const title=document.createElement("b");title.textContent=x.title||"مهمة";const desc=document.createElement("p");desc.className="small";desc.textContent=x.description||"";if(x.taskType==="followup"){const context=document.createElement("p");context.className="small";context.textContent="ملف متابعة: "+(x.studentName||"طالب")+" — "+(x.studentStage||"مرحلة غير محددة");card.append(context);const outcomeLabel=document.createElement("p");outcomeLabel.className="small";outcomeLabel.textContent="نتيجة التواصل / الإجراء المتخذ:";const outcome=document.createElement("textarea");outcome.maxLength=1000;outcome.placeholder="اكتب ملخصًا مهنيًا: هل تم التواصل؟ ما الذي تم الاتفاق عليه؟ وما الخطوة التالية؟";outcome.value=x.completionNote||"";card.append(outcomeLabel,outcome);if(x.completionNote){const saved=document.createElement("p");saved.className="small";saved.textContent="آخر نتيجة مسجلة: "+x.completionNote;card.append(saved);}}const status=document.createElement("p");const statusLabels={open:"لم تبدأ",in_progress:"قيد التنفيذ",done:"مكتملة"};status.textContent="الحالة: "+(statusLabels[x.status]||"لم تبدأ");const select=document.createElement("select");[["open","لم تبدأ"],["in_progress","قيد التنفيذ"],["done","مكتملة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o);});select.value=x.status||"open";select.onchange=async()=>{const previous=x.status||"open";try{const next=select.value;const update={status:next,updatedAt:serverTimestamp()};if(next==="in_progress"&&!x.startedAt)update.startedAt=serverTimestamp();if(next==="done"){if(x.taskType==="followup"){const note=card.querySelector("textarea")?.value.trim()||"";if(note.length<5)throw new Error("اكتب نتيجة المتابعة قبل إغلاق الحالة (5 أحرف على الأقل).");update.completionNote=note;}update.completedAt=serverTimestamp();}await updateDoc(doc(db,"staffTasks",d.id),update);x.status=next;if(update.completionNote)x.completionNote=update.completionNote;status.textContent="الحالة: "+(statusLabels[next]||next);say("تم تحديث التكليف.");}catch(e){select.value=previous;say("تعذر تحديث حالة المهمة: "+e.message);}};card.append(title,desc,status,select);list.append(card);});
  }catch(e){list.textContent="تعذر تحميل مهامك. راجع قواعد Firestore.";}}
+
+async function loadDepartmentSupport(uid,department){
+ const box=$("deptSupportList");box.textContent="جاري تحميل طلبات القسم...";
+ try{
+  const q=query(collection(db,"supportTickets"),where("assignedDepartment","==",department));
+  const snap=await getDocs(q);box.replaceChildren();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لا توجد طلبات محوّلة لقسمك حاليًا.";return;}
+  rows.forEach(x=>{
+   const item=document.createElement("div");item.style.cssText="padding:12px 0;border-bottom:1px solid #514633";
+   const title=document.createElement("b");title.textContent=x.subject;
+   const meta=document.createElement("p");meta.className="small";meta.textContent="التصنيف: "+x.category+" | الحالة: "+x.status;
+   const body=document.createElement("p");body.textContent=x.message;
+   const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رد القسم";reply.value=x.staffReply||"";
+   const state=document.createElement("select");[["open","جديد"],["in_progress","قيد المراجعة"],["answered","تم الرد"],["closed","مغلق"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;state.append(o)});state.value=x.status||"open";
+   const save=document.createElement("button");save.textContent="حفظ الرد";
+   save.onclick=async()=>{try{save.disabled=true;await updateDoc(doc(db,"supportTickets",x.id),{staffReply:reply.value.trim(),status:state.value,staffRepliedBy:uid,staffRepliedAt:serverTimestamp(),updatedAt:serverTimestamp()});say("تم حفظ رد القسم.");await loadDepartmentSupport(uid,department);}catch(e){say("تعذر حفظ الرد: "+e.message);save.disabled=false;}};
+   item.append(title,meta,body,reply,state,save);if(x.adminReply){const a=document.createElement("p");a.className="small";a.textContent="رد الإدارة: "+x.adminReply;item.append(a);}box.append(item);
+  });
+ }catch(e){box.textContent="تعذر تحميل طلبات القسم: "+e.message;}
+}
+$("refreshDeptSupport").onclick=()=>{if(auth.currentUser)getDoc(doc(db,"staff",auth.currentUser.uid)).then(s=>s.exists()&&loadDepartmentSupport(auth.currentUser.uid,s.data().department));};
+
 async function showProfile(user){
  if(!user)return;
  $("myTasks").classList.add("hidden");
@@ -100,8 +129,9 @@ async function showProfile(user){
   $("staffContentPanel").classList.toggle("hidden",d.status!=="active"||d.department!=="إدارة المحتوى");
   $("myTasks").classList.toggle("hidden",d.status!=="active");
   $("staffNotifications").classList.toggle("hidden",d.status!=="active");
+  $("staffSupportPanel").classList.toggle("hidden",d.status!=="active");
   $("profileText").textContent="الاسم: "+(d.name||"—")+" | القسم: "+(d.department||"—")+" | الدور: "+(d.role==="supervisor"?"مشرف قسم":"موظف")+" | الحالة: "+(d.status||"—");
-  if(d.status==="active"){await Promise.all([loadMyTasks(user.uid),loadStaffNotifications(user.uid)]);}
+  if(d.status==="active"){await Promise.all([loadMyTasks(user.uid),loadStaffNotifications(user.uid),loadDepartmentSupport(user.uid,d.department)]);}
  }catch(e){$("profileText").textContent="تعذر تحميل حالة الحساب. راجع نشر قواعد Firestore.";}
 }
 
