@@ -109,6 +109,13 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>تقارير إنجاز الموظفين والأقسام</h2>
+<p class="small">يعرض التكليفات المفتوحة وقيد التنفيذ والمكتملة لكل موظف وقسم.</p>
+<button id="refreshStaffPerformanceBtn" class="secondary">تحديث تقرير الأداء</button>
+<div id="staffPerformanceReport">اضغط تحديث التقرير لعرض النتائج.</div>
+</div>
+
+<div class="card">
 <h2>طلبات انضمام الموظفين</h2>
 <p class="small">اختَر القسم والدور بعد مراجعة الطلب. لا يحصل الموظف على صلاحية قبل اعتماد الإدارة.</p>
 <button id="refreshStaffBtn" class="secondary">تحديث طلبات الموظفين</button>
@@ -694,6 +701,31 @@ $("createStaffTaskBtn").onclick=async()=>{
  }catch(e){message("تعذر إسناد المهمة: "+e.message);}
 };
 $("refreshStaffTasksBtn").onclick=loadStaffTasks;
+
+async function loadStaffPerformance(){
+ const box=$("staffPerformanceReport");box.textContent="جاري إعداد تقرير الأداء...";
+ try{
+  requireAdmin();
+  const [staffSnap,tasksSnap]=await Promise.all([getDocs(collection(db,"staff")),getDocs(collection(db,"staffTasks"))]);
+  const people=new Map();staffSnap.forEach(d=>{const x=d.data();if(x.status==="active")people.set(d.id,{name:x.name||"موظف",department:x.department||"غير محدد",open:0,inProgress:0,done:0,total:0});});
+  const completed=[];
+  tasksSnap.forEach(d=>{const x=d.data(),p=people.get(x.assignedTo);if(p){p.total++;if(x.status==="done"){p.done++;completed.push({title:x.title||"مهمة",name:p.name,department:p.department,date:x.completedAt?.toDate?x.completedAt.toDate():null});}else if(x.status==="in_progress")p.inProgress++;else p.open++;}});
+  const departments=new Map();people.forEach(p=>{if(!departments.has(p.department))departments.set(p.department,{total:0,done:0,inProgress:0,open:0});const d=departments.get(p.department);d.total+=p.total;d.done+=p.done;d.inProgress+=p.inProgress;d.open+=p.open;});
+  box.replaceChildren();const totals={total:0,done:0,inProgress:0,open:0};people.forEach(p=>{totals.total+=p.total;totals.done+=p.done;totals.inProgress+=p.inProgress;totals.open+=p.open;});
+  const summary=document.createElement("p");summary.className="item";summary.textContent="إجمالي التكليفات: "+totals.total+" | مكتملة: "+totals.done+" | قيد التنفيذ: "+totals.inProgress+" | لم تبدأ: "+totals.open;box.append(summary);
+  const dh=document.createElement("h3");dh.textContent="الأداء حسب القسم";box.append(dh);
+  if(!departments.size){const p=document.createElement("p");p.textContent="لا توجد أقسام بها موظفون معتمدون.";box.append(p);}
+  departments.forEach((d,name)=>{const p=document.createElement("p");p.className="item";p.textContent=name+" — إجمالي: "+d.total+" | مكتملة: "+d.done+" | قيد التنفيذ: "+d.inProgress+" | لم تبدأ: "+d.open;box.append(p);});
+  const ph=document.createElement("h3");ph.textContent="الأداء حسب الموظف";box.append(ph);
+  if(!people.size){const p=document.createElement("p");p.textContent="لا يوجد موظفون معتمدون.";box.append(p);}
+  people.forEach(p=>{const row=document.createElement("p");row.className="item";row.textContent=p.name+" — "+p.department+" | إجمالي: "+p.total+" | مكتملة: "+p.done+" | قيد التنفيذ: "+p.inProgress+" | لم تبدأ: "+p.open;box.append(row);});
+  completed.sort((a,b)=>(b.date?.getTime()||0)-(a.date?.getTime()||0));const ch=document.createElement("h3");ch.textContent="آخر التكليفات المكتملة";box.append(ch);
+  if(!completed.length){const p=document.createElement("p");p.textContent="لا توجد تكليفات مكتملة مسجلة بعد.";box.append(p);}
+  completed.slice(0,10).forEach(x=>{const p=document.createElement("p");p.className="small";p.textContent=x.title+" — "+x.name+" ("+x.department+")"+(x.date?" — "+x.date.toLocaleString("ar-EG"):" — تاريخ الإكمال غير متاح");box.append(p);});
+ }catch(e){box.textContent="تعذر تحميل تقرير الأداء: "+e.message;}
+}
+$("refreshStaffPerformanceBtn").onclick=loadStaffPerformance;
+
 async function loadStaffRequests(){
  const list=$("staffRequestsList");list.textContent="جاري تحميل الطلبات...";
  try{
