@@ -279,7 +279,7 @@ async function loadStudentTasks(stage){
  const status=document.getElementById("studentTasksStatus"),list=document.getElementById("studentTasksList");
  status.textContent="جاري تحميل المهام...";list.replaceChildren();
  try{
-  const snap=await getDocs(query(collection(db,"studyTasks"),where("stage","==",stage)));
+  const snap=await getDocs(query(collection(db,"studyTasks"),where("stage","==",stage),where("status","==","published")));
   if(snap.empty){status.textContent="لا توجد مهام منشورة لمرحلتك حاليًا.";return;}
   status.textContent="مهام مرحلتك: "+snap.size;
   for(const d of snap.docs){
