@@ -98,6 +98,17 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>تكليفات الموظفين</h2>
+<p class="small">أنشئ مهمة وحدد الموظف المسؤول عنها. الموظف يرى تكليفاته فقط.</p>
+<select id="staffTaskAssignee"><option value="">اختر الموظف المعتمد</option></select>
+<input id="staffTaskTitle" placeholder="عنوان المهمة">
+<textarea id="staffTaskDescription" placeholder="تفاصيل المهمة"></textarea>
+<button id="createStaffTaskBtn">إسناد المهمة</button>
+<button id="refreshStaffTasksBtn" class="secondary">تحديث التكليفات</button>
+<div id="staffTasksList"></div>
+</div>
+
+<div class="card">
 <h2>طلبات انضمام الموظفين</h2>
 <p class="small">اختَر القسم والدور بعد مراجعة الطلب. لا يحصل الموظف على صلاحية قبل اعتماد الإدارة.</p>
 <button id="refreshStaffBtn" class="secondary">تحديث طلبات الموظفين</button>
@@ -169,7 +180,7 @@ onAuthStateChanged(auth,async user=>{
   await loadLessons();
   await loadRequests();
   await loadParentRequests();
-  await loadTeacherRequests();\n  await loadStaffRequests();
+  await loadTeacherRequests();\n  await loadStaffRequests();\n  await loadStaffAssignees();\n  await loadStaffTasks();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -466,6 +477,28 @@ $("refreshParentsBtn").onclick=loadParentRequests;
 
 
 const STAFF_DEPARTMENTS=["خدمة العملاء","المتابعة التعليمية","التسويق","إدارة المحتوى","الإشراف العام"];
+
+async function loadStaffAssignees(){
+ const select=$("staffTaskAssignee");select.replaceChildren();
+ const first=document.createElement("option");first.value="";first.textContent="اختر الموظف المعتمد";select.append(first);
+ const snap=await getDocs(collection(db,"staff"));
+ snap.forEach(d=>{const x=d.data();if(x.status==="active"){const o=document.createElement("option");o.value=d.id;o.textContent=(x.name||"موظف")+" — "+(x.department||"");select.append(o);}});
+}
+async function loadStaffTasks(){
+ const list=$("staffTasksList");list.textContent="جاري تحميل التكليفات...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"staffTasks"));list.replaceChildren();
+ if(snap.empty){list.textContent="لا توجد تكليفات بعد.";return;}
+ snap.forEach(d=>{const x=d.data();const item=document.createElement("div");item.className="item";const b=document.createElement("b");b.textContent=x.title||"مهمة";const p=document.createElement("div");p.textContent=(x.description||"")+" | الحالة: "+(x.status||"مفتوحة")+" | الموظف: "+(x.assignedTo||"");item.append(b,p);list.append(item);});
+ }catch(e){list.textContent="تعذر تحميل التكليفات: "+e.message;}
+}
+$("createStaffTaskBtn").onclick=async()=>{
+ try{requireAdmin();const assignedTo=$("staffTaskAssignee").value,title=$("staffTaskTitle").value.trim(),description=$("staffTaskDescription").value.trim();
+ if(!assignedTo||title.length<2)throw new Error("اختر موظفًا واكتب عنوان المهمة.");
+ await addDoc(collection(db,"staffTasks"),{assignedTo,title,description,status:"open",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+ $("staffTaskTitle").value="";$("staffTaskDescription").value="";message("تم إسناد المهمة للموظف.");await loadStaffTasks();
+ }catch(e){message("تعذر إسناد المهمة: "+e.message);}
+};
+$("refreshStaffTasksBtn").onclick=loadStaffTasks;
 async function loadStaffRequests(){
  const list=$("staffRequestsList");list.textContent="جاري تحميل الطلبات...";
  try{
