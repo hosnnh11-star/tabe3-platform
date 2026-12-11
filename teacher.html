@@ -10,7 +10,19 @@
 <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email">
 <label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password">
 <button id="create">إرسال طلب الانضمام</button><div id="message" class="note hide" role="status"></div></section>
-<section class="card hide" id="account"><h2 id="hello">حساب المدرس</h2><div id="state" class="note">طلبك قيد المراجعة.</div><button id="logout">تسجيل الخروج</button></section>
+<section class="card hide" id="account"><h2 id="hello">حساب المدرس</h2><div id="state" class="note">طلبك قيد المراجعة.</div>
+<div id="teacherContentPanel" class="card hide">
+<h2>إرسال محتوى تعليمي للمراجعة</h2>
+<p>يمكنك إرسال محتوى للمراحل والمواد التي تدرسها. النشر النهائي بعد مراجعة الإدارة.</p>
+<label>المرحلة</label><select id="tcStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<label>المادة</label><input id="tcSubject" placeholder="المادة">
+<label>العنوان</label><input id="tcTitle" placeholder="عنوان الدرس أو الواجب">
+<label>النوع</label><select id="tcType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
+<label>رابط HTTPS اختياري</label><input id="tcUrl" type="url" placeholder="https://...">
+<label>الوصف أو نص المحتوى</label><textarea id="tcBody" placeholder="تفاصيل المحتوى"></textarea>
+<button id="tcSubmit">إرسال للمراجعة</button><div id="tcMessage" class="note" role="status"></div>
+</div>
+<button id="logout">تسجيل الخروج</button></section>
 </main><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -19,5 +31,13 @@ const app=initializeApp({apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDo
 function say(t){$("message").textContent=t;$("message").classList.remove("hide")}
 $("create").onclick=async()=>{const name=$("name").value.trim(),phone=$("phone").value.trim(),subject=$("subject").value.trim(),stage=$("stage").value,email=$("email").value.trim(),password=$("password").value;if(!name||!phone||!subject||!stage||!email||password.length<6){say("أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل.");return}$("create").disabled=true;try{const user=(await createUserWithEmailAndPassword(auth,email,password)).user;await setDoc(doc(db,"teachers",user.uid),{name,phone,subject,stage,email,status:"pending",createdAt:serverTimestamp()});await addDoc(collection(db,"teacherRequests"),{teacherUid:user.uid,name,phone,subject,stage,email,status:"pending",createdAt:serverTimestamp()});$("register").classList.add("hide");$("account").classList.remove("hide");$("hello").textContent="أهلًا يا "+name;$("state").textContent="تم إرسال طلبك. لن تتمكن من استخدام خدمات المدرسين قبل مراجعة الإدارة واعتماد الحساب."; }catch(e){say("تعذر إرسال الطلب: "+e.message+" — قد تحتاج قواعد Firestore الجديدة إلى النشر.");$("create").disabled=false}};
 onAuthStateChanged(auth,async user=>{if(!user)return;$("register").classList.add("hide");$("account").classList.remove("hide");try{const teacherSnap=await getDoc(doc(db,"teachers",user.uid));if(teacherSnap.exists()){const t=teacherSnap.data();$("hello").textContent="أهلًا يا "+(t.name||"مدرس تابع");$("state").textContent=t.status==="active"?"حسابك معتمد. تواصل مع الإدارة لاستكمال تفاصيل اشتراك المدرس وصلاحيات المحتوى.":"حسابك قيد مراجعة الإدارة."}}catch(e){$("state").textContent="تعذر تحميل حالة الحساب. تأكد من نشر قواعد Firestore."}});
+
+$("tcSubmit").onclick=async()=>{
+ const stage=$("tcStage").value,subject=$("tcSubject").value.trim(),title=$("tcTitle").value.trim(),type=$("tcType").value,url=$("tcUrl").value.trim(),body=$("tcBody").value.trim();
+ if(!stage||!subject||!title||(!url&&!body)){ $("tcMessage").textContent="أكمل المرحلة والمادة والعنوان وأضف رابطًا أو نصًا.";return;}
+ if(url&&!/^https:\/\/\S+$/i.test(url)){ $("tcMessage").textContent="الرابط يجب أن يبدأ بـ https://";return;}
+ try{const profile=await getDoc(doc(db,"teachers",auth.currentUser.uid));if(!profile.exists()||profile.data().status!=="active")throw new Error("الحساب غير معتمد.");if(profile.data().stage!==stage)throw new Error("يمكنك إرسال محتوى للمرحلة المعتمدة لحسابك فقط.");await addDoc(collection(db,"learningContent"),{stage,subject,title,type,url,body,status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid,creatorRole:"teacher"});$("tcMessage").textContent="تم إرسال المحتوى إلى الإدارة للمراجعة، ولم يتم نشره بعد.";$("tcTitle").value="";$("tcUrl").value="";$("tcBody").value="";}
+ catch(e){$("tcMessage").textContent="تعذر الإرسال: "+e.message;}
+};
 $("logout").onclick=()=>signOut(auth);
 </script></body></html>
