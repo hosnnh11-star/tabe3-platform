@@ -116,6 +116,26 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>إضافة مهام للطلاب</h2>
+<select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<input id="studyTaskTitle" placeholder="عنوان المهمة">
+<textarea id="studyTaskDescription" placeholder="تفاصيل المهمة المطلوبة"></textarea>
+<input id="studyTaskDue" type="date">
+<button id="saveStudyTaskBtn">نشر المهمة</button>
+<div id="studyTasksAdminList"></div>
+</div>
+<div class="card">
+<h2>إضافة موعد لايف أو متابعة</h2>
+<select id="liveStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<input id="liveTitle" placeholder="عنوان اللقاء">
+<input id="liveDateTime" type="datetime-local">
+<input id="liveUrl" type="url" placeholder="رابط اللقاء (اختياري)">
+<textarea id="liveDescription" placeholder="تفاصيل اللقاء"></textarea>
+<button id="saveLiveBtn">حفظ موعد اللقاء</button>
+<div id="liveAdminList"></div>
+</div>
+
+<div class="card">
 <h2>إدارة الطلاب والاشتراكات</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
@@ -184,6 +204,8 @@ onAuthStateChanged(auth,async user=>{
   await loadStaffRequests();
   await loadStaffAssignees();
   await loadStaffTasks();
+  await loadStudyTasksAdmin();
+  await loadLiveAdmin();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -480,6 +502,37 @@ $("refreshParentsBtn").onclick=loadParentRequests;
 
 
 const STAFF_DEPARTMENTS=["خدمة العملاء","المتابعة التعليمية","التسويق","إدارة المحتوى","الإشراف العام"];
+
+
+async function saveStudyTask(){
+ try{requireAdmin();const stage=$("studyTaskStage").value,title=$("studyTaskTitle").value.trim(),description=$("studyTaskDescription").value.trim(),dueDate=$("studyTaskDue").value;
+ if(!stage||title.length<2||!description)throw new Error("اختر المرحلة واكتب عنوان المهمة وتفاصيلها.");
+ await addDoc(collection(db,"studyTasks"),{stage,title,description,dueDate,status:"published",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+ $("studyTaskTitle").value="";$("studyTaskDescription").value="";$("studyTaskDue").value="";message("تم نشر المهمة للمرحلة المحددة.");await loadStudyTasksAdmin();
+ }catch(e){message("تعذر نشر المهمة: "+e.message);}
+}
+async function loadStudyTasksAdmin(){
+ const list=$("studyTasksAdminList");list.textContent="جاري تحميل المهام...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"studyTasks"));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مهام.";return;}
+ snap.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";item.textContent=(x.stage||"")+" — "+(x.title||"")+(x.dueDate?" | "+x.dueDate:"");list.append(item);});
+ }catch(e){list.textContent="تعذر تحميل المهام: "+e.message;}
+}
+$("saveStudyTaskBtn").onclick=saveStudyTask;
+async function saveLiveSession(){
+ try{requireAdmin();const stage=$("liveStage").value,title=$("liveTitle").value.trim(),dateTime=$("liveDateTime").value,url=$("liveUrl").value.trim(),description=$("liveDescription").value.trim();
+ if(!stage||title.length<2||!dateTime)throw new Error("اختر المرحلة واكتب عنوان اللقاء وموعده.");
+ if(url&&!/^https:\/\/\S+$/i.test(url))throw new Error("رابط اللقاء يجب أن يبدأ بـ https://");
+ await addDoc(collection(db,"liveSessions"),{stage,title,dateTime,url,description,status:"scheduled",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+ $("liveTitle").value="";$("liveDateTime").value="";$("liveUrl").value="";$("liveDescription").value="";message("تم حفظ موعد اللقاء.");await loadLiveAdmin();
+ }catch(e){message("تعذر حفظ الموعد: "+e.message);}
+}
+async function loadLiveAdmin(){
+ const list=$("liveAdminList");list.textContent="جاري تحميل المواعيد...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"liveSessions"));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مواعيد.";return;}
+ snap.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";item.textContent=(x.stage||"")+" — "+(x.title||"")+" | "+(x.dateTime||"");list.append(item);});
+ }catch(e){list.textContent="تعذر تحميل المواعيد: "+e.message;}
+}
+$("saveLiveBtn").onclick=saveLiveSession;
 
 async function loadStaffAssignees(){
  const select=$("staffTaskAssignee");select.replaceChildren();
