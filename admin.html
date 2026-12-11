@@ -611,7 +611,7 @@ async function loadRequests(){
    const uid=document.createElement("div");uid.className="small";uid.textContent="معرّف حساب الطالب: "+(data.studentUid||"غير متاح");
    const approve=document.createElement("button");approve.textContent="موافقة وتفعيل 30 يومًا";approve.onclick=()=>approvePayment(id,data);
    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectPayment(id);
-   item.append(title,details,uid,approve,reject);list.append(item);
+   item.append(title,details,uid,fee,approve,reject);list.append(item);
   });
  }catch(e){list.textContent="تعذر تحميل الطلبات. تحقق من قواعد Firestore.";console.error(e);}
 }
