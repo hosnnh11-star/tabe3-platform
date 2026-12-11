@@ -79,6 +79,12 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>طلبات الاشتراك الجديدة</h2>
+<button id="refreshRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
+<div id="requestsList">جاري تحميل الطلبات...</div>
+</div>
+
+<div class="card">
 <h2>إدارة الطلاب والاشتراكات</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
@@ -141,6 +147,7 @@ onAuthStateChanged(auth,async user=>{
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
   await loadLessons();
+  await loadRequests();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
@@ -341,6 +348,53 @@ async function stopStudent(id){
 }
 
 $("refreshBtn").onclick=loadStudents;
+
+async function loadRequests(){
+ const list=$("requestsList");
+ list.textContent="جاري تحميل طلبات الاشتراك...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"paymentRequests"));
+  list.replaceChildren();
+  if(snap.empty){list.textContent="لا توجد طلبات اشتراك حتى الآن.";return;}
+  const pending=[];
+  snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
+  if(!pending.length){list.textContent="لا توجد طلبات معلقة للمراجعة.";return;}
+  pending.forEach(({id,data})=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("b");title.textContent=(data.studentName||"طالب بدون اسم")+" — "+(data.stage||"مرحلة غير محددة");
+   const details=document.createElement("div");
+   details.textContent="المبلغ: "+(data.amount||50)+" جنيه | تاريخ التحويل: "+(data.paymentDate||"غير محدد")+" | مرجع العملية: "+(data.paymentReference||"غير متاح");
+   const uid=document.createElement("div");uid.className="small";uid.textContent="معرّف حساب الطالب: "+(data.studentUid||"غير متاح");
+   const approve=document.createElement("button");approve.textContent="موافقة وتفعيل 30 يومًا";approve.onclick=()=>approvePayment(id,data);
+   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectPayment(id);
+   item.append(title,details,uid,approve,reject);list.append(item);
+  });
+ }catch(e){list.textContent="تعذر تحميل الطلبات. تحقق من قواعد Firestore.";console.error(e);}
+}
+async function approvePayment(requestId,data){
+ if(!confirm("هل تحققت بنفسك من وصول مبلغ التحويل؟ سيتم تفعيل حساب الطالب 30 يومًا."))return;
+ try{
+  requireAdmin();
+  if(!data.studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
+  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
+  await updateDoc(doc(db,"students",data.studentUid),{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
+  await updateDoc(doc(db,"paymentRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
+  await loadRequests();await loadStudents();
+ }catch(e){message("تعذر اعتماد الطلب: "+e.message);}
+}
+async function rejectPayment(requestId){
+ if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
+ try{
+  requireAdmin();
+  await updateDoc(doc(db,"paymentRequests",requestId),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  message("تم رفض الطلب.");
+  await loadRequests();
+ }catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshRequestsBtn").onclick=loadRequests;
+
 </script>
 </body>
 </html>
