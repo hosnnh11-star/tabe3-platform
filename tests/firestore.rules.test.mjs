@@ -392,3 +392,56 @@ test("only admin can reply to support tickets", async () => {
     updatedAt: serverTimestamp()
   }));
 });
+
+
+test("active staff can read and reply only to tickets assigned to their department", async () => {
+  const db = env.authenticatedContext("staff-a").firestore();
+  const ticketRef = doc(db, "supportTickets", "ticket-dept");
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "supportTickets", "ticket-dept"), {
+      ownerUid: "student-a",
+      ownerRole: "student",
+      studentUid: "student-a",
+      category: "study",
+      assignedDepartment: "المتابعة التعليمية",
+      subject: "تنظيم المذاكرة",
+      message: "أحتاج مساعدة في تنظيم المهام.",
+      status: "open",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      adminReply: "",
+      repliedAt: null
+    });
+    await setDoc(doc(context.firestore(), "supportTickets", "ticket-tech"), {
+      ownerUid: "student-a",
+      ownerRole: "student",
+      studentUid: "student-a",
+      category: "technical",
+      assignedDepartment: "خدمة العملاء",
+      subject: "مشكلة فنية",
+      message: "لا أستطيع فتح الصفحة.",
+      status: "open",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      adminReply: "",
+      repliedAt: null
+    });
+  });
+  const own = await assertSucceeds(getDoc(ticketRef));
+  assert.equal(own.data().assignedDepartment, "المتابعة التعليمية");
+  await assertFails(getDoc(doc(db, "supportTickets", "ticket-tech")));
+  await assertSucceeds(updateDoc(ticketRef, {
+    staffReply: "سنساعدك في ترتيب المهام.",
+    staffRepliedBy: "staff-a",
+    staffRepliedAt: serverTimestamp(),
+    status: "answered",
+    updatedAt: serverTimestamp()
+  }));
+  await assertFails(updateDoc(doc(db, "supportTickets", "ticket-tech"), {
+    staffReply: "رد غير مصرح",
+    staffRepliedBy: "staff-a",
+    staffRepliedAt: serverTimestamp(),
+    status: "answered",
+    updatedAt: serverTimestamp()
+  }));
+});
