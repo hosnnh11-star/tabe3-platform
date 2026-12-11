@@ -62,6 +62,32 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /learningContent/{contentId} {
+      allow get, list: if isAdmin()
+        || (isActiveStudent()
+          && resource.data.status == "published"
+          && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["stage","subject","title","type","url","body","status","createdAt","createdBy"])
+        && validStage(request.resource.data.stage)
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() >= 2
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.type in ["video","file","link","text","assignment"]
+        && request.resource.data.url is string
+        && (request.resource.data.url == "" || request.resource.data.url.matches("https://.*"))
+        && request.resource.data.body is string
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","publishedAt","reviewedBy"])
+        && request.resource.data.status in ["pending","published","rejected"]
+        && (request.resource.data.status != "published" || request.resource.data.reviewedBy == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
     match /paymentRequests/{requestId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasAll([
