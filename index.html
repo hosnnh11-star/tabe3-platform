@@ -118,6 +118,12 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 </div>
 
 <div class="card">
+<h2>🗂️ مكتبة المحتوى التعليمي</h2>
+<p class="muted">محتوى منشور ومعتمد لمرحلتك الدراسية.</p>
+<div id="learningContentStatus" class="note">جاري تحميل المحتوى...</div>
+<div id="learningContentList"></div>
+</div>
+<div class="card">
 <h2>📍 تسجيل حضور اليوم</h2>
 <p class="muted">سجّل حضورك مرة واحدة في اليوم. التسجيل خاص بحسابك ويظهر للإدارة في تقرير المتابعة.</p>
 <div id="attendanceStatus" class="note">جاري التحقق من حضورك...</div>
@@ -209,6 +215,27 @@ function getSubscriptionEnd(profile) {
  if (typeof value.toDate === "function") return value.toDate();
  if (value instanceof Date) return value;
  return null;
+}
+
+
+async function loadLearningContent(stage){
+ const list=document.getElementById("learningContentList"),status=document.getElementById("learningContentStatus");
+ list.replaceChildren();status.textContent="جاري تحميل المحتوى...";
+ try{
+  const q=query(collection(db,"learningContent"),where("stage","==",stage),where("status","==","published"));
+  const snap=await getDocs(q);
+  if(snap.empty){status.textContent="لا يوجد محتوى منشور لمرحلتك حاليًا.";return;}
+  status.textContent="المحتوى المتاح: "+snap.size;
+  snap.forEach(d=>{
+   const x=d.data(),card=document.createElement("article");card.className="lesson";
+   const title=document.createElement("h3");title.textContent=x.title||"محتوى تعليمي";
+   const meta=document.createElement("p");meta.className="muted";meta.textContent=(x.subject||"")+" — "+(x.type||"");
+   const body=document.createElement("p");body.textContent=x.body||"";
+   card.append(title,meta,body);
+   if(x.url){const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح المحتوى";a.style.cssText="display:inline-block;padding:10px;background:#c9a44c;color:#111;border-radius:8px;text-decoration:none";card.append(a);}
+   list.append(card);
+  });
+ }catch(e){status.textContent="تعذر تحميل المحتوى. قد تحتاج إلى نشر قواعد Firestore الجديدة.";}
 }
 
 async function loadLessons(stage) {
@@ -371,6 +398,7 @@ function showDashboard(profile, email) {
    ". أهلًا بك في تابع!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
+  loadLearningContent(profile.stage);
   loadAttendanceStatus();
   loadStudentTasks(profile.stage);
   loadStudentLives(profile.stage);
