@@ -317,3 +317,75 @@ test("community post starts pending and cannot be published by a student", async
   }));
   await assertFails(updateDoc(post, { status: "published" }));
 });
+
+
+test("active student can create and read only their own support tickets", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  const created = await assertSucceeds(addDoc(collection(db, "supportTickets"), {
+    ownerUid: "student-a",
+    ownerRole: "student",
+    studentUid: "student-a",
+    category: "study",
+    subject: "مساعدة في تنظيم المذاكرة",
+    message: "أحتاج مساعدة في ترتيب مهام الأسبوع.",
+    status: "open",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    adminReply: "",
+    repliedAt: null
+  }));
+  await assertSucceeds(getDoc(doc(db, "supportTickets", created.id)));
+  const otherDb = env.authenticatedContext("student-b").firestore();
+  await assertFails(getDoc(doc(otherDb, "supportTickets", created.id)));
+});
+
+test("expired parent cannot create a support ticket", async () => {
+  const db = env.authenticatedContext("parent-expired").firestore();
+  await assertFails(addDoc(collection(db, "supportTickets"), {
+    ownerUid: "parent-expired",
+    ownerRole: "parent",
+    studentUid: "student-a",
+    category: "other",
+    subject: "استفسار",
+    message: "أحتاج معرفة حالة الحساب.",
+    status: "open",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    adminReply: "",
+    repliedAt: null
+  }));
+});
+
+test("only admin can reply to support tickets", async () => {
+  const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+  const adminDb = env.authenticatedContext(adminUid).firestore();
+  const ticket = doc(adminDb, "supportTickets", "ticket-a");
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "supportTickets", "ticket-a"), {
+      ownerUid: "student-a",
+      ownerRole: "student",
+      studentUid: "student-a",
+      category: "technical",
+      subject: "مشكلة دخول",
+      message: "لا أستطيع الدخول للحساب.",
+      status: "open",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      adminReply: "",
+      repliedAt: null
+    });
+  });
+  await assertSucceeds(updateDoc(ticket, {
+    adminReply: "تم استلام طلبك، وجارٍ مراجعته.",
+    status: "answered",
+    repliedAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }));
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  await assertFails(updateDoc(doc(studentDb, "supportTickets", "ticket-a"), {
+    adminReply: "تعديل غير مصرح",
+    status: "answered",
+    repliedAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  }));
+});
