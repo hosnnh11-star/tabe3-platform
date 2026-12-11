@@ -126,6 +126,12 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>طلبات الدعم والمساعدة</h2>
+<p class="small">طلبات الطلاب وأولياء الأمور النشطين. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات دفع سرية.</p>
+<button id="refreshSupportBtn" class="secondary">تحديث طلبات الدعم</button>
+<div id="supportQueue">اضغط تحديث لعرض الطلبات.</div>
+</div>
+<div class="card">
 <h2>تكليفات الموظفين</h2>
 <p class="small">أنشئ مهمة وحدد الموظف المسؤول عنها. الموظف يرى تكليفاته فقط.</p>
 <select id="staffTaskAssignee"><option value="">اختر الموظف المعتمد</option></select>
@@ -945,6 +951,9 @@ async function loadAdminNotices(){
 $("sendNoticeBtn").onclick=sendPlatformNotice;
 $("refreshNoticesBtn").onclick=loadAdminNotices;
 
+
+async function loadSupportQueue(){const box=$("supportQueue");box.textContent="جاري تحميل طلبات الدعم...";try{requireAdmin();const snap=await getDocs(collection(db,"supportTickets"));box.replaceChildren();const rows=snap.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));if(!rows.length){box.textContent="لا توجد طلبات دعم.";return;}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const h=document.createElement("b");h.textContent=x.subject+" — "+(x.ownerRole==="parent"?"ولي أمر":"طالب");const p=document.createElement("p");p.textContent="النوع: "+({technical:"فني",study:"دراسي",followup:"متابعة",other:"عام"}[x.category]||x.category)+" | الحالة: "+x.status+" | الحساب: "+x.ownerUid;const body=document.createElement("p");body.textContent=x.message;const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب رد فريق تابع";reply.value=x.adminReply||"";const status=document.createElement("select");[["open","جديد"],["in_progress","قيد المراجعة"],["answered","تم الرد"],["closed","مغلق"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;status.append(o)});status.value=x.status||"open";const save=document.createElement("button");save.textContent="حفظ الرد والحالة";save.onclick=async()=>{try{requireAdmin();const value=reply.value.trim();await updateDoc(doc(db,"supportTickets",d.id),{adminReply:value,status:status.value,repliedAt:value?serverTimestamp():null,updatedAt:serverTimestamp()});message("تم حفظ الرد.");await loadSupportQueue();}catch(e){message("تعذر حفظ الرد: "+e.message)}};item.append(h,p,body,reply,status,save);box.append(item);});}catch(e){box.textContent="تعذر تحميل طلبات الدعم: "+e.message;}}
+$("refreshSupportBtn").onclick=loadSupportQueue;
 </script>
 </body>
 </html>
