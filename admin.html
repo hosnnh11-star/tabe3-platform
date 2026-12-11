@@ -40,6 +40,18 @@ button:disabled{opacity:.5}
 
 <section id="dashboard" class="hidden">
 <div class="card">
+<h2>إرسال إشعار داخل المنصة</h2>
+<p class="small">أرسل تنبيهًا لحساب واحد. استخدم معرّف الحساب UID بعد التأكد من صاحبه.</p>
+<select id="noticeRole"><option value="student">طالب</option><option value="parent">ولي أمر</option></select>
+<input id="noticeUid" placeholder="معرّف حساب المستلم UID">
+<input id="noticeTitle" maxlength="90" placeholder="عنوان الإشعار">
+<textarea id="noticeBody" maxlength="500" placeholder="نص الإشعار (حتى 500 حرف)"></textarea>
+<button id="sendNoticeBtn">إرسال الإشعار</button>
+<button id="refreshNoticesBtn" class="secondary">عرض آخر الإشعارات المرسلة</button>
+<div id="adminNoticesList">آخر الإشعارات ستظهر هنا.</div>
+</div>
+
+<div class="card">
 <h2>لوحة التحكم</h2>
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </div>
@@ -857,6 +869,34 @@ async function rejectTeacher(requestId){
 $("refreshTeachersBtn").onclick=loadTeacherRequests;
 
 
+
+
+async function sendPlatformNotice(){
+ try{
+  requireAdmin();
+  const recipientUid=$("noticeUid").value.trim(),recipientRole=$("noticeRole").value,title=$("noticeTitle").value.trim(),body=$("noticeBody").value.trim();
+  if(!recipientUid||!title||!body)throw new Error("اكتب UID والعنوان ونص الإشعار.");
+  if(recipientUid===auth.currentUser.uid)throw new Error("اختر حساب المستلم، وليس حساب الإدارة.");
+  $("sendNoticeBtn").disabled=true;
+  await addDoc(collection(db,"notifications"),{recipientUid,recipientRole,title,body,type:"admin_message",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+  $("noticeTitle").value="";$("noticeBody").value="";
+  message("تم إرسال الإشعار داخل المنصة.");
+  await loadAdminNotices();
+ }catch(e){message("تعذر إرسال الإشعار: "+e.message);}
+ finally{$("sendNoticeBtn").disabled=false;}
+}
+async function loadAdminNotices(){
+ const box=$("adminNoticesList");if(!box)return;box.textContent="جاري التحميل...";
+ try{
+  requireAdmin();const snap=await getDocs(query(collection(db,"notifications"),where("createdBy","==",auth.currentUser.uid)));
+  box.replaceChildren();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0)).slice(0,30);
+  if(!rows.length){box.textContent="لا توجد إشعارات مرسلة حتى الآن.";return;}
+  rows.forEach(n=>{const item=document.createElement("div");item.className="item";const b=document.createElement("b");b.textContent=n.title||"إشعار";const p=document.createElement("p");p.textContent=(n.recipientRole==="parent"?"ولي أمر":"طالب")+" | "+n.recipientUid+" | "+(n.read?"مقروء":"غير مقروء");const body=document.createElement("div");body.textContent=n.body||"";item.append(b,p,body);box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل الإشعارات: "+e.message;}
+}
+$("sendNoticeBtn").onclick=sendPlatformNotice;
+$("refreshNoticesBtn").onclick=loadAdminNotices;
 
 </script>
 </body>
