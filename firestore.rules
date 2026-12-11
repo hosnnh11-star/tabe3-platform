@@ -23,7 +23,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/parentLinks/$(request.auth.uid)).data.studentUid == studentId;
     }
 
-    function isActiveTeacherForStage(stage) {\n      return signedIn()\n        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))\n        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"\n        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == stage;\n    }\n\n    function validStage(stage) {
+    function isActiveTeacherForStage(stage) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"
+        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == stage;
+    }
+
+    function validStage(stage) {
       return stage in [
         "أولى إعدادي",
         "تانية إعدادي",
@@ -291,9 +298,9 @@ service cloud.firestore {
         && (request.resource.data.answerUrl == "" || request.resource.data.answerUrl.matches("https://.*"))
         && (request.resource.data.answerText.size() >= 1 || request.resource.data.answerUrl.matches("https://.*"))
         && request.resource.data.status == "submitted" && request.resource.data.submittedAt == request.time;
-      allow get: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
-      allow list: if isAdmin();
-      allow update: if isAdmin()
+      allow get: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid) || isActiveTeacherForStage(resource.data.stage);
+      allow list: if isAdmin() || isActiveTeacherForStage(resource.data.stage);
+      allow update: if (isAdmin() || isActiveTeacherForStage(resource.data.stage))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["grade","feedback","status","gradedAt","gradedBy"])
         && request.resource.data.grade is number && request.resource.data.grade >= 0 && request.resource.data.grade <= 100
         && request.resource.data.feedback is string && request.resource.data.feedback.size() <= 1000
