@@ -407,6 +407,32 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+
+    match /notifications/{notificationId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["recipientUid","recipientRole","title","body","type","read","createdAt","createdBy"])
+        && request.resource.data.recipientUid is string
+        && request.resource.data.recipientUid.size() >= 10
+        && request.resource.data.recipientRole in ["student","parent"]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 1
+        && request.resource.data.body.size() <= 500
+        && request.resource.data.type == "admin_message"
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.uid;
+      allow get, list: if isAdmin() || (signedIn() && resource.data.recipientUid == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.recipientUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read","readAt"])
+        && request.resource.data.read == true
+        && request.resource.data.readAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
   }
 }
