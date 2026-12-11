@@ -313,8 +313,7 @@ async function loadLessons(stage) {
 
 
 function localDayKey(){
- const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
- return y+"-"+m+"-"+day;
+ return new Date().toISOString().slice(0,10);
 }
 async function loadAttendanceStatus(){
  const status=document.getElementById("attendanceStatus"),btn=document.getElementById("checkInBtn");
@@ -332,7 +331,8 @@ async function submitAttendance(){
   const studentSnap=await getDoc(doc(db,"students",user.uid));
   if(!studentSnap.exists())throw new Error("student");
   const student=studentSnap.data();
-  await setDoc(ref,{studentUid:user.uid,studentName:student.name||"طالب",stage:student.stage,day:localDayKey(),status:"present",checkedInAt:serverTimestamp()});
+  const day=localDayKey();
+  await setDoc(ref,{studentUid:user.uid,studentName:student.name||"طالب",stage:student.stage,day,dayYear:Number(day.slice(0,4)),dayMonth:Number(day.slice(5,7)),dayOfMonth:Number(day.slice(8,10)),status:"present",checkedInAt:serverTimestamp()});
   status.textContent="تم تسجيل حضورك بنجاح ✓";status.className="note success";btn.textContent="تم تسجيل الحضور";
  }catch(e){status.textContent="تعذر تسجيل الحضور. قد يكون مسجلًا بالفعل أو توجد مشكلة في الصلاحيات.";btn.disabled=false;}
 }
