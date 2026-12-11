@@ -23,7 +23,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/parentLinks/$(request.auth.uid)).data.studentUid == studentId;
     }
 
-    function validStage(stage) {
+    function isActiveTeacherForStage(stage) {\n      return signedIn()\n        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))\n        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"\n        && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == stage;\n    }\n\n    function validStage(stage) {
       return stage in [
         "أولى إعدادي",
         "تانية إعدادي",
