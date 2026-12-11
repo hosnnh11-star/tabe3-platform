@@ -130,6 +130,14 @@ button:disabled{opacity:.5}
 <select id="followupStudent"><option value="">اختر الطالب</option></select>
 <button id="loadStudentFollowupBtn" class="secondary">عرض ملف المتابعة</button>
 <div id="studentFollowupReport">اختر طالبًا لعرض تقريره.</div>
+
+<div class="card">
+<h3>ملاحظات المشرف الخاصة</h3>
+<p class="small">الملاحظات داخلية للإدارة ولا تظهر للطالب أو ولي الأمر.</p>
+<textarea id="followupNoteText" placeholder="اكتب ملاحظة متابعة واضحة ومحترمة وخطوة عملية مقترحة..." maxlength="1000"></textarea>
+<button id="saveFollowupNoteBtn">حفظ ملاحظة المشرف</button>
+<div id="followupNotesList">ملاحظات المتابعة السابقة ستظهر هنا.</div>
+</div>
 </div>
 <div class="card">
 <h2>إضافة مهام للطلاب</h2>
@@ -341,6 +349,18 @@ function formatDate(value){
  return value.toDate().toLocaleDateString("ar-EG");
 }
 
+async function loadFollowupNotes(uid){
+ const list=$("followupNotesList");list.textContent="جاري تحميل الملاحظات...";
+ try{const snap=await getDocs(query(collection(db,"studentFollowupNotes"),where("studentUid","==",uid)));list.replaceChildren();if(snap.empty){list.textContent="لا توجد ملاحظات سابقة.";return;}const rows=snap.docs.map(d=>d.data()).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));rows.forEach(x=>{const item=document.createElement("div");item.className="item";const body=document.createElement("p");body.textContent=x.note||"";const meta=document.createElement("small");meta.textContent="بواسطة الإدارة — "+(x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("ar-EG"):"وقت الحفظ غير متاح");item.append(body,meta);list.append(item);});}
+ catch(e){list.textContent="تعذر تحميل الملاحظات: "+e.message;}
+}
+async function saveFollowupNote(){
+ const uid=$("followupStudent").value,note=$("followupNoteText").value.trim();if(!uid){message("اختر الطالب أولًا.");return;}if(note.length<3){message("اكتب ملاحظة من 3 أحرف على الأقل.");return;}
+ try{requireAdmin();await addDoc(collection(db,"studentFollowupNotes"),{studentUid:uid,note,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("followupNoteText").value="";message("تم حفظ ملاحظة المشرف.");await loadFollowupNotes(uid);}
+ catch(e){message("تعذر حفظ الملاحظة: "+e.message);}
+}
+$("saveFollowupNoteBtn").onclick=saveFollowupNote;
+
 async function populateFollowupStudents(){
  const select=$("followupStudent");
  try{requireAdmin();const snap=await getDocs(collection(db,"students"));select.replaceChildren(new Option("اختر الطالب",""));snap.forEach(d=>{const x=d.data();select.add(new Option((x.name||"طالب")+" — "+(x.stage||"مرحلة غير محددة"),d.id));});}
@@ -358,6 +378,7 @@ async function loadStudentFollowup(){
  }catch(e){box.textContent="تعذر تحميل تقرير الطالب: "+e.message;}
 }
 $("loadStudentFollowupBtn").onclick=loadStudentFollowup;
+$("followupStudent").addEventListener("change",()=>{const uid=$("followupStudent").value;if(uid)loadFollowupNotes(uid);else $("followupNotesList").textContent="اختر طالبًا لعرض الملاحظات.";});
 
 async function loadStudents(){
  const list=$("studentsList");
