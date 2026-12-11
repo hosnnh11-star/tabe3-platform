@@ -202,6 +202,55 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    function studentInStage(stage) {
+      return isActiveStudent()
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage == stage;
+    }
+
+    match /studyTasks/{taskId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["stage","title","description","dueDate","status","createdAt","createdBy"])
+        && request.resource.data.stage in ["أولى إعدادي","تانية إعدادي","تالتة إعدادي","أولى ثانوي","تانية ثانوي","تالتة ثانوي"]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.description is string
+        && request.resource.data.status == "published"
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin() || (resource.data.status == "published" && studentInStage(resource.data.stage));
+      allow update, delete: if isAdmin();
+    }
+
+    match /studentTaskProgress/{progressId} {
+      allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow create: if isActiveStudent()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(["studentUid","taskId","done","completedAt"])
+        && request.resource.data.done == true
+        && request.resource.data.completedAt == request.time;
+      allow update: if isActiveStudent()
+        && resource.data.studentUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["done","completedAt"])
+        && request.resource.data.done == true;
+      allow delete: if isAdmin();
+    }
+
+    match /liveSessions/{sessionId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["stage","title","dateTime","url","description","status","createdAt","createdBy"])
+        && request.resource.data.stage in ["أولى إعدادي","تانية إعدادي","تالتة إعدادي","أولى ثانوي","تانية ثانوي","تالتة ثانوي"]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.dateTime is string
+        && request.resource.data.status == "scheduled"
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.url == "" || request.resource.data.url.matches("https://.*"));
+      allow get, list: if isAdmin() || (studentInStage(resource.data.stage));
+      allow update, delete: if isAdmin();
+    }
+
     // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
   }
 }
