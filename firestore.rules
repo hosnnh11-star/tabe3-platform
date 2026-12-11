@@ -98,17 +98,32 @@ allow update, delete: if isAdmin();
   && request.resource.data.repliedAt == null
   && ((request.resource.data.ownerRole == "student" && isActiveStudent() && request.resource.data.studentUid == request.auth.uid)
    || (request.resource.data.ownerRole == "parent" && isLinkedParent(request.resource.data.studentUid)));
- allow get, list: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid) || (signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)) && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active" && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == resource.data.assignedDepartment);
- allow update: if (isAdmin()
-  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["adminReply","status","repliedAt","updatedAt"]))
-  || (signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)) && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active" && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == resource.data.assignedDepartment
-  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["staffReply","staffRepliedBy","staffRepliedAt","status","updatedAt"])
-  && request.resource.data.staffRepliedBy == request.auth.uid && request.resource.data.staffReply is string && request.resource.data.staffReply.size() <= 1500 && request.resource.data.staffRepliedAt == request.time && request.resource.data.updatedAt == request.time && request.resource.data.status in ["open","in_progress","answered","closed"])
-  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["adminReply","status","repliedAt","updatedAt","staffReply","staffRepliedBy","staffRepliedAt"])
-  && request.resource.data.adminReply is string && request.resource.data.adminReply.size() <= 1500
-  && request.resource.data.status in ["open","in_progress","answered","closed"]
-  && request.resource.data.updatedAt == request.time
-  && (request.resource.data.adminReply == "" || request.resource.data.repliedAt == request.time);
+ allow get, list: if isAdmin()
+  || (signedIn() && resource.data.ownerUid == request.auth.uid)
+  || (signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+    && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
+    && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == resource.data.assignedDepartment);
+ allow update: if (
+   isAdmin()
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["adminReply","status","repliedAt","updatedAt"])
+   && request.resource.data.adminReply is string
+   && request.resource.data.adminReply.size() <= 1500
+   && request.resource.data.status in ["open","in_progress","answered","closed"]
+   && request.resource.data.updatedAt == request.time
+   && (request.resource.data.adminReply == "" || request.resource.data.repliedAt == request.time)
+  ) || (
+   signedIn()
+   && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+   && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
+   && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == resource.data.assignedDepartment
+   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["staffReply","staffRepliedBy","staffRepliedAt","status","updatedAt"])
+   && request.resource.data.staffRepliedBy == request.auth.uid
+   && request.resource.data.staffReply is string
+   && request.resource.data.staffReply.size() <= 1500
+   && request.resource.data.staffRepliedAt == request.time
+   && request.resource.data.updatedAt == request.time
+   && request.resource.data.status in ["open","in_progress","answered","closed"]
+  );
  allow delete: if isAdmin();
 }
  match /notifications/{notificationId} { allow create: if (( isAdmin() && request.resource.data.keys().hasOnly(["recipientUid","recipientRole","title","body","type","read","createdAt","createdBy"]) && ( (request.resource.data.recipientRole in ["student","parent"] && request.resource.data.type in ["admin_message","subscription_activated","parent_link_approved"]) || (request.resource.data.recipientRole == "staff" && request.resource.data.type == "task_assigned" && exists(/databases/$(database)/documents/staff/$(request.resource.data.recipientUid)) && get(/databases/$(database)/documents/staff/$(request.resource.data.recipientUid)).data.status == "active") ) ) || ( signedIn() && request.resource.data.keys().hasOnly(["recipientUid","recipientRole","title","body","type","stage","relatedId","read","createdAt","createdBy"]) && isActiveTeacherForStage(request.resource.data.stage) && request.resource.data.recipientRole == "student" && request.resource.data.type == "grade_update" && request.resource.data.stage == get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage && exists(/databases/$(database)/documents/students/$(request.resource.data.recipientUid)) && get(/databases/$(database)/documents/students/$(request.resource.data.recipientUid)).data.stage == request.resource.data.stage && request.resource.data.relatedId is string && request.resource.data.createdBy == request.auth.uid )) && request.resource.data.recipientUid is string && request.resource.data.recipientUid.size() >= 10 && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 90 && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500 && request.resource.data.read == false && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
