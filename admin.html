@@ -116,6 +116,14 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>تقرير الحضور اليومي</h2>
+<p class="small">يعرض تسجيلات الحضور التي قام بها الطلاب من حساباتهم.</p>
+<input id="attendanceDate" type="date">
+<button id="refreshAttendanceBtn" class="secondary">عرض تقرير اليوم المحدد</button>
+<div id="attendanceReport">اختر التاريخ ثم اعرض التقرير.</div>
+</div>
+
+<div class="card">
 <h2>إضافة مهام للطلاب</h2>
 <select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
 <input id="studyTaskTitle" placeholder="عنوان المهمة">
@@ -505,6 +513,20 @@ $("refreshParentsBtn").onclick=loadParentRequests;
 
 const STAFF_DEPARTMENTS=["خدمة العملاء","المتابعة التعليمية","التسويق","إدارة المحتوى","الإشراف العام"];
 
+
+
+async function loadAttendanceReport(){
+ const list=$("attendanceReport"),day=$("attendanceDate").value;
+ if(!day){list.textContent="اختر تاريخًا أولًا.";return;}
+ list.textContent="جاري تحميل التقرير...";
+ try{requireAdmin();const snap=await getDocs(query(collection(db,"attendance"),where("day","==",day)));list.replaceChildren();
+ const summary=document.createElement("p");summary.className="small";summary.textContent="إجمالي الحضور المسجل: "+snap.size;list.append(summary);
+ if(snap.empty){const empty=document.createElement("p");empty.textContent="لا توجد تسجيلات حضور لهذا اليوم.";list.append(empty);return;}
+ const stages={};snap.forEach(d=>{const x=d.data();stages[x.stage]=(stages[x.stage]||0)+1;const item=document.createElement("div");item.className="item";item.textContent=(x.studentName||"طالب")+" — "+(x.stage||"مرحلة غير محددة")+" — "+(x.status==="present"?"حاضر":"غير محدد");list.append(item);});
+ const totals=document.createElement("p");totals.className="small";totals.textContent="التوزيع حسب المرحلة: "+Object.entries(stages).map(([k,v])=>k+": "+v).join(" | ");list.prepend(totals);
+ }catch(e){list.textContent="تعذر تحميل التقرير: "+e.message;}
+}
+$("refreshAttendanceBtn").onclick=loadAttendanceReport;
 
 async function saveStudyTask(){
  try{requireAdmin();const stage=$("studyTaskStage").value,title=$("studyTaskTitle").value.trim(),description=$("studyTaskDescription").value.trim(),dueDate=$("studyTaskDue").value;
