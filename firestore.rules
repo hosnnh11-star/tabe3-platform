@@ -185,13 +185,21 @@ service cloud.firestore {
 
     match /staffTasks/{taskId} {
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(["assignedTo","title","description","status","createdAt","createdBy"])
+        && request.resource.data.keys().hasOnly(["assignedTo","title","description","status","createdAt","createdBy","studentUid","studentName","studentStage","alertReason","taskType"])
         && request.resource.data.assignedTo is string
+        && exists(/databases/$(database)/documents/staff/$(request.resource.data.assignedTo))
+        && get(/databases/$(database)/documents/staff/$(request.resource.data.assignedTo)).data.status == "active"
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 2
+        && request.resource.data.description is string
         && request.resource.data.status == "open"
         && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (!("taskType" in request.resource.data) || request.resource.data.taskType == "followup")
+        && (!("studentUid" in request.resource.data) || request.resource.data.studentUid is string)
+        && (!("studentName" in request.resource.data) || request.resource.data.studentName is string)
+        && (!("studentStage" in request.resource.data) || request.resource.data.studentStage is string)
+        && (!("alertReason" in request.resource.data) || request.resource.data.alertReason is string);
       allow get, list: if isAdmin() || (signedIn() && resource.data.assignedTo == request.auth.uid);
       allow update: if isAdmin() || (
         signedIn()
