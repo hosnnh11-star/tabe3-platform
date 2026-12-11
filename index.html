@@ -110,6 +110,8 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 </div>
 
 <div id="studentTools" class="hide">
+<div class="card"><h2>🔔 إشعاراتك</h2><p class="muted">رسائل وتنبيهات من إدارة تابع.</p><div id="studentNotifications">جاري تحميل الإشعارات...</div></div>
+
 <div class="card">
 <h2>📚 دروس مرحلتك</h2>
 <p class="muted">هنا هتظهر الدروس اللي الإدارة نشرتها لمرحلتك.</p>
@@ -159,7 +161,7 @@ import {
  signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
- getFirestore, doc, setDoc, getDoc, serverTimestamp,
+ getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
  collection, query, where, getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -575,6 +577,19 @@ onAuthStateChanged(auth, async (user) => {
   showMessage("تعذر تحميل بيانات حسابك. تأكد من الإنترنت وقواعد Firestore.");
  }
 });
+
+async function loadStudentNotifications(user){
+ const box=document.getElementById("studentNotifications");if(!box||!user)return;box.textContent="جاري تحميل الإشعارات...";
+ try{
+  const snap=await getDocs(query(collection(db,"notifications"),where("recipientUid","==",user.uid)));
+  box.replaceChildren();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لا توجد إشعارات جديدة.";return;}
+  rows.forEach(n=>{const item=document.createElement("article");item.className="lesson";const h=document.createElement("h3");h.textContent=n.title||"إشعار من الإدارة";const p=document.createElement("p");p.textContent=n.body||"";const state=document.createElement("p");state.className="muted";state.textContent=n.read?"مقروء":"جديد";item.append(h,p,state);if(!n.read){const btn=document.createElement("button");btn.textContent="تعليم كمقروء";btn.onclick=async()=>{try{await updateDoc(doc(db,"notifications",n.id),{read:true,readAt:serverTimestamp()});await loadStudentNotifications(user);}catch(e){state.textContent="تعذر تحديث حالة الإشعار.";}};item.append(btn);}box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل الإشعارات. قد تحتاج الإدارة إلى نشر قواعد Firestore الجديدة.";}
+}
+onAuthStateChanged(auth,user=>{if(user&&document.getElementById("studentNotifications"))loadStudentNotifications(user);});
+
 </script>
 </body>
 </html>
