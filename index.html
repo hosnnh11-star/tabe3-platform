@@ -124,7 +124,7 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 <div id="learningContentList"></div>
 </div>
 <div class="card">
-<h2>📍 تسجيل حضور اليوم</h2>
+<div class="card"><h2>📝 واجبات مرحلتك</h2><p class="muted">سلّم إجابتك قبل الموعد، كنص أو رابط HTTPS.</p><div id="assignmentsStatus" class="note">جاري تحميل الواجبات...</div><div id="assignmentsList"></div></div><h2>📍 تسجيل حضور اليوم</h2>
 <p class="muted">سجّل حضورك مرة واحدة في اليوم. التسجيل خاص بحسابك ويظهر للإدارة في تقرير المتابعة.</p>
 <div id="attendanceStatus" class="note">جاري التحقق من حضورك...</div>
 <button id="checkInBtn">تسجيل حضوري اليوم</button>
@@ -356,6 +356,9 @@ async function loadStudentTasks(stage){
   }
  }catch(e){status.textContent="تعذر تحميل المهام. تحقق من نشر قواعد Firestore.";}
 }
+
+async function loadStudentAssignments(stage){const status=document.getElementById("assignmentsStatus"),list=document.getElementById("assignmentsList");status.textContent="جاري تحميل الواجبات...";list.replaceChildren();try{const snap=await getDocs(query(collection(db,"assignments"),where("stage","==",stage),where("status","==","published")));if(snap.empty){status.textContent="لا توجد واجبات منشورة لمرحلتك.";return;}status.textContent="الواجبات المتاحة: "+snap.size;for(const d of snap.docs){const x=d.data(),card=document.createElement("article");card.className="lesson";const h=document.createElement("h3");h.textContent=(x.subject||"")+" — "+(x.title||"واجب");const p=document.createElement("p");p.textContent=x.description||"";const due=document.createElement("p");due.className="muted";const dt=x.dueAt?.toDate?x.dueAt.toDate():null;due.textContent="آخر موعد: "+(dt?dt.toLocaleString("ar-EG"):"غير محدد");const ref=doc(db,"assignmentSubmissions",auth.currentUser.uid+"_"+d.id),old=await getDoc(ref);card.append(h,p,due);if(old.exists()){const z=old.data(),state=document.createElement("p");state.className="note success";state.textContent=z.status==="graded"?"تم التصحيح — الدرجة: "+z.grade+"/100"+(z.feedback?" — "+z.feedback:""):"تم استلام إجابتك وفي انتظار التصحيح.";card.append(state);}else{const answer=document.createElement("textarea");answer.placeholder="اكتب إجابتك هنا";const url=document.createElement("input");url.type="url";url.placeholder="رابط الإجابة HTTPS (اختياري)";const b=document.createElement("button");b.textContent="تسليم الإجابة";if(dt&&dt.getTime()<=Date.now()){b.disabled=true;b.textContent="انتهى موعد التسليم";}b.onclick=async()=>{const txt=answer.value.trim(),link=url.value.trim();if(!txt&&!link){status.textContent="اكتب إجابتك أو أضف رابطًا.";return;}if(link&&!/^https:\/\/\S+$/i.test(link)){status.textContent="الرابط يجب أن يبدأ بـ https://";return;}b.disabled=true;try{const prof=await getDoc(doc(db,"students",auth.currentUser.uid));if(!prof.exists()||prof.data().status!=="active")throw Error("الاشتراك غير نشط.");await setDoc(ref,{studentUid:auth.currentUser.uid,studentName:prof.data().name||"طالب",stage,assignmentId:d.id,assignmentTitle:x.title||"واجب",answerText:txt,answerUrl:link,status:"submitted",submittedAt:serverTimestamp()});await loadStudentAssignments(stage);}catch(e){b.disabled=false;status.textContent="تعذر التسليم: "+e.message;}};card.append(answer,url,b);}list.append(card);}}catch(e){status.textContent="تعذر تحميل الواجبات. تأكد من نشر قواعد Firestore.";}}
+
 async function loadStudentLives(stage){
  const status=document.getElementById("studentLivesStatus"),list=document.getElementById("studentLivesList");
  status.textContent="جاري تحميل المواعيد...";list.replaceChildren();
@@ -401,6 +404,7 @@ function showDashboard(profile, email) {
   loadLearningContent(profile.stage);
   loadAttendanceStatus();
   loadStudentTasks(profile.stage);
+   loadStudentAssignments(profile.stage);
   loadStudentLives(profile.stage);
  } else {
   lessonsList.replaceChildren();
