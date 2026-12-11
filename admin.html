@@ -78,6 +78,21 @@ button:disabled{opacity:.5}
 <div id="lessonsList">جاري التحميل...</div>
 </div>
 
+
+<div class="card">
+<h2>إدارة المحتوى التعليمي</h2>
+<p class="small">أضف محتوى للمرحلة والمادة. كل إضافة تبدأ في انتظار المراجعة، ولا تظهر للطلاب إلا بعد النشر.</p>
+<select id="contentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<input id="contentSubject" placeholder="المادة">
+<input id="contentTitle" placeholder="عنوان المحتوى">
+<select id="contentType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
+<input id="contentUrl" type="url" placeholder="رابط HTTPS (اختياري)">
+<textarea id="contentBody" placeholder="الوصف أو نص الشرح أو تفاصيل الواجب"></textarea>
+<button id="addContentBtn">إضافة للمراجعة</button>
+<button id="refreshContentBtn" class="secondary">تحديث قائمة المحتوى</button>
+<div id="contentQueue">سيظهر المحتوى هنا.</div>
+</div>
+
 <div class="card">
 <h2>طلبات الاشتراك الجديدة</h2>
 <button id="refreshRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
@@ -238,6 +253,7 @@ onAuthStateChanged(auth,async user=>{
   await loadStudents();
   await populateFollowupStudents();
   await loadLessons();
+  await loadContentQueue();
   await loadRequests();
   await loadParentRequests();
   await loadTeacherRequests();
@@ -357,6 +373,39 @@ async function loadLessons(){
  }
 }
 $("refreshLessonsBtn").onclick=loadLessons;
+
+
+async function loadContentQueue(){
+ const box=$("contentQueue");box.textContent="جاري تحميل المحتوى...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"learningContent"));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="لا يوجد محتوى مضاف حتى الآن.";return;}
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  rows.forEach(x=>{
+   const card=document.createElement("div");card.className="item";
+   const title=document.createElement("b");title.textContent=x.title||"محتوى بدون عنوان";
+   const meta=document.createElement("div");meta.textContent=(x.stage||"")+" | "+(x.subject||"")+" | "+(x.type||"");
+   const state=document.createElement("div");state.className="small";state.textContent="الحالة: "+(x.status||"pending");
+   const body=document.createElement("p");body.textContent=x.body||"";
+   card.append(title,meta,state,body);
+   if(x.url){const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح الرابط";card.append(a);}
+   if(x.status!=="published"){const publish=document.createElement("button");publish.textContent="مراجعة ونشر";publish.onclick=async()=>{try{await updateDoc(doc(db,"learningContent",x.id),{status:"published",publishedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم نشر المحتوى.");await loadContentQueue();}catch(e){message("تعذر النشر: "+e.message);}};card.append(publish);}
+   const remove=document.createElement("button");remove.className="stop";remove.textContent="حذف";remove.onclick=async()=>{if(!confirm("حذف هذا المحتوى نهائيًا؟"))return;try{await deleteDoc(doc(db,"learningContent",x.id));await loadContentQueue();message("تم حذف المحتوى.");}catch(e){message("تعذر الحذف: "+e.message);}};card.append(remove);
+   box.append(card);
+  });
+ }catch(e){box.textContent="تعذر تحميل المحتوى: "+e.message;}
+}
+$("addContentBtn").onclick=async()=>{
+ const stage=$("contentStage").value,subject=$("contentSubject").value.trim(),title=$("contentTitle").value.trim(),type=$("contentType").value,url=$("contentUrl").value.trim(),body=$("contentBody").value.trim();
+ if(!stage||!subject||!title||(!url&&!body)){message("أكمل المرحلة والمادة والعنوان وأضف رابطًا أو محتوى مكتوبًا.");return;}
+ if(url&&!/^https:\/\/\S+$/i.test(url)){message("الرابط يجب أن يبدأ بـ https://");return;}
+ try{requireAdmin();$("addContentBtn").disabled=true;await addDoc(collection(db,"learningContent"),{stage,subject,title,type,url,body,status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("contentStage").value="";$("contentSubject").value="";$("contentTitle").value="";$("contentUrl").value="";$("contentBody").value="";message("تمت إضافة المحتوى إلى قائمة المراجعة.");await loadContentQueue();}
+ catch(e){message("تعذر إضافة المحتوى: "+e.message);}
+ finally{$("addContentBtn").disabled=false;}
+};
+$("refreshContentBtn").onclick=loadContentQueue;
 
 function formatDate(value){
  if(!value)return "غير محدد";
