@@ -445,3 +445,93 @@ test("active staff can read and reply only to tickets assigned to their departme
     updatedAt: serverTimestamp()
   }));
 });
+
+
+test("support chat messages are visible only to the ticket owner, assigned staff, and admin", async () => {
+  const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "supportTickets", "chat-a"), {
+      ownerUid: "student-a",
+      ownerRole: "student",
+      studentUid: "student-a",
+      category: "study",
+      assignedDepartment: "المتابعة التعليمية",
+      subject: "محادثة تجريبية",
+      message: "أحتاج مساعدة.",
+      status: "open",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      adminReply: "",
+      repliedAt: null
+    });
+  });
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  const message = await assertSucceeds(addDoc(collection(studentDb, "supportMessages"), {
+    ticketId: "chat-a",
+    ownerUid: "student-a",
+    studentUid: "student-a",
+    assignedDepartment: "المتابعة التعليمية",
+    senderUid: "student-a",
+    senderRole: "student",
+    text: "ممكن تساعدوني؟",
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(studentDb, "supportMessages", message.id)));
+  const otherDb = env.authenticatedContext("student-b").firestore();
+  await assertFails(getDoc(doc(otherDb, "supportMessages", message.id)));
+  const staffDb = env.authenticatedContext("staff-a").firestore();
+  await assertSucceeds(getDoc(doc(staffDb, "supportMessages", message.id)));
+  await assertSucceeds(addDoc(collection(staffDb, "supportMessages"), {
+    ticketId: "chat-a",
+    ownerUid: "student-a",
+    studentUid: "student-a",
+    assignedDepartment: "المتابعة التعليمية",
+    senderUid: "staff-a",
+    senderRole: "staff",
+    text: "أهلًا، هنساعدك.",
+    createdAt: serverTimestamp()
+  }));
+  const adminDb = env.authenticatedContext(adminUid).firestore();
+  await assertSucceeds(addDoc(collection(adminDb, "supportMessages"), {
+    ticketId: "chat-a",
+    ownerUid: "student-a",
+    studentUid: "student-a",
+    assignedDepartment: "المتابعة التعليمية",
+    senderUid: adminUid,
+    senderRole: "admin",
+    text: "تمت مراجعة المحادثة.",
+    createdAt: serverTimestamp()
+  }));
+});
+
+test("wellbeing support requests route only to the wellbeing department", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(addDoc(collection(db, "supportTickets"), {
+    ownerUid: "student-a",
+    ownerRole: "student",
+    studentUid: "student-a",
+    category: "wellbeing",
+    assignedDepartment: "الدعم والإرشاد",
+    subject: "محتاج مساندة",
+    message: "محتاج أتكلم مع حد من الفريق.",
+    status: "open",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    adminReply: "",
+    repliedAt: null
+  }));
+  await assertFails(addDoc(collection(db, "supportTickets"), {
+    ownerUid: "student-a",
+    ownerRole: "student",
+    studentUid: "student-a",
+    category: "wellbeing",
+    assignedDepartment: "خدمة العملاء",
+    subject: "محتاج مساندة",
+    message: "محتاج أتكلم مع حد من الفريق.",
+    status: "open",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    adminReply: "",
+    repliedAt: null
+  }));
+});
