@@ -122,6 +122,7 @@ button:disabled{opacity:.5}
 <p class="small">راجع بيانات ولي الأمر وتأكد من هوية الطالب قبل إدخال معرّف حسابه واعتماد الربط.</p>
 <button id="refreshParentsBtn" class="secondary">تحديث طلبات أولياء الأمور</button>
 <div id="parentRequestsList">جاري تحميل الطلبات...</div>
+</div><div class="card"><h2>طلبات اشتراك أولياء الأمور</h2><p class="small">راجع مرجع التحويل يدويًا قبل اعتماد الاشتراك. مدة الاشتراك 30 يومًا.</p><button id="refreshParentPaymentsBtn" class="secondary">تحديث طلبات الدفع</button><div id="parentPaymentRequestsList">جاري تحميل طلبات الدفع...</div>
 </div>
 
 <div class="card">
@@ -267,7 +268,7 @@ onAuthStateChanged(auth,async user=>{
   await loadLessons();
   await loadContentQueue();
   await loadRequests();
-  await loadParentRequests();
+  await loadParentRequests();await loadParentPaymentRequests();
   await loadTeacherRequests();
   await loadStaffRequests();
   await loadStaffAssignees();
@@ -662,6 +663,10 @@ async function loadParentRequests(){
   });
  }catch(e){list.textContent="تعذر تحميل طلبات أولياء الأمور: "+e.message;}
 }
+async function loadParentPaymentRequests(){const list=$("parentPaymentRequestsList");list.textContent="جاري تحميل طلبات الدفع...";try{requireAdmin();const snap=await getDocs(collection(db,"parentSubscriptionRequests"));list.replaceChildren();const rows=snap.docs.filter(d=>(d.data().status||"pending")==="pending");if(!rows.length){list.textContent="لا توجد طلبات دفع معلقة.";return}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent="ولي الأمر: "+x.parentUid;const detail=document.createElement("p");detail.textContent="المبلغ: 25 جنيهًا | مرجع العملية: "+x.paymentReference+" | التاريخ: "+x.paymentDate;const approve=document.createElement("button");approve.textContent="اعتماد وتفعيل 30 يومًا";approve.onclick=()=>approveParentPayment(d.id,x);const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectParentPayment(d.id);item.append(title,detail,approve,reject);list.append(item)})}catch(e){list.textContent="تعذر تحميل طلبات الدفع: "+e.message}}
+async function approveParentPayment(id,data){try{requireAdmin();if(!confirm("هل تحققت من وصول 25 جنيهًا؟ سيتم تفعيل اشتراك ولي الأمر 30 يومًا."))return;const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);const batch=writeBatch(db);batch.update(doc(db,"parents",data.parentUid),{subscriptionStatus:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});batch.update(doc(db,"parentSubscriptionRequests",id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});await batch.commit();message("تم تفعيل اشتراك ولي الأمر 30 يومًا.");await loadParentPaymentRequests()}catch(e){message("تعذر اعتماد الدفع: "+e.message)}}
+async function rejectParentPayment(id){try{requireAdmin();await updateDoc(doc(db,"parentSubscriptionRequests",id),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم رفض طلب الدفع.");await loadParentPaymentRequests()}catch(e){message("تعذر رفض الطلب: "+e.message)}}
+$("refreshParentPaymentsBtn").onclick=loadParentPaymentRequests;
 async function approveParentRequest(requestId,data,studentUid){
  try{
   requireAdmin();
