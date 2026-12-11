@@ -117,6 +117,12 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 <div id="lessonsList"></div>
 </div>
 
+<div class="card">
+<h2>📍 تسجيل حضور اليوم</h2>
+<p class="muted">سجّل حضورك مرة واحدة في اليوم. التسجيل خاص بحسابك ويظهر للإدارة في تقرير المتابعة.</p>
+<div id="attendanceStatus" class="note">جاري التحقق من حضورك...</div>
+<button id="checkInBtn">تسجيل حضوري اليوم</button>
+</div>
 <div class="grid">
 <div class="card">
 <h2>✅ مهامك اليومية</h2>
@@ -276,6 +282,33 @@ async function loadLessons(stage) {
 }
 
 
+
+function localDayKey(){
+ const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+ return y+"-"+m+"-"+day;
+}
+async function loadAttendanceStatus(){
+ const status=document.getElementById("attendanceStatus"),btn=document.getElementById("checkInBtn");
+ const uid=auth.currentUser.uid,day=localDayKey(),ref=doc(db,"attendance",uid+"_"+day);
+ try{const snap=await getDoc(ref);if(snap.exists()){status.textContent="تم تسجيل حضورك اليوم ✓";status.className="note success";btn.disabled=true;btn.textContent="تم تسجيل الحضور";}else{status.textContent="لم تسجل حضورك اليوم بعد.";btn.disabled=false;btn.textContent="تسجيل حضوري اليوم";}}
+ catch(e){status.textContent="تعذر التحقق من الحضور. راجع صلاحيات قاعدة البيانات.";}
+}
+async function submitAttendance(){
+ const btn=document.getElementById("checkInBtn"),status=document.getElementById("attendanceStatus");
+ btn.disabled=true;
+ try{
+  const user=auth.currentUser,ref=doc(db,"attendance",user.uid+"_"+localDayKey());
+  const existing=await getDoc(ref);
+  if(existing.exists()){status.textContent="حضورك مسجل بالفعل اليوم.";status.className="note success";return;}
+  const studentSnap=await getDoc(doc(db,"students",user.uid));
+  if(!studentSnap.exists())throw new Error("student");
+  const student=studentSnap.data();
+  await setDoc(ref,{studentUid:user.uid,studentName:student.name||"طالب",stage:student.stage,day:localDayKey(),status:"present",checkedInAt:serverTimestamp()});
+  status.textContent="تم تسجيل حضورك بنجاح ✓";status.className="note success";btn.textContent="تم تسجيل الحضور";
+ }catch(e){status.textContent="تعذر تسجيل الحضور. قد يكون مسجلًا بالفعل أو توجد مشكلة في الصلاحيات.";btn.disabled=false;}
+}
+document.getElementById("checkInBtn").onclick=submitAttendance;
+
 async function loadStudentTasks(stage){
  const status=document.getElementById("studentTasksStatus"),list=document.getElementById("studentTasksList");
  status.textContent="جاري تحميل المهام...";list.replaceChildren();
@@ -338,6 +371,7 @@ function showDashboard(profile, email) {
    ". أهلًا بك في تابع!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
+  loadAttendanceStatus();
   loadStudentTasks(profile.stage);
   loadStudentLives(profile.stage);
  } else {
