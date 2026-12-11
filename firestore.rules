@@ -182,6 +182,26 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+
+    match /staffTasks/{taskId} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(["assignedTo","title","description","status","createdAt","createdBy"])
+        && request.resource.data.assignedTo is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.status == "open"
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow get, list: if isAdmin() || (signedIn() && resource.data.assignedTo == request.auth.uid);
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.assignedTo == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt"])
+        && request.resource.data.status in ["open","in_progress","done"]
+      );
+      allow delete: if isAdmin();
+    }
+
     // أي مجموعة أخرى تظل مغلقة افتراضيًا حتى إضافة قواعد صريحة لها.
   }
 }
