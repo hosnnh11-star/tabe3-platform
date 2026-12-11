@@ -216,6 +216,8 @@ onAuthStateChanged(auth,async user=>{
   await loadStudyTasksAdmin();
   await loadLiveAdmin();
   await loadCommunityQueue();
+  const today=new Date();$("attendanceDate").value=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  await loadAttendanceReport();
  }else{
   $("loginBox").classList.remove("hidden");
   $("dashboard").classList.add("hidden");
