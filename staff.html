@@ -62,6 +62,7 @@ async function loadMyTasks(uid){
  }catch(e){list.textContent="تعذر تحميل مهامك. راجع قواعد Firestore.";}}
 async function showProfile(user){
  if(!user)return;
+ $("myTasks").classList.add("hidden");
  $("authBox").classList.add("hidden");$("profileBox").classList.remove("hidden");
  try{
   const snap=await getDoc(doc(db,"staff",user.uid));
