@@ -146,6 +146,39 @@ beforeEach(async () => {
   });
 });
 
+
+test("student can check in only for the current UTC day", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  const day = new Date().toISOString().slice(0, 10);
+  const parts = day.split("-").map(Number);
+  const todayRef = doc(db, "attendance", "student-a_" + day);
+  await assertSucceeds(setDoc(todayRef, {
+    studentUid: "student-a",
+    studentName: "طالب أ",
+    stage: stageA,
+    day,
+    dayYear: parts[0],
+    dayMonth: parts[1],
+    dayOfMonth: parts[2],
+    status: "present",
+    checkedInAt: serverTimestamp()
+  }));
+
+  const future = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const futureParts = future.split("-").map(Number);
+  await assertFails(setDoc(doc(db, "attendance", "student-a_" + future), {
+    studentUid: "student-a",
+    studentName: "طالب أ",
+    stage: stageA,
+    day: future,
+    dayYear: futureParts[0],
+    dayMonth: futureParts[1],
+    dayOfMonth: futureParts[2],
+    status: "present",
+    checkedInAt: serverTimestamp()
+  }));
+});
+
 test("student can read only their own student record", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(db, "students", "student-a")));
