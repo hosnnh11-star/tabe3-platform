@@ -253,6 +253,55 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage == stage;
     }
 
+    
+    match /assignments/{assignmentId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["stage","subject","title","description","dueAt","status","createdBy","creatorRole","createdAt"])
+        && validStage(request.resource.data.stage)
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 2
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2
+        && request.resource.data.description is string && request.resource.data.description.size() >= 3
+        && request.resource.data.dueAt is timestamp && request.resource.data.dueAt > request.time
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && ((isAdmin() && request.resource.data.creatorRole == "admin" && request.resource.data.status == "published")
+          || (request.resource.data.creatorRole == "teacher" && request.resource.data.status == "pending"
+            && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == "active"
+            && get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.stage == request.resource.data.stage));
+      allow get, list: if isAdmin() || (isActiveStudent() && resource.data.status == "published"
+        && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","reviewedBy","publishedAt"])
+        && request.resource.data.status in ["pending","published","rejected"];
+      allow delete: if isAdmin();
+    }
+    match /assignmentSubmissions/{submissionId} {
+      allow create: if isActiveStudent()
+        && request.resource.data.keys().hasOnly(["studentUid","studentName","stage","assignmentId","assignmentTitle","answerText","answerUrl","status","submittedAt"])
+        && request.resource.data.studentUid == request.auth.uid
+        && submissionId == request.auth.uid + "_" + request.resource.data.assignmentId
+        && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+        && request.resource.data.assignmentId is string
+        && exists(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId))
+        && get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.status == "published"
+        && get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.stage == request.resource.data.stage
+        && get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.dueAt > request.time
+        && request.resource.data.studentName is string && request.resource.data.assignmentTitle is string
+        && request.resource.data.answerText is string && request.resource.data.answerText.size() <= 10000
+        && request.resource.data.answerUrl is string
+        && (request.resource.data.answerUrl == "" || request.resource.data.answerUrl.matches("https://.*"))
+        && (request.resource.data.answerText.size() >= 1 || request.resource.data.answerUrl.matches("https://.*"))
+        && request.resource.data.status == "submitted" && request.resource.data.submittedAt == request.time;
+      allow get: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow list: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["grade","feedback","status","gradedAt","gradedBy"])
+        && request.resource.data.grade is number && request.resource.data.grade >= 0 && request.resource.data.grade <= 100
+        && request.resource.data.feedback is string && request.resource.data.feedback.size() <= 1000
+        && request.resource.data.status == "graded" && request.resource.data.gradedAt == request.time
+        && request.resource.data.gradedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
     match /studyTasks/{taskId} {
       allow create: if isAdmin()
         && request.resource.data.keys().hasOnly(["stage","title","description","dueDate","status","createdAt","createdBy"])
