@@ -153,7 +153,7 @@ allow update, delete: if isAdmin();
 allow get, list: if isAdmin() || (signedIn() && resource.data.recipientUid == request.auth.uid);
 allow update: if signedIn() && resource.data.recipientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read","readAt"]) && request.resource.data.read == true && request.resource.data.readAt == request.time;
 allow delete: if isAdmin();
-match /foundationProgress/{progressId} {
+} match /foundationProgress/{progressId} {
  allow get: if isActiveStudent() && resource.data.uid == request.auth.uid;
  allow list: if false;
  allow create: if isActiveStudent()
@@ -227,6 +227,6 @@ match /rewardRequests/{requestId} {
  allow delete: if isAdmin();
 }
 
-} } }
+} }
 
 // Support ticket security tests are included in the CI run.
