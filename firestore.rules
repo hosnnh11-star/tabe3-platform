@@ -153,6 +153,36 @@ allow update, delete: if isAdmin();
 allow get, list: if isAdmin() || (signedIn() && resource.data.recipientUid == request.auth.uid);
 allow update: if signedIn() && resource.data.recipientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read","readAt"]) && request.resource.data.read == true && request.resource.data.readAt == request.time;
 allow delete: if isAdmin();
+match /foundationProgress/{progressId} {
+ allow get: if isActiveStudent() && resource.data.uid == request.auth.uid;
+ allow list: if false;
+ allow create: if isActiveStudent()
+  && request.resource.data.keys().hasOnly(["uid","stage","subject","completedSteps","updatedAt"])
+  && request.resource.data.uid == request.auth.uid
+  && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+  && request.resource.data.subject in ["math","arabic","english","science","study"]
+  && request.resource.data.completedSteps is list
+  && request.resource.data.completedSteps.size() == 4
+  && request.resource.data.completedSteps[0] is bool
+  && request.resource.data.completedSteps[1] is bool
+  && request.resource.data.completedSteps[2] is bool
+  && request.resource.data.completedSteps[3] is bool
+  && request.resource.data.updatedAt == request.time;
+ allow update: if isActiveStudent()
+  && resource.data.uid == request.auth.uid
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["completedSteps","updatedAt"])
+  && request.resource.data.uid == request.auth.uid
+  && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+  && request.resource.data.subject in ["math","arabic","english","science","study"]
+  && request.resource.data.completedSteps is list
+  && request.resource.data.completedSteps.size() == 4
+  && request.resource.data.completedSteps[0] is bool
+  && request.resource.data.completedSteps[1] is bool
+  && request.resource.data.completedSteps[2] is bool
+  && request.resource.data.completedSteps[3] is bool
+  && request.resource.data.updatedAt == request.time;
+ allow delete: if isAdmin();
+}
 } } }
 
 // Support ticket security tests are included in the CI run.
