@@ -537,3 +537,32 @@ test("wellbeing support requests route only to the wellbeing department", async 
     repliedAt: null
   }));
 });
+
+
+test("active student can save and read only their own foundation progress", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  const progress = doc(db, "foundationProgress", "student-a_ta_math");
+  await assertSucceeds(setDoc(progress, {
+    uid: "student-a", stage: stageA, subject: "math",
+    completedSteps: [true, false, true, false], updatedAt: serverTimestamp()
+  }));
+  const saved = await assertSucceeds(getDoc(progress));
+  assert.deepEqual(saved.data().completedSteps, [true, false, true, false]);
+  await assertSucceeds(updateDoc(progress, {
+    completedSteps: [true, true, true, false], updatedAt: serverTimestamp()
+  }));
+  const otherDb = env.authenticatedContext("student-b").firestore();
+  await assertFails(getDoc(doc(otherDb, "foundationProgress", "student-a_ta_math")));
+  await assertFails(setDoc(doc(otherDb, "foundationProgress", "student-b_wrong_stage"), {
+    uid: "student-b", stage: stageA, subject: "math",
+    completedSteps: [false, false, false, false], updatedAt: serverTimestamp()
+  }));
+});
+
+test("expired student cannot save foundation progress", async () => {
+  const db = env.authenticatedContext("student-expired").firestore();
+  await assertFails(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
+    uid: "student-expired", stage: stageA, subject: "math",
+    completedSteps: [false, false, false, false], updatedAt: serverTimestamp()
+  }));
+});
