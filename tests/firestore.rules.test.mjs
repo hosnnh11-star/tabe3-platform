@@ -477,10 +477,12 @@ test("support chat messages are visible only to the ticket owner, assigned staff
     createdAt: serverTimestamp()
   }));
   await assertSucceeds(getDoc(doc(studentDb, "supportMessages", message.id)));
+  await assertSucceeds(getDocs(query(collection(studentDb, "supportMessages"), where("ownerUid", "==", "student-a"))));
   const otherDb = env.authenticatedContext("student-b").firestore();
   await assertFails(getDoc(doc(otherDb, "supportMessages", message.id)));
   const staffDb = env.authenticatedContext("staff-a").firestore();
   await assertSucceeds(getDoc(doc(staffDb, "supportMessages", message.id)));
+  await assertSucceeds(getDocs(query(collection(staffDb, "supportMessages"), where("assignedDepartment", "==", "المتابعة التعليمية"))));
   await assertSucceeds(addDoc(collection(staffDb, "supportMessages"), {
     ticketId: "chat-a",
     ownerUid: "student-a",
