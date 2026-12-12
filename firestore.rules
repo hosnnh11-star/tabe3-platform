@@ -137,7 +137,7 @@ allow update, delete: if isAdmin();
     && request.resource.data.senderUid == request.auth.uid
     && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1500
     && request.resource.data.createdAt == request.time
-    && ((request.resource.data.senderRole in ["student","parent"] && request.resource.data.ownerUid == request.auth.uid)
+    && ((request.resource.data.senderRole == get(/databases/$(database)/documents/supportTickets/$(request.resource.data.ticketId)).data.ownerRole && request.resource.data.senderRole in ["student","parent"] && request.resource.data.ownerUid == request.auth.uid)
       || (request.resource.data.senderRole == "staff" && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
         && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
         && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == request.resource.data.assignedDepartment)
