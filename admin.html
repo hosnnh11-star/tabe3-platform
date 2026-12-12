@@ -131,7 +131,7 @@ button:disabled{opacity:.5}
 </div><div class="card"><h2>طلبات اشتراك أولياء الأمور</h2><p class="small">راجع مرجع التحويل يدويًا قبل اعتماد الاشتراك. مدة الاشتراك 30 يومًا.</p><button id="refreshParentPaymentsBtn" class="secondary">تحديث طلبات الدفع</button><div id="parentPaymentRequestsList">جاري تحميل طلبات الدفع...</div></div><div class="card"><h2>طلبات اشتراك المدرسين</h2><p class="small">تحقق من وصول المبلغ قبل اعتماد التفعيل لمدة 30 يومًا.</p><button id="refreshTeacherPaymentsBtn" class="secondary">تحديث طلبات دفع المدرسين</button><div id="teacherPaymentRequestsList">جاري تحميل الطلبات...</div>
 </div>
 
-<div class="card"><h2>🤎 محادثات مساحة راحة</h2><p class="small">قسم مستقل عن الدعم الفني. قدّم مساندة محترمة دون تشخيص أو علاج. إذا ظهر خطر عاجل، وجّه الطالب فورًا إلى شخص بالغ موثوق أو خدمات الطوارئ المحلية.</p><button id="refreshWellbeingBtn" class="secondary">تحديث محادثات مساحة راحة</button><div id="wellbeingQueue">اضغط تحديث لعرض المحادثات.</div></div>
+<div class="card"><h2>🤎 طلبات مساحة راحة</h2><p class="small">خدمة مستقلة باشتراك منفصل. يستقبل هذا القسم الاسم ورقم الهاتف فقط، وتتواصل الإدارة لإرسال التفاصيل. تعامل مع بيانات التواصل بسرية.</p><button id="refreshWellbeingRequestsBtn" class="secondary">تحديث طلبات مساحة راحة</button><div id="wellbeingRequestsQueue">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card">
 <h2>طلبات الدعم والمساعدة</h2>
 <p class="small">طلبات الطلاب وأولياء الأمور النشطين. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات دفع سرية.</p>
@@ -310,6 +310,7 @@ onAuthStateChanged(auth,async user=>{
   await loadStaffRequests();
   await loadStaffAssignees();
   await loadStaffTasks();
+  await loadWellbeingRequests();
   await loadStudyTasksAdmin();
    await loadAssignmentQueue();
    await loadAssignmentSubmissions();
@@ -1024,13 +1025,13 @@ async function loadRewardRequestsAdmin(){
 $("refreshRewardRequestsBtn").onclick=loadRewardRequestsAdmin;
 
 
-async function loadWellbeingQueue(){
- const box=$("wellbeingQueue");box.textContent="جاري تحميل محادثات مساحة راحة...";
- try{requireAdmin();const [ts,ms]=await Promise.all([getDocs(collection(db,"wellbeingTickets")),getDocs(collection(db,"wellbeingMessages"))]);const messages=ms.docs.map(d=>d.data());const rows=ts.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));box.replaceChildren();if(!rows.length){box.textContent="لا توجد محادثات حتى الآن.";return;}
- rows.forEach(x=>{const item=document.createElement("div");item.className="item";const h=document.createElement("b");h.textContent=x.subject||"محادثة مساحة راحة";const p=document.createElement("p");p.textContent=(x.ownerRole==="parent"?"ولي أمر":"طالب")+" | الحالة: "+x.status+" | "+x.ownerUid;const transcript=document.createElement("div");const first=document.createElement("p");first.textContent="الرسالة الأولى: "+x.message;transcript.append(first);messages.filter(m=>m.ticketId===x.id).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(m=>{const line=document.createElement("p");line.textContent=(m.senderRole==="admin"?"الإدارة: ":"صاحب الحساب: ")+m.text;transcript.append(line);});const reply=document.createElement("textarea");reply.maxLength=1500;reply.placeholder="اكتب ردًا داعمًا ومحترمًا";const status=document.createElement("select");[["open","بانتظار الفريق"],["in_progress","قيد المتابعة"],["answered","تم الرد"],["closed","مغلقة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;status.append(o)});status.value=x.status||"open";const send=document.createElement("button");send.textContent="إرسال الرد";send.onclick=async()=>{const value=reply.value.trim();if(!value)return;try{requireAdmin();send.disabled=true;await addDoc(collection(db,"wellbeingMessages"),{ticketId:x.id,ownerUid:x.ownerUid,studentUid:x.studentUid,assignedDepartment:"مساحة راحة",senderUid:auth.currentUser.uid,senderRole:"admin",text:value,createdAt:serverTimestamp()});await updateDoc(doc(db,"wellbeingTickets",x.id),{adminReply:value,status:status.value,repliedAt:serverTimestamp(),updatedAt:serverTimestamp()});message("تم إرسال الرد.");await loadWellbeingQueue();}catch(e){message("تعذر إرسال الرد: "+e.message);}finally{send.disabled=false;}};item.append(h,p,transcript,reply,status,send);box.append(item);});
- }catch(e){box.textContent="تعذر تحميل المحادثات: "+e.message;}
+async function loadWellbeingRequests(){
+ const box=$("wellbeingRequestsQueue");box.textContent="جاري تحميل الطلبات...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"wellbeingRequests"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));box.replaceChildren();if(!rows.length){box.textContent="لا توجد طلبات حتى الآن.";return;}
+ rows.forEach(x=>{const item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=x.name||"بدون اسم";const phone=document.createElement("p");phone.textContent="رقم الهاتف: "+(x.phone||"—");const status=document.createElement("select");[["new","طلب جديد"],["contacted","تم التواصل"],["details_sent","تم إرسال التفاصيل"],["activated","تم التفعيل"],["closed","مغلق"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;status.append(o)});status.value=x.status||"new";const save=document.createElement("button");save.textContent="حفظ الحالة";save.onclick=async()=>{try{requireAdmin();save.disabled=true;await updateDoc(doc(db,"wellbeingRequests",x.id),{status:status.value,updatedAt:serverTimestamp()});message("تم تحديث حالة الطلب.");}catch(e){message("تعذر تحديث الطلب: "+e.message);}finally{save.disabled=false;}};item.append(title,phone,status,save);box.append(item);});
+ }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
 }
-$("refreshWellbeingBtn").onclick=loadWellbeingQueue;
+$("refreshWellbeingRequestsBtn").onclick=loadWellbeingRequests;
 </script>
 </body>
 </html>
