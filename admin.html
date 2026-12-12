@@ -209,14 +209,15 @@ button:disabled{opacity:.5}
 
 <div class="card"><h2>مراجعة مشاركات المجتمع</h2><p class="small">المشاركات لا تظهر للطلاب قبل اعتماد الإدارة.</p><button id="refreshCommunityBtn" class="secondary">تحديث المشاركات</button><div id="communityQueue"></div></div>
 <div class="card">
-<h2>🎁 إدارة مكافآت الطلاب</h2>
-<p class="small">أنت تحدد الهدايا والنقاط. إضافة النقاط واعتماد طلبات الشحن من الإدارة فقط.</p>
-<h3>إضافة هدية</h3>
-<input id="rewardTitle" placeholder="اسم الهدية مثل شحن 10 جنيه">
-<input id="rewardCost" type="number" min="1" step="1" placeholder="عدد النقاط المطلوبة">
-<input id="rewardDetails" maxlength="180" placeholder="تفاصيل الهدية (اختياري)">
-<button id="addRewardBtn">إضافة الهدية</button>
-<div id="rewardCatalogAdmin"></div>
+<h2>🎁 إدارة نقاط وهدايا المفاجآت</h2>
+<p class="small">الطالب يرى النقاط والهدف فقط. اسم الهدية وتفاصيلها سر خاص بالإدارة.</p>
+<h3>إعداد مفاجأة الطلاب</h3>
+<input id="rewardGoalPoints" type="number" min="1" step="1" placeholder="عدد النقاط المطلوبة">
+<input id="rewardSecretName" maxlength="120" placeholder="اسم الهدية السري (للإدارة فقط)">
+<textarea id="rewardSecretDetails" maxlength="300" placeholder="تفاصيل الهدية (للإدارة فقط)"></textarea>
+<label><input id="rewardActive" type="checkbox" checked style="width:auto"> تفعيل هدف المفاجأة للطلاب</label>
+<button id="saveRewardSettingsBtn">حفظ إعدادات المفاجأة</button>
+<div id="rewardSettingsInfo" class="small"></div>
 <hr>
 <h3>منح نقاط لطالب</h3>
 <input id="rewardStudentUid" placeholder="UID الطالب">
@@ -224,7 +225,7 @@ button:disabled{opacity:.5}
 <input id="rewardReason" maxlength="160" placeholder="سبب منح النقاط">
 <button id="grantRewardPointsBtn">إضافة النقاط</button>
 <hr>
-<h3>طلبات استبدال النقاط بالشحن</h3>
+<h3>طلبات استلام المفاجآت</h3>
 <button id="refreshRewardRequestsBtn" class="secondary">تحديث الطلبات</button>
 <div id="rewardRequestsAdmin"></div>
 </div>
@@ -291,7 +292,7 @@ onAuthStateChanged(auth,async user=>{
   $("dashboard").classList.remove("hidden");
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
-  await loadRewardCatalogAdmin();
+  await loadRewardSettingsAdmin();
   await loadRewardRequestsAdmin();
   await populateFollowupStudents();
   await loadLessons();
