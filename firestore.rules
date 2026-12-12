@@ -163,7 +163,7 @@ match /foundationProgress/{progressId} {
   && request.resource.data.subject in ["math","arabic","english","science","study"]
   && request.resource.data.completedSteps is list
   && request.resource.data.completedSteps.size() == 4
-  && request.resource.data.updatedAt == request.time;
+  && request.resource.data.updatedAt is timestamp;
  allow update: if isActiveStudent()
   && resource.data.uid == request.auth.uid
   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["completedSteps","updatedAt"])
@@ -172,7 +172,7 @@ match /foundationProgress/{progressId} {
   && request.resource.data.subject in ["math","arabic","english","science","study"]
   && request.resource.data.completedSteps is list
   && request.resource.data.completedSteps.size() == 4
-  && request.resource.data.updatedAt == request.time;
+  && request.resource.data.updatedAt is timestamp;
  allow delete: if isAdmin();
 }
 
@@ -184,7 +184,7 @@ match /rewardSettings/{settingId} {
   && request.resource.data.keys().hasOnly(["goalPoints","active","updatedAt","updatedBy"])
   && request.resource.data.goalPoints is int && request.resource.data.goalPoints > 0
   && request.resource.data.active is bool
-  && request.resource.data.updatedAt == request.time
+  && request.resource.data.updatedAt is timestamp
   && request.resource.data.updatedBy == request.auth.uid;
  allow delete: if isAdmin();
 }
@@ -200,7 +200,7 @@ match /rewardLedger/{entryId} {
   && request.resource.data.points is int && request.resource.data.points != 0
   && request.resource.data.reason is string && request.resource.data.reason.size() >= 2
   && request.resource.data.kind in ["award","redeem"]
-  && request.resource.data.createdAt == request.time
+  && request.resource.data.createdAt is timestamp
   && request.resource.data.createdBy == request.auth.uid;
  allow update, delete: if isAdmin();
 }
@@ -217,7 +217,7 @@ match /rewardRequests/{requestId} {
   && get(/databases/$(database)/documents/rewardSettings/current).data.active == true
   && request.resource.data.studentName is string
   && request.resource.data.status == "pending"
-  && request.resource.data.createdAt == request.time;
+  && request.resource.data.createdAt is timestamp;
  allow get, list: if isAdmin() || (isActiveStudent() && resource.data.studentUid == request.auth.uid);
  allow update: if isAdmin()
   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","reviewedAt","reviewedBy"])
