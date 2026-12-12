@@ -148,10 +148,13 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 </div>
 
 <div class="card">
-<h2>🗂️ مكتبة المحتوى التعليمي</h2>
-<p class="muted">محتوى منشور ومعتمد لمرحلتك الدراسية.</p>
+<h2>📘 دليلك الدراسي</h2>
+<p class="muted">فيديوهات وأفكار تساعدك تذاكر بذكاء وتطوّر مهاراتك خطوة بخطوة.</p>
 <div id="learningContentStatus" class="note">جاري تحميل المحتوى...</div>
-<div id="learningContentList"></div>
+<div class="card"><h3>📚 اتعلم إزاي تذاكر؟</h3><p class="muted">طرق المذاكرة والمراجعة والحفظ وتنظيم الوقت.</p><div id="studyMethodsList"></div></div>
+<div class="card"><h3>💡 نصائح تفرق معاك</h3><p class="muted">نصائح للتعامل مع الامتحانات والتسويف وضغط الدراسة.</p><div id="studyTipsList"></div></div>
+<div class="card"><h3>🎯 مهارات الطالب</h3><p class="muted">التركيز والتلخيص والاستعداد للامتحانات.</p><div id="studentSkillsList"></div></div>
+<div class="card"><h3>📂 محتوى إضافي</h3><div id="otherLearningContentList"></div></div>
 </div>
 <div class="card">
 <div class="card"><h2>📝 واجبات مرحلتك</h2><p class="muted">سلّم إجابتك قبل الموعد، كنص أو رابط HTTPS.</p><div id="assignmentsStatus" class="note">جاري تحميل الواجبات...</div><div id="assignmentsList"></div></div><h2>📍 تسجيل حضور اليوم</h2>
@@ -249,23 +252,31 @@ function getSubscriptionEnd(profile) {
 
 
 async function loadLearningContent(stage){
- const list=document.getElementById("learningContentList"),status=document.getElementById("learningContentStatus");
- list.replaceChildren();status.textContent="جاري تحميل المحتوى...";
+ const status=document.getElementById("learningContentStatus");
+ const groups={
+  study_method:document.getElementById("studyMethodsList"),
+  study_tip:document.getElementById("studyTipsList"),
+  student_skill:document.getElementById("studentSkillsList"),
+  general:document.getElementById("otherLearningContentList")
+ };
+ Object.values(groups).forEach(el=>el.replaceChildren());
+ status.textContent="جاري تحميل المحتوى...";
  try{
   const q=query(collection(db,"learningContent"),where("stage","==",stage),where("status","==","published"));
   const snap=await getDocs(q);
   if(snap.empty){status.textContent="لا يوجد محتوى منشور لمرحلتك حاليًا.";return;}
-  status.textContent="المحتوى المتاح: "+snap.size;
+  let shown=0;
   snap.forEach(d=>{
-   const x=d.data(),card=document.createElement("article");card.className="lesson";
+   const x=d.data(),key=groups[x.category]?x.category:"general",card=document.createElement("article");card.className="lesson";
    const title=document.createElement("h3");title.textContent=x.title||"محتوى تعليمي";
    const meta=document.createElement("p");meta.className="muted";meta.textContent=(x.subject||"")+" — "+(x.type||"");
    const body=document.createElement("p");body.textContent=x.body||"";
    card.append(title,meta,body);
-   if(x.url){const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="فتح المحتوى";a.style.cssText="display:inline-block;padding:10px;background:#c9a44c;color:#111;border-radius:8px;text-decoration:none";card.append(a);}
-   list.append(card);
+   if(x.url){const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.type==="video"?"مشاهدة المحتوى":"فتح المحتوى";a.style.cssText="display:block;text-align:center;padding:11px;background:#c9a44c;color:#17130d;border-radius:9px;text-decoration:none;margin-top:10px";card.append(a);}
+   groups[key].append(card);shown++;
   });
- }catch(e){status.textContent="تعذر تحميل المحتوى. قد تحتاج إلى نشر قواعد Firestore الجديدة.";}
+  status.textContent="المحتوى المتاح لمرحلتك: "+shown;
+ }catch(e){status.textContent="تعذر تحميل المحتوى. قد تحتاج الإدارة إلى مراجعة قواعد Firestore.";}
 }
 
 async function loadLessons(stage) {
