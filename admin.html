@@ -209,6 +209,27 @@ button:disabled{opacity:.5}
 
 <div class="card"><h2>مراجعة مشاركات المجتمع</h2><p class="small">المشاركات لا تظهر للطلاب قبل اعتماد الإدارة.</p><button id="refreshCommunityBtn" class="secondary">تحديث المشاركات</button><div id="communityQueue"></div></div>
 <div class="card">
+<h2>🎁 إدارة مكافآت الطلاب</h2>
+<p class="small">أنت تحدد الهدايا والنقاط. إضافة النقاط واعتماد طلبات الشحن من الإدارة فقط.</p>
+<h3>إضافة هدية</h3>
+<input id="rewardTitle" placeholder="اسم الهدية مثل شحن 10 جنيه">
+<input id="rewardCost" type="number" min="1" step="1" placeholder="عدد النقاط المطلوبة">
+<input id="rewardDetails" maxlength="180" placeholder="تفاصيل الهدية (اختياري)">
+<button id="addRewardBtn">إضافة الهدية</button>
+<div id="rewardCatalogAdmin"></div>
+<hr>
+<h3>منح نقاط لطالب</h3>
+<input id="rewardStudentUid" placeholder="UID الطالب">
+<input id="rewardPoints" type="number" min="1" step="1" placeholder="عدد النقاط">
+<input id="rewardReason" maxlength="160" placeholder="سبب منح النقاط">
+<button id="grantRewardPointsBtn">إضافة النقاط</button>
+<hr>
+<h3>طلبات استبدال النقاط بالشحن</h3>
+<button id="refreshRewardRequestsBtn" class="secondary">تحديث الطلبات</button>
+<div id="rewardRequestsAdmin"></div>
+</div>
+
+<div class="card">
 <h2>إدارة الطلاب والاشتراكات</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
@@ -270,6 +291,8 @@ onAuthStateChanged(auth,async user=>{
   $("dashboard").classList.remove("hidden");
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
+  await loadRewardCatalogAdmin();
+  await loadRewardRequestsAdmin();
   await populateFollowupStudents();
   await loadLessons();
   await loadContentQueue();
@@ -976,6 +999,23 @@ async function loadSupportQueue(){
  }catch(e){box.textContent="تعذر تحميل محادثات الدعم: "+e.message;}
 }
 $("refreshSupportBtn").onclick=loadSupportQueue;
+
+async function loadRewardCatalogAdmin(){
+ const box=$("rewardCatalogAdmin");if(!box)return;box.textContent="جاري تحميل الهدايا...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"rewardCatalog"));box.replaceChildren();if(snap.empty){box.textContent="لا توجد هدايا مضافة.";return;}
+ snap.forEach(d=>{const x=d.data(),row=document.createElement("div");row.className="item";row.textContent=(x.title||"هدية")+" — "+x.cost+" نقطة — "+(x.active?"متاحة":"موقوفة");const btn=document.createElement("button");btn.className="secondary";btn.textContent=x.active?"إيقاف الهدية":"تفعيل الهدية";btn.onclick=async()=>{try{await updateDoc(doc(db,"rewardCatalog",d.id),{active:!x.active,updatedAt:serverTimestamp()});await loadRewardCatalogAdmin();}catch(e){message("تعذر تعديل الهدية: "+e.message);}};row.append(btn);box.append(row);});
+ }catch(e){box.textContent="تعذر تحميل الهدايا: "+e.message;}
+}
+$("addRewardBtn").onclick=async()=>{try{requireAdmin();const title=$("rewardTitle").value.trim(),cost=Number($("rewardCost").value),details=$("rewardDetails").value.trim();if(title.length<2||!Number.isSafeInteger(cost)||cost<1)throw new Error("اكتب اسم الهدية وعدد نقاط صحيح.");await addDoc(collection(db,"rewardCatalog"),{title,cost,details,active:true,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("rewardTitle").value="";$("rewardCost").value="";$("rewardDetails").value="";message("تمت إضافة الهدية.");await loadRewardCatalogAdmin();}catch(e){message("تعذر إضافة الهدية: "+e.message);}};
+$("grantRewardPointsBtn").onclick=async()=>{try{requireAdmin();const studentUid=$("rewardStudentUid").value.trim(),points=Number($("rewardPoints").value),reason=$("rewardReason").value.trim();if(!studentUid||!Number.isSafeInteger(points)||points<1||reason.length<2)throw new Error("أدخل UID الطالب وعدد النقاط والسبب.");const student=await getDoc(doc(db,"students",studentUid));if(!student.exists())throw new Error("حساب الطالب غير موجود.");await addDoc(collection(db,"rewardLedger"),{studentUid,points,reason,kind:"award",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("rewardPoints").value="";$("rewardReason").value="";message("تمت إضافة النقاط للطالب.");}catch(e){message("تعذر إضافة النقاط: "+e.message);}};
+async function loadRewardRequestsAdmin(){
+ const box=$("rewardRequestsAdmin");box.textContent="جاري تحميل الطلبات...";
+ try{requireAdmin();const snap=await getDocs(collection(db,"rewardRequests"));box.replaceChildren();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));if(!rows.length){box.textContent="لا توجد طلبات شحن.";return;}
+ rows.forEach(x=>{const row=document.createElement("div");row.className="item";const h=document.createElement("b");h.textContent=(x.rewardTitle||"مكافأة")+" — "+x.points+" نقطة";const p=document.createElement("p");p.textContent="الطالب: "+x.studentName+" | UID: "+x.studentUid+" | الشبكة: "+x.network+" | الرقم: "+x.phone+" | الحالة: "+x.status;row.append(h,p);if(x.status==="pending"){const approve=document.createElement("button");approve.textContent="اعتماد الشحن وخصم النقاط";approve.onclick=async()=>{if(!confirm("تأكدت من تنفيذ الشحن فعليًا؟ سيتم خصم النقاط بعد التأكيد."))return;try{requireAdmin();const batch=writeBatch(db);batch.set(doc(collection(db,"rewardLedger")),{studentUid:x.studentUid,points:-x.points,reason:"استبدال: "+x.rewardTitle,kind:"redeem",requestId:x.id,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});batch.update(doc(db,"rewardRequests",x.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});await batch.commit();message("تم اعتماد الطلب وخصم النقاط.");await loadRewardRequestsAdmin();}catch(e){message("تعذر اعتماد الطلب: "+e.message);}};const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=async()=>{try{await updateDoc(doc(db,"rewardRequests",x.id),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});await loadRewardRequestsAdmin();}catch(e){message("تعذر رفض الطلب: "+e.message);}};row.append(approve,reject);}box.append(row);});
+ }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
+}
+$("refreshRewardRequestsBtn").onclick=loadRewardRequestsAdmin;
+
 </script>
 </body>
 </html>
