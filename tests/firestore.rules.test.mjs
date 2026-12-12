@@ -543,12 +543,15 @@ test("wellbeing support requests route only to the wellbeing department", async 
 test("active student can save and read only their own foundation progress", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   const progress = doc(db, "foundationProgress", "student-a_ta_math");
+  console.log("FOUNDATION STEP 1 create own progress");
   await assertSucceeds(setDoc(progress, {
     uid: "student-a", stage: stageA, subject: "math",
     completedSteps: [true, false, true, false], updatedAt: serverTimestamp()
   }));
+  console.log("FOUNDATION STEP 2 read own progress");
   const saved = await assertSucceeds(getDoc(progress));
   assert.deepEqual(saved.data().completedSteps, [true, false, true, false]);
+  console.log("FOUNDATION STEP 3 update own progress");
   await assertSucceeds(updateDoc(progress, {
     completedSteps: [true, true, true, false], updatedAt: serverTimestamp()
   }));
@@ -564,15 +567,20 @@ test("active student can save and read only their own foundation progress", asyn
 test("student can request secret surprise after reaching points but cannot see secret or award points", async () => {
   const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
   const adminDb = env.authenticatedContext(adminUid).firestore();
+  console.log("REWARD STEP 1 admin creates settings");
   await assertSucceeds(setDoc(doc(adminDb, "rewardSettings", "current"), {
     goalPoints: 100, active: true, updatedAt: serverTimestamp(), updatedBy: adminUid
   }));
+  console.log("REWARD STEP 2 admin creates secret");
   await assertSucceeds(setDoc(doc(adminDb, "rewardSecrets", "current"), {
     name: "هدية سرية", details: "لا تظهر للطالب"
   }));
   const studentDb = env.authenticatedContext("student-a").firestore();
+  console.log("REWARD STEP 3 student reads settings");
   await assertSucceeds(getDoc(doc(studentDb, "rewardSettings", "current")));
+  console.log("REWARD STEP 4 student denied secret");
   await assertFails(getDoc(doc(studentDb, "rewardSecrets", "current")));
+  console.log("REWARD STEP 5 student creates request");
   await assertSucceeds(setDoc(doc(studentDb, "rewardRequests", "student-a"), {
     studentUid: "student-a", studentName: "طالب أ", stage: stageA,
     goalPoints: 100, status: "pending", createdAt: serverTimestamp()
