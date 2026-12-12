@@ -48,7 +48,8 @@ beforeEach(async () => {
       name: "طالب أ",
       stage: stageA,
       status: "active",
-      subscriptionEnd: futureDate
+      subscriptionEnd: futureDate,
+      pointsBalance: 100
     });
     await setDoc(doc(db, "students", "student-b"), {
       name: "طالب ب",
@@ -572,8 +573,12 @@ test("student can request secret surprise after reaching points but cannot see s
   const studentDb = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(studentDb, "rewardSettings", "current")));
   await assertFails(getDoc(doc(studentDb, "rewardSecrets", "current")));
-  await assertSucceeds(addDoc(collection(studentDb, "rewardRequests"), {
+  await assertSucceeds(setDoc(doc(studentDb, "rewardRequests", "student-a"), {
     studentUid: "student-a", studentName: "طالب أ", stage: stageA,
+    goalPoints: 100, status: "pending", createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(env.authenticatedContext("student-b").firestore(), "rewardRequests", "student-b"), {
+    studentUid: "student-b", studentName: "طالب ب", stage: stageB,
     goalPoints: 100, status: "pending", createdAt: serverTimestamp()
   }));
   await assertFails(addDoc(collection(studentDb, "rewardLedger"), {
