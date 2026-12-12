@@ -559,6 +559,27 @@ test("active student can save and read only their own foundation progress", asyn
   }));
 });
 
+
+test("students can request an available reward but cannot award themselves points", async () => {
+  const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+  const adminDb = env.authenticatedContext(adminUid).firestore();
+  await assertSucceeds(setDoc(doc(adminDb, "rewardCatalog", "topup-10"), {
+    title: "شحن 10 جنيه", cost: 100, details: "رصيد موبايل",
+    active: true, createdAt: serverTimestamp(), createdBy: adminUid
+  }));
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(addDoc(collection(studentDb, "rewardRequests"), {
+    studentUid: "student-a", studentName: "طالب أ", stage: stageA,
+    rewardId: "topup-10", rewardTitle: "شحن 10 جنيه", points: 100,
+    network: "Vodafone", phone: "01012345678", status: "pending",
+    createdAt: serverTimestamp()
+  }));
+  await assertFails(addDoc(collection(studentDb, "rewardLedger"), {
+    studentUid: "student-a", points: 100, reason: "نقاط ذاتية",
+    kind: "award", createdAt: serverTimestamp(), createdBy: "student-a"
+  }));
+});
+
 test("expired student cannot save foundation progress", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
   await assertFails(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
