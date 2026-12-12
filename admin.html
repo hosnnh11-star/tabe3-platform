@@ -98,6 +98,12 @@ button:disabled{opacity:.5}
 <input id="contentSubject" placeholder="المادة">
 <input id="contentTitle" placeholder="عنوان المحتوى">
 <select id="contentType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
+<select id="contentCategory">
+<option value="study_method">اتعلم إزاي تذاكر؟</option>
+<option value="study_tip">نصائح تفرق معاك</option>
+<option value="student_skill">مهارات الطالب</option>
+<option value="general">محتوى إضافي</option>
+</select>
 <input id="contentUrl" type="url" placeholder="رابط HTTPS (اختياري)">
 <textarea id="contentBody" placeholder="الوصف أو نص الشرح أو تفاصيل الواجب"></textarea>
 <button id="addContentBtn">إضافة للمراجعة</button>
@@ -443,10 +449,10 @@ async function loadContentQueue(){
  }catch(e){box.textContent="تعذر تحميل المحتوى: "+e.message;}
 }
 $("addContentBtn").onclick=async()=>{
- const stage=$("contentStage").value,subject=$("contentSubject").value.trim(),title=$("contentTitle").value.trim(),type=$("contentType").value,url=$("contentUrl").value.trim(),body=$("contentBody").value.trim();
+ const stage=$("contentStage").value,subject=$("contentSubject").value.trim(),title=$("contentTitle").value.trim(),type=$("contentType").value,category=$("contentCategory").value,url=$("contentUrl").value.trim(),body=$("contentBody").value.trim();
  if(!stage||!subject||!title||(!url&&!body)){message("أكمل المرحلة والمادة والعنوان وأضف رابطًا أو محتوى مكتوبًا.");return;}
  if(url&&!/^https:\/\/\S+$/i.test(url)){message("الرابط يجب أن يبدأ بـ https://");return;}
- try{requireAdmin();$("addContentBtn").disabled=true;await addDoc(collection(db,"learningContent"),{stage,subject,title,type,url,body,status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("contentStage").value="";$("contentSubject").value="";$("contentTitle").value="";$("contentUrl").value="";$("contentBody").value="";message("تمت إضافة المحتوى إلى قائمة المراجعة.");await loadContentQueue();}
+ try{requireAdmin();$("addContentBtn").disabled=true;await addDoc(collection(db,"learningContent"),{stage,subject,title,type,category,url,body,status:"pending",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});$("contentStage").value="";$("contentSubject").value="";$("contentTitle").value="";$("contentUrl").value="";$("contentBody").value="";message("تمت إضافة المحتوى إلى قائمة المراجعة.");await loadContentQueue();}
  catch(e){message("تعذر إضافة المحتوى: "+e.message);}
  finally{$("addContentBtn").disabled=false;}
 };
