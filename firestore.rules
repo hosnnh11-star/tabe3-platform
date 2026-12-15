@@ -281,7 +281,8 @@ match /campTests/{testId} {
  allow get, list: if isAdmin() || (hasCampAccess() && resource.data.status == "published" && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
  allow create, update, delete: if isAdmin();
 }
-match /campTestKeys/{testId} { allow get, list: if isAdmin(); allow create, update, delete: if isAdmin(); }\nmatch /campTestAttempts/{attemptId} {
+match /campTestKeys/{testId} { allow get, list: if isAdmin(); allow create, update, delete: if isAdmin(); }
+match /campTestAttempts/{attemptId} {
  allow create: if hasCampAccess() && request.resource.data.keys().hasOnly(["studentUid","testId","stage","answers","total","submittedAt"]) && request.resource.data.studentUid == request.auth.uid && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage && request.resource.data.answers is list && request.resource.data.total is number && request.resource.data.submittedAt == request.time && exists(/databases/$(database)/documents/campTests/$(request.resource.data.testId)) && get(/databases/$(database)/documents/campTests/$(request.resource.data.testId)).data.status == "published" && get(/databases/$(database)/documents/campTests/$(request.resource.data.testId)).data.stage == request.resource.data.stage;
  allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
  allow update, delete: if isAdmin();
