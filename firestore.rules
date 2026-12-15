@@ -272,7 +272,7 @@ match /campTasks/{taskId} {
 }
 match /campTaskProgress/{progressId} {
  allow get: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
- allow list: if isAdmin();
+ allow list: if isAdmin() || isLinkedParent(resource.data.studentUid);
  allow create: if hasCampAccess() && request.resource.data.keys().hasOnly(["studentUid","taskId","stage","done","completedAt"]) && request.resource.data.studentUid == request.auth.uid && progressId == request.auth.uid + "_" + request.resource.data.taskId && request.resource.data.done == true && request.resource.data.completedAt == request.time && exists(/databases/$(database)/documents/campTasks/$(request.resource.data.taskId)) && get(/databases/$(database)/documents/campTasks/$(request.resource.data.taskId)).data.status == "published" && get(/databases/$(database)/documents/campTasks/$(request.resource.data.taskId)).data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage;
  allow update: if hasCampAccess() && resource.data.studentUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["done","completedAt"]) && request.resource.data.done == true && request.resource.data.completedAt == request.time;
  allow delete: if isAdmin();
@@ -284,7 +284,7 @@ match /campTests/{testId} {
 match /campTestKeys/{testId} { allow get, list: if isAdmin(); allow create, update, delete: if isAdmin(); }
 match /campTestAttempts/{attemptId} {
  allow create: if hasCampAccess() && request.resource.data.keys().hasOnly(["studentUid","testId","stage","answers","total","submittedAt"]) && request.resource.data.studentUid == request.auth.uid && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage && request.resource.data.answers is list && request.resource.data.total is number && request.resource.data.submittedAt == request.time && exists(/databases/$(database)/documents/campTests/$(request.resource.data.testId)) && get(/databases/$(database)/documents/campTests/$(request.resource.data.testId)).data.status == "published" && get(/databases/$(database)/documents/campTests/$(request.resource.data.testId)).data.stage == request.resource.data.stage;
- allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+ allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid) || isLinkedParent(resource.data.studentUid);
  allow update, delete: if isAdmin();
 }
 match /campSubscriptionRequests/{requestId} {
@@ -312,7 +312,7 @@ match /campHomeworkSubmissions/{submissionId} {
   && exists(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId))
   && get(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId)).data.status == "published"
   && get(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId)).data.stage == request.resource.data.stage;
- allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+ allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid) || isLinkedParent(resource.data.studentUid);
  allow update, delete: if isAdmin();
 }
 
