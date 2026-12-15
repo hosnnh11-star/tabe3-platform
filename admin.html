@@ -684,7 +684,8 @@ async function loadParentRequests(){
  const list=$("parentRequestsList");list.textContent="جاري تحميل الطلبات...";
  try{
   requireAdmin();
-  const snap=await getDocs(collection(db,"parentRequests"));list.replaceChildren();
+  const [snap,studentsSnap]=await Promise.all([getDocs(collection(db,"parentRequests")),getDocs(collection(db,"students"))]);list.replaceChildren();
+  const studentOptions=studentsSnap.docs.map(d=>({uid:d.id,data:d.data()})).sort((a,b)=>(a.data.name||"").localeCompare(b.data.name||"","ar"));
   const pending=[];snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
   if(!pending.length){list.textContent="لا توجد طلبات ربط معلقة.";return;}
   pending.forEach(({id,data})=>{
@@ -692,10 +693,11 @@ async function loadParentRequests(){
    const title=document.createElement("b");title.textContent="ولي الأمر: "+(data.parentName||"—");
    const details=document.createElement("div");details.textContent="هاتف ولي الأمر: "+(data.parentPhone||"—")+" | الطالب: "+(data.studentName||"—")+" | هاتف الطالب: "+(data.studentPhone||"—");
    const uid=document.createElement("div");uid.className="small";uid.textContent="Parent UID: "+(data.parentUid||"—");
-   const input=document.createElement("input");input.placeholder="أدخل UID حساب الطالب بعد التحقق";
-   input.style.cssText="width:100%;padding:12px;margin:8px 0;border-radius:8px";
+   const input=document.createElement("select");input.style.cssText="width:100%;padding:12px;margin:8px 0;border-radius:8px";
+   const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="اختر حساب الطالب المطابق بعد التحقق";input.append(placeholder);
+   studentOptions.forEach(student=>{const option=document.createElement("option");option.value=student.uid;option.textContent=(student.data.name||"طالب")+" — "+(student.data.stage||"مرحلة غير محددة")+" — "+(student.data.email||"بدون بريد")+" — UID: "+student.uid;input.append(option);});
    const approve=document.createElement("button");approve.textContent="اعتماد الربط";
-   approve.onclick=()=>approveParentRequest(id,data,input.value.trim());
+   approve.onclick=()=>approveParentRequest(id,data,input.value);
    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";
    reject.onclick=()=>rejectParentRequest(id);
    item.append(title,details,uid,input,approve,reject);list.append(item);
