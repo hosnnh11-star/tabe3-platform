@@ -8,7 +8,7 @@
 <section id="payBox" class="card hide"><h2>الاشتراك المنفرد في المعسكر</h2><p class="muted">السعر 50 جنيه، والصلاحية حتى تاريخ انتهاء الامتحانات الذي تحدده الإدارة. إذا كان اشتراك تابع نشطًا، فالمعسكر متاح لك دون دفع إضافي.</p><p class="note">حوّل المبلغ إلى محفظة اتصالات كاش المعتمدة لدى إدارة تابع، ثم أدخل مرجع العملية وتاريخ التحويل. لا تكتب الرقم السري أو رمز التحقق.</p><form id="payForm"><label>مرجع التحويل</label><input id="payRef" required minlength="4" maxlength="80"><label>تاريخ التحويل</label><input id="payDate" type="date" required><button id="payBtn" type="submit">إرسال طلب الاشتراك للمراجعة</button></form><p id="payMsg" class="muted"></p></section>
 <section id="campContent" class="hide">
 <div class="card"><h2 id="welcome"></h2><p id="expiry" class="note"></p><p id="campStage" class="muted"></p></div>
-<div class="card" id="prep1" style="border:2px solid #c9a44c">
+<div class="card hide" id="prep1" style="border:2px solid #c9a44c">
 <h2>📚 مسار أولى إعدادي — لمّ الترم الأول في 7 أيام</h2>
 <p class="muted">المسار ده مخصص لطلاب أولى إعدادي. امشِ بالترتيب: شاهد مراجعة مختصرة، ذاكر من كتاب المدرسة، حل أسئلة، ثم صحّح أخطاءك. عدّل ترتيب الدروس حسب اللي اتشرح عندك في المدرسة.</p>
 <div class="note">هدف اليوم: جلستان أساسيتان، كل جلسة مراجعة ثم حل. خُد فواصل راحة، وما تكتفيش بمشاهدة الفيديو.</div>
@@ -21,7 +21,7 @@
 <div class="item"><b>اليوم السابع — يوم الامتحانات الشاملة</b><p class="muted">حل نموذجًا شاملًا لكل مادة أساسية بوقت محدد، صحّح بنفسك، واكتب قائمة بأكثر الأخطاء تكرارًا وراجعها.</p><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=امتحانات+أولى+إعدادي+الترم+الأول+بالإجابات">نماذج امتحانات أولى إعدادي بالإجابات</a></div>
 <div class="note"><b>مصادر ملفات إضافية:</b><br><a target="_blank" rel="noopener noreferrer" href="https://www.nezakr.net/edu/collections/8/">تجميعة مراجعات وامتحانات أولى إعدادي — نذاكر</a><br><a target="_blank" rel="noopener noreferrer" href="https://mozkrat.com/revisions.php?grade=prep-1">مراجعات الصف الأول الإعدادي — مذكرات</a><br><small>راجع مطابقة كل ملف للمنهج والتوزيع المعتمد عندك قبل المذاكرة منه.</small></div>
 </div>
-<div class="card"><h2>📅 مهام وخطة المعسكر</h2><p class="muted">نفّذ مهامك وعلّم كل مهمة بعد إتمامها.</p><div id="tasks">جاري تحميل المهام...</div></div>
+<div class="card" id="gradePlan"><h2>📚 خطة لمّ الترم الأول في 7 أيام</h2><p class="muted">جاري تجهيز خطة مرحلتك...</p></div><div class="card"><h2>📅 مهام وخطة المعسكر</h2><p class="muted">نفّذ مهامك وعلّم كل مهمة بعد إتمامها.</p><div id="tasks">جاري تحميل المهام...</div></div>
 <div class="card"><h2>📝 اختبارات المعسكر</h2><div id="tests">جاري تحميل الاختبارات...</div></div><div class="card"><h2>📨 الواجبات الإلكترونية</h2><p class="muted">اختر إجابة كل سؤال ثم اضغط تسليم الواجب. تظهر الواجبات الخاصة بمرحلتك فقط.</p><div id="homework">جاري تحميل الواجبات...</div></div>
 </section>
 </main>
@@ -36,7 +36,17 @@ function activeCore(p){const e=dateOf(p.subscriptionEnd);return p.status==="acti
 function activeCamp(p){const e=dateOf(p.campEnd);return p.campStatus==="active"&&e&&e>Date.now();}
 function showState(t){$("stateText").textContent=t;}
 async function loadCamp(user,p){
- $("campContent").classList.remove("hide");$("payBox").classList.add("hide");$("welcome").textContent="أهلًا "+(p.name||"بطل المعسكر");$("campStage").textContent="المرحلة: "+p.stage;$("prep1").classList.toggle("hide",p.stage!=="أولى إعدادي");
+ $("campContent").classList.remove("hide");$("payBox").classList.add("hide");$("welcome").textContent="أهلًا "+(p.name||"بطل المعسكر");$("campStage").textContent="المرحلة: "+p.stage;$("prep1").classList.add("hide");
+ const plans={
+ "أولى إعدادي":[["عربي + رياضيات","علوم + إنجليزي"],["دراسات + رياضيات","عربي + علوم"],["إنجليزي + دراسات","رياضيات + ICT"],["عربي + علوم","إنجليزي + دين"],["رياضيات + دراسات","عربي + إنجليزي"],["علوم + رياضيات","تدريب شامل للمواد"],["امتحانات شاملة","تصحيح الأخطاء"]],
+ "تانية إعدادي":[["عربي + رياضيات","علوم + إنجليزي"],["دراسات + رياضيات","عربي + علوم"],["إنجليزي + دراسات","جبر + هندسة"],["عربي + علوم","إنجليزي + دين"],["رياضيات + دراسات","عربي + إنجليزي"],["علوم + رياضيات","تدريب شامل للمواد"],["امتحانات شاملة","تصحيح الأخطاء"]],
+ "تالتة إعدادي":[["عربي + جبر","علوم + إنجليزي"],["دراسات + هندسة","عربي + علوم"],["إنجليزي + جبر","دراسات + هندسة"],["عربي + علوم","إنجليزي + دراسات"],["رياضيات + عربي","علوم + دراسات"],["حل نماذج شاملة","مراجعة نقاط الضعف"],["امتحانات محاكاة","تصحيح الأخطاء"]],
+ "أولى ثانوي":[["عربي + رياضيات","علوم متكاملة + إنجليزي"],["تاريخ + فلسفة","رياضيات + عربي"],["علوم متكاملة + إنجليزي","تاريخ + فلسفة"],["عربي + رياضيات","تدريبات تطبيقية"],["علوم متكاملة + تاريخ","إنجليزي + فلسفة"],["حل نماذج لكل مادة","مراجعة الأخطاء"],["امتحانات شاملة","مراجعة نهائية"]],
+ "تانية ثانوي":[["عربي + رياضيات","مادة التخصص + إنجليزي"],["تاريخ + مادة التخصص","عربي + رياضيات"],["إنجليزي + مادة التخصص","تاريخ + تدريبات"],["عربي + رياضيات","مادة التخصص"],["إنجليزي + تاريخ","تدريبات شاملة"],["حل نماذج لكل مادة","مراجعة الأخطاء"],["امتحانات شاملة","مراجعة نهائية"]]
+ };
+ const gp=$("gradePlan");gp.replaceChildren();const gh=document.createElement("h2");gh.textContent="📚 خطة لمّ الترم الأول في 7 أيام — "+p.stage;gp.append(gh);const intro=document.createElement("p");intro.className="muted";intro.textContent="نفّذ جلستين يوميًا: مراجعة مركزة ثم حل أسئلة. الروابط تفتح نتائج بحث للمراجعات، واختر فيديو مطابقًا لكتابك وتوزيع مدرستك.";gp.append(intro);
+ (plans[p.stage]||[]).forEach((day,i)=>{const box=document.createElement("div");box.className="item";const title=document.createElement("b");title.textContent="اليوم "+(i+1)+" — "+day.join(" ثم ");box.append(title);day.forEach(sub=>{const line=document.createElement("p");line.className="muted";line.textContent="مراجعة وحل: "+sub;box.append(line);sub.split(" + ").forEach(subject=>{const link=document.createElement("a");link.target="_blank";link.rel="noopener noreferrer";link.href="https://www.youtube.com/results?search_query="+encodeURIComponent("مراجعة "+subject+" "+p.stage+" الترم الأول 2026 2027");link.textContent="مراجعة "+subject+" على يوتيوب";box.append(link,document.createTextNode(" · "));});});const pdf=document.createElement("a");pdf.target="_blank";pdf.rel="noopener noreferrer";pdf.href="https://www.google.com/search?q="+encodeURIComponent("امتحانات ومراجعات "+p.stage+" الترم الأول PDF 2026 2027");pdf.textContent="تحميل/بحث عن بنك أسئلة PDF";box.append(document.createElement("br"),pdf);gp.append(box);});
+ const tip=document.createElement("p");tip.className="note";tip.textContent="اليوم السابع: حل نموذج امتحان لكل مادة أساسية، ثم صحّح الإجابات وسجّل الأخطاء. لا تعتمد على الفيديو وحده؛ راجع كتاب المدرسة والمقرر الرسمي.";gp.append(tip);
  const end=activeCore(p)?dateOf(p.subscriptionEnd):dateOf(p.campEnd);
  $("expiry").textContent=activeCore(p)?"المعسكر متاح ضمن اشتراك تابع النشط.": "اشتراك المعسكر فعال حتى "+end.toLocaleDateString("ar-EG");
  const tasks=$("tasks");tasks.textContent="جاري تحميل المهام...";
