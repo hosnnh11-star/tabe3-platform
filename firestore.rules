@@ -294,6 +294,28 @@ match /campSubscriptionRequests/{requestId} {
  allow delete: if isAdmin();
 }
 
+match /campHomework/{homeworkId} {
+ allow get, list: if isAdmin() || (hasCampAccess() && resource.data.status == "published" && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
+ allow create, update, delete: if isAdmin();
+}
+match /campHomeworkKeys/{homeworkId} {
+ allow get, list: if isAdmin();
+ allow create, update, delete: if isAdmin();
+}
+match /campHomeworkSubmissions/{submissionId} {
+ allow create: if hasCampAccess()
+  && request.resource.data.keys().hasOnly(["homeworkId","studentUid","stage","answers","submittedAt"])
+  && request.resource.data.studentUid == request.auth.uid
+  && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+  && request.resource.data.answers is list
+  && request.resource.data.submittedAt == request.time
+  && exists(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId))
+  && get(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId)).data.status == "published"
+  && get(/databases/$(database)/documents/campHomework/$(request.resource.data.homeworkId)).data.stage == request.resource.data.stage;
+ allow get, list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+ allow update, delete: if isAdmin();
+}
+
 } }
 
 // Support ticket security tests are included in the CI run.
