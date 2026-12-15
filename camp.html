@@ -36,7 +36,7 @@ function activeCore(p){const e=dateOf(p.subscriptionEnd);return p.status==="acti
 function activeCamp(p){const e=dateOf(p.campEnd);return p.campStatus==="active"&&e&&e>Date.now();}
 function showState(t){$("stateText").textContent=t;}
 async function loadCamp(user,p){
- $("campContent").classList.remove("hide");$("payBox").classList.add("hide");$("welcome").textContent="أهلًا "+(p.name||"بطل المعسكر");$("campStage").textContent="المرحلة: "+p.stage;
+ $("campContent").classList.remove("hide");$("payBox").classList.add("hide");$("welcome").textContent="أهلًا "+(p.name||"بطل المعسكر");$("campStage").textContent="المرحلة: "+p.stage;$("prep1").classList.toggle("hide",p.stage!=="أولى إعدادي");
  const end=activeCore(p)?dateOf(p.subscriptionEnd):dateOf(p.campEnd);
  $("expiry").textContent=activeCore(p)?"المعسكر متاح ضمن اشتراك تابع النشط.": "اشتراك المعسكر فعال حتى "+end.toLocaleDateString("ar-EG");
  const tasks=$("tasks");tasks.textContent="جاري تحميل المهام...";
