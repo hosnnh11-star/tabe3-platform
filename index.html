@@ -8,129 +8,124 @@
 <meta name="theme-color" content="#c9a44c">
 <title>تابع | مشوارك الدراسي مش لوحدك</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}
-.wrap{max-width:950px;margin:auto;padding:20px}
-header{padding:20px 0;font-size:27px;font-weight:bold;color:#d7b45b}
-header small{display:block;font-size:13px;color:#b8ad98;margin-top:7px}
-.hero{background:linear-gradient(130deg,#080808,#29231a);color:white;padding:35px 25px;border-radius:22px}
-.hero h1{font-size:30px;margin:10px 0}
-.hero p{line-height:2}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
-.card{background:white;padding:23px;border-radius:18px;border:1px solid #3a3328;margin-top:18px}
-h2{font-size:21px}
-label{display:block;margin:15px 0 7px;font-weight:bold}
-input,select{width:100%;padding:13px;border:1px solid #514633;border-radius:10px;font-size:16px;background:white}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#c9a44c;color:white;font-size:16px;font-weight:bold;margin-top:15px;cursor:pointer}
-button:disabled{opacity:.6}
-.secondary{background:#28231b;color:#d7b45b}
-.muted{color:#b8ad98;line-height:1.9;font-size:14px}
-.item{padding:12px 0;border-bottom:1px solid #3a3328}
-.note{background:#28231b;padding:12px;border-radius:10px;font-size:13px;line-height:1.8;margin-top:15px;color:#d7b45b}
-.message{padding:12px;border-radius:10px;margin-top:14px;line-height:1.8;font-size:14px;display:none}
-.error{display:block;background:#fff0f0;color:#a32929}
-.success{display:block;background:#25251e;color:#d7b45b}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-.feature{background:white;padding:17px;border-radius:14px}
-.hide{display:none!important}
-.lesson{border:1px solid #3a3328;border-radius:14px;padding:17px;margin-top:13px;background:#fff}
-.lesson h3{margin:0 0 10px;color:#d7b45b}
-.lesson p{line-height:1.8;white-space:pre-wrap}
-.lesson a{display:block;text-align:center;text-decoration:none;background:#c9a44c;color:white;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
-footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
-@media(max-width:650px){.grid,.features{grid-template-columns:1fr}.hero h1{font-size:25px}}
-
-/* إصلاح وضوح النصوص داخل البطاقات الفاتحة */
-.card,.feature,.lesson{color:#29251d}
-.card h1,.card h2,.card h3,.card h4,
-.feature h1,.feature h2,.feature h3,
-.lesson h1,.lesson h2,.lesson h3{color:#29251d}
-.card p,.card label,.card span,.card li,
-.feature p,.feature span,.feature li,
-.lesson p,.lesson span,.lesson li{color:#494236}
-.card .muted,.card .small,.feature .muted,.lesson .muted{color:#625b50}
-.card a:not([class]),.lesson a{color:#6f5015}
-.card input,.card select,.card textarea{color:#29251d;background:#fff}
-
-
-/* Strong contrast override for the signed-in student dashboard */
-#dashboard .card{color:#211d16!important;background:#fff!important}
-#dashboard .card h1,#dashboard .card h2,#dashboard .card h3,
-#dashboard .card h4,#dashboard .card b,#dashboard .card strong,
-#dashboard .card label,#dashboard .card p,#dashboard .card span,
-#dashboard .card li,#dashboard .card div{color:#29251d!important}
-#dashboard .card .muted,#dashboard .card .small{color:#514a3f!important}
-#dashboard .card .note{color:#f5e7bd!important;background:#28231b!important}
-#dashboard .card button{color:#17130d!important}
-#dashboard .card a{color:#17130d!important}
-
+:root{--forest:#173b2c;--forest2:#24543d;--gold:#d7b45b;--paper:#f7f4eb;--ink:#202820;--muted:#738075;--line:#e7e5dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}.wrap>header{display:flex;align-items:center;justify-content:space-between;padding:14px 4px 20px;color:var(--forest);font-size:28px;font-weight:900}
+header small{display:block;font-size:12px;color:var(--muted);margin-top:5px}.hero{background:linear-gradient(120deg,#173b2c,#2e6447);color:#fff;padding:30px;border-radius:24px;box-shadow:0 14px 35px #173b2c18}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:10px 0}.hero p{line-height:2;color:#e6f1e9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #173b2c08}
+.card h1,.card h2,.card h3{color:var(--forest);margin-top:0}.card p,.card label,.card span,.card li,.feature p,.lesson p{color:#4f5b51}
+label{display:block;margin:14px 0 7px;font-weight:bold}input,select{width:100%;padding:13px;border:1px solid #d9dfd5;border-radius:11px;font-size:16px;background:#fff;color:var(--ink)}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:var(--gold);color:#20251e;font-size:16px;font-weight:bold;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.6}.secondary{background:var(--forest);color:white}.muted{color:var(--muted);line-height:1.9;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.note{background:#f1eee4;padding:13px;border-radius:12px;font-size:13px;line-height:1.9;margin-top:12px;color:#3e4c40}
+.message{padding:12px;border-radius:10px;margin-top:14px;line-height:1.8;font-size:14px;display:none}.error{display:block;background:#fff0f0;color:#a32929}.success{display:block;background:#e8f3e9;color:#24543d}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.feature{background:#fff;padding:17px;border-radius:16px;border:1px solid var(--line)}
+.hide{display:none!important}.lesson{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#fff}.lesson h3{margin:0 0 10px;color:var(--forest)}
+.lesson a{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#20251e;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
+#dashboard>.card:first-child{background:linear-gradient(120deg,#173b2c,#24543d);color:#fff;border:0}
+#dashboard>.card:first-child h2,#dashboard>.card:first-child p{color:#fff!important}
+#dashboard>.card:first-child .note{background:#ffffff1c;color:#fff!important}
+#dashboard .card{box-shadow:0 8px 24px #173b2c0a}
+#studentTools>.card{margin:16px 0}
+.feature-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.feature-link{display:block;text-decoration:none;background:#f7f6f0;border:1px solid var(--line);border-radius:15px;padding:15px;color:var(--forest)!important;font-weight:bold;line-height:1.7}
+.feature-link small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.feature-link.soon{opacity:.75;border-style:dashed}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.wrap{padding:13px}.grid,.features,.feature-hub{grid-template-columns:1fr}.hero{padding:23px}.hero h1{font-size:25px}#dashboard>.card{padding:17px}}
+.report-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.report-number{font-size:25px;font-weight:800;color:#c9a44c;margin-top:8px}
+.site-header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--forest);font-size:25px;font-weight:900}
+.brand-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--forest);color:var(--gold);font-size:28px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.top-nav{display:flex;gap:9px;flex-wrap:wrap}.top-nav a{color:var(--forest);text-decoration:none;padding:10px 13px;border:1px solid var(--line);background:#fff;border-radius:11px;font-size:13px;font-weight:700}
+.landing-hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px;min-height:340px;padding:38px 42px;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 78% 25%,#3b7455 0,#24543d 32%,#173b2c 75%);color:#fff;position:relative}
+.hero-copy{position:relative;z-index:2}.eyebrow,.panel-kicker{display:inline-block;color:#f1d98e;font-size:13px;font-weight:800;letter-spacing:.2px}
+.hero-copy h1{font-size:clamp(34px,5vw,54px);line-height:1.28;margin:14px 0}.hero-copy h1 em{font-style:normal;color:#e8c96e}.hero-copy p{max-width:540px;color:#e1eee5;line-height:2;font-size:16px}
+.hero-points{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.hero-points span{font-size:12px;background:#ffffff18;border:1px solid #ffffff2c;padding:8px 11px;border-radius:30px;color:#f4f5ed}
+.hero-secondary{display:inline-flex;align-items:center;gap:12px;color:#1d2a20;background:#e7c66c;text-decoration:none;font-weight:800;padding:13px 17px;border-radius:12px}
+.hero-art{height:270px;position:relative;display:grid;place-items:center}.orbit{position:absolute;border:1px solid #ffffff38;border-radius:50%;transform:rotate(-25deg)}.orbit-one{width:260px;height:190px}.orbit-two{width:220px;height:260px;transform:rotate(45deg)}
+.book-stack{position:relative;z-index:1;width:170px;height:205px;border-radius:18px 18px 12px 12px;background:linear-gradient(145deg,#f5e7bd,#d6b45e);color:#183b2b;box-shadow:15px 18px 0 #102c20,0 22px 45px #071c13aa;display:flex;flex-direction:column;justify-content:center;align-items:center;transform:rotate(-7deg);border:5px solid #f8e9c1}
+.book-stack span{font-weight:900;font-size:25px}.book-stack b{font-size:30px;line-height:1.25;text-align:center;margin:12px 0}.book-stack small{font-size:8px;letter-spacing:2px}
+.floating-note{position:absolute;z-index:2;background:#fff;color:#214632;padding:11px 14px;border-radius:12px;box-shadow:0 9px 24px #071c1340;font-size:12px;font-weight:800}.note-one{top:24px;right:0}.note-two{bottom:20px;left:0}
+.landing-content{display:grid;grid-template-columns:1fr .9fr;gap:20px;align-items:stretch;margin-top:22px}
+.login-panel{margin:0;padding:25px 27px;border-radius:22px}.login-panel h2{margin:9px 0}.login-footnote{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 0 0}
+.welcome-side{padding:20px 5px}.side-heading span{font-size:12px;color:#a47c2d;font-weight:800}.side-heading h2{font-size:25px;line-height:1.5;color:var(--forest);margin:8px 0 17px}
+.benefit-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);padding:12px 14px;border-radius:15px;margin:10px 0}.benefit-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:13px;background:#f4efdf;font-size:20px}.benefit-card b{color:var(--forest)}.benefit-card p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.quick-links a{display:flex;flex-direction:column;gap:6px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--forest)}.quick-links a>span{font-size:23px}.quick-links b{font-size:14px}.quick-links small{font-size:11px;color:var(--muted)}
+.support-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:20px 0 4px;padding:14px;border-radius:14px;background:#eeeade;font-size:12px}.support-strip span{font-weight:800;color:var(--forest)}.support-strip a{color:#6b5523;font-weight:700;text-decoration:none}
+@media(max-width:760px){.site-header{align-items:flex-start;gap:12px}.top-nav{justify-content:flex-end}.top-nav a{font-size:11px;padding:9px}.landing-hero{grid-template-columns:1fr;padding:27px 22px;gap:0}.hero-copy h1{font-size:36px}.hero-art{height:220px}.book-stack{width:140px;height:170px}.book-stack b{font-size:25px}.landing-content{grid-template-columns:1fr}.welcome-side{padding:12px 3px}.quick-links{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.site-header{flex-direction:column}.top-nav{width:100%;justify-content:space-between}.top-nav a{flex:1;text-align:center}.hero-copy h1{font-size:32px}.hero-art{height:195px}.floating-note{font-size:10px;padding:9px}.login-panel{padding:20px}.support-strip{gap:12px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<header>
-تابع
-<small>مشوارك الدراسي.. مش لوحدك</small>
+<header class="site-header">
+ <a class="brand" href="index.html"><span class="brand-mark">ت</span><span>تابع<small>مشوارك الدراسي مش لوحدك</small></span></a>
+ <nav class="top-nav" aria-label="روابط سريعة">
+  <a href="parent.html">ولي الأمر</a>
+  <a href="teacher.html">المدرس</a>
+  <a href="camp.html">معسكر الامتحانات</a>
+ </nav>
 </header>
 
-<section class="hero">
-<div>معاك خطوة بخطوة</div>
-<h1>مش لازم تواجه التراكمات لوحدك</h1>
-<p>نساعدك تنظم مذاكرتك، وتتابع مهامك، وتوصل لدروس مرحلتك الدراسية.</p>
+<section class="landing-hero">
+ <div class="hero-copy">
+  <span class="eyebrow">منصة تعليمية ومتابعة دراسية</span>
+  <h1>مشوارك الدراسي<br><em>مش لوحدك.</em></h1>
+  <p>نساعدك ترتب يومك، تتابع مهامك، وتعرف خطوتك الجاية — من أول المذاكرة لحد الامتحان.</p>
+  <div class="hero-points">
+   <span>✓ تنظيم ومتابعة</span><span>✓ دروس وتدريبات</span><span>✓ مجتمع مذاكرة</span>
+  </div>
+  <a class="hero-secondary" href="camp.html">اكتشف معسكر الامتحانات <span>←</span></a>
+ </div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="book-stack"><span>تابع</span><b>خطوة<br>بخطوة</b><small>LEARN • PLAN • GROW</small></div>
+  <div class="floating-note note-one">📚 مذاكرتك منظمة</div>
+  <div class="floating-note note-two">🎯 هدفك واضح</div>
+ </div>
 </section>
 
-<div style="text-align:center;margin:16px 0"><a href="parent.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">حساب ولي الأمر</a></div>
-<div style="text-align:center;margin:16px 0"><a href="community.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">مجتمع الطلاب</a></div>
-<div style="text-align:center;margin:16px 0"><a href="staff.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">بوابة الموظفين</a></div>
-<div style="text-align:center;margin:16px 0"><a href="camp.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🏕️ معسكر الامتحانات</a></div>
-<div style="text-align:center;margin:16px 0"><a href="admin.html" style="display:inline-block;padding:14px 22px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold;border:2px solid #c9a44c">👑 لوحة المالك والإدارة</a></div>
-<div style="text-align:center;margin:16px 0"><a href="foundation.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🌱 تأسيس طالب من الصفر</a></div>
-<div style="text-align:center;margin:16px 0"><a href="rewards.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🎁 مكافآت الطالب والهدايا</a></div>
-<div style="text-align:center;margin:16px 0"><a href="wellbeing.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">🤎 مساحة راحة</a></div><div style="text-align:center;margin:16px 0"><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">☎️ خدمتك 24 ساعة — خدمة العملاء</a></div>
-<div style="text-align:center;margin:16px 0"><a href="support.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">الدعم والمساعدة</a></div>
-<div style="text-align:center;margin:16px 0"><a href="teacher.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">بوابة المدرس</a></div>
-
-<section id="welcome" class="grid">
-<div class="card">
-<h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
-<p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
-
-<div id="registerFields">
-<label for="studentName">اسم الطالب</label>
-<input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
-
-<label for="stage">المرحلة الدراسية</label>
-<select id="stage">
-<option value="">اختر المرحلة</option>
-<option>أولى إعدادي</option>
-<option>تانية إعدادي</option>
-<option>تالتة إعدادي</option>
-<option>أولى ثانوي</option>
-<option>تانية ثانوي</option>
-<option>تالتة ثانوي</option>
-</select>
-</div>
-
-<label for="email">البريد الإلكتروني</label>
-<input id="email" type="email" autocomplete="email" placeholder="example@email.com">
-
-<label for="password">كلمة المرور</label>
-<input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
-
-<button id="mainButton">إنشاء حساب جديد</button>
-<button id="switchButton" class="secondary">عندي حساب بالفعل – تسجيل الدخول</button>
-<div id="message" class="message" role="status"></div>
-</div>
-
-<div class="card">
-<h2>تابع بتساعدك في إيه؟</h2>
-<div class="item">📅 <b>تنظيم المذاكرة</b><p class="muted">خطة يومية ومهام واضحة.</p></div>
-<div class="item">🎥 <b>الدروس والمتابعة</b><p class="muted">محتوى مرحلتك الدراسية.</p></div>
-<div class="item">✅ <b>متابعة الإنجاز</b><p class="muted">اعرف الخطوة اللي بعدها.</p></div>
-<div class="item">🤝 <b>الدعم والمتابعة</b><p class="muted">مشوارك الدراسي مش لازم يكون لوحدك.</p></div>
-</div>
+<section class="landing-content" id="welcome">
+ <div class="login-panel card">
+  <div class="panel-kicker">ابدأ من هنا</div>
+  <h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
+  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
+  <div id="registerFields">
+   <label for="studentName">اسم الطالب</label>
+   <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
+   <label for="stage">المرحلة الدراسية</label>
+   <select id="stage">
+    <option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option>
+   </select>
+  </div>
+  <label for="email">البريد الإلكتروني</label>
+  <input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+  <label for="password">كلمة المرور</label>
+  <input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+  <button id="mainButton">إنشاء حساب جديد</button>
+  <button id="switchButton" class="secondary">عندي حساب بالفعل – تسجيل الدخول</button>
+  <div id="message" class="message" role="status"></div>
+  <p class="login-footnote">بإنشاء حسابك، هتبدأ تتابع رحلتك الدراسية من مكان واحد.</p>
+ </div>
+ <div class="welcome-side">
+  <div class="side-heading"><span>تابع معاك في كل مرحلة</span><h2>مش مجرد دروس…<br>دي رحلة متكاملة.</h2></div>
+  <div class="benefit-card"><span class="benefit-icon">🗓️</span><div><b>نظّم يومك</b><p>خطة ومهام تساعدك تعرف تبدأ منين.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📖</span><div><b>اتعلم وتدرّب</b><p>دروس ومراجعات وواجبات لمرحلتك.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📈</span><div><b>تابع تقدمك</b><p>شوف إنجازك وخطوتك اللي جاية.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">🤝</span><div><b>مش لوحدك</b><p>مجتمع ومتابعة تساعدك تكمل.</p></div></div>
+ </div>
 </section>
 
+<section class="quick-links">
+ <a href="parent.html"><span>👨‍👩‍👧</span><b>ولي الأمر</b><small>تابع تقدم ابنك</small></a>
+ <a href="teacher.html"><span>👩‍🏫</span><b>بوابة المدرس</b><small>انضم لفريق تابع</small></a>
+ <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
+ <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
+</section>
+<div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
 <h2 id="hello">أهلًا بك</h2>
@@ -142,7 +137,18 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
-<div id="studentTools" class="hide">
+<div id="studentTools" class="hide"><section class="card" id="newFeatures">
+<h2>✨ أدواتك الجديدة في تابع</h2>
+<p class="muted">كل اللي يساعدك تتابع تقدمك وتلحق اللي فاتك من مكان واحد.</p>
+<div class="feature-hub">
+<a class="feature-link" href="#studentReportCard">📊 تقرير مستواك<small>راجع مهامك وإنجازك المتاحين في حسابك.</small></a>
+<a class="feature-link" href="camp.html">🚀 خطة الإنقاذ<small>ابدأ تنظيم المتراكم من خلال معسكر الامتحانات.</small></a>
+<a class="feature-link" href="#assignmentsList">📝 بنك التدريبات<small>انتقل لواجبات مرحلتك والتدريبات المنشورة.</small></a>
+<a class="feature-link" href="rewards.html">🏅 إنجازات تابع<small>شاهد صفحة المكافآت والإنجازات.</small></a>
+<a class="feature-link" href="parent.html">👨‍👩‍👧 عين ولي الأمر<small>بوابة مستقلة لمتابعة الطالب المرتبط بالحساب.</small></a>
+<a class="feature-link" href="community.html">🤝 مجتمع تابع<small>ادخل مساحة مجموعات الطلاب المتاحة.</small></a>
+<div class="feature-link soon">💬 اسأل مدرسك<small>قيد التجهيز — لن يظهر كخدمة مفعّلة قبل ربط استقبال الأسئلة بالمدرس.</small></div>
+</div></section>
 <div class="card" style="border:2px solid #c9a44c">
 <h2>👴 عم سيد للتلخيص — مساعدك الدراسي الذكي</h2>
 <p class="muted">عم سيد يرتب لك الدرس، ويطلع أهم الأفكار والتعريفات وأسئلة تتدرب عليها.</p>
@@ -172,6 +178,18 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 <div id="attendanceStatus" class="note">جاري التحقق من حضورك...</div>
 <button id="checkInBtn">تسجيل حضوري اليوم</button>
 </div>
+<section class="card" id="studentReportCard">
+<h2>📊 تقرير مستواك</h2>
+<p class="muted">ملخص إنجازك من المهام المنشورة وحضورك اليوم.</p>
+<div class="grid report-grid">
+<div class="feature"><b>المهام المكتملة</b><div id="reportDone" class="report-number">—</div></div>
+<div class="feature"><b>المهام المتبقية</b><div id="reportRemaining" class="report-number">—</div></div>
+<div class="feature"><b>نسبة الإنجاز</b><div id="reportPercent" class="report-number">—</div></div>
+<div class="feature"><b>حضور اليوم</b><div id="reportAttendance" class="report-number">—</div></div>
+</div>
+<div class="note" id="reportMessage">جاري تجهيز تقريرك...</div>
+</section>
+
 <div class="grid">
 <div class="card">
 <h2>✅ مهامك اليومية</h2>
@@ -387,6 +405,27 @@ async function submitAttendance(){
 }
 document.getElementById("checkInBtn").onclick=submitAttendance;
 
+async function loadStudentReport(stage){
+ const doneEl=document.getElementById("reportDone"),remainingEl=document.getElementById("reportRemaining"),percentEl=document.getElementById("reportPercent"),attendanceEl=document.getElementById("reportAttendance"),message=document.getElementById("reportMessage");
+ if(!doneEl||!auth.currentUser)return;
+ [doneEl,remainingEl,percentEl,attendanceEl].forEach(el=>el.textContent="…");
+ message.textContent="جاري تحميل تقريرك...";
+ try{
+  const uid=auth.currentUser.uid;
+  const [tasksSnap,progressSnap,todayAttendance]=await Promise.all([
+   getDocs(query(collection(db,"studyTasks"),where("stage","==",stage),where("status","==","published"))),
+   getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",uid))),
+   getDoc(doc(db,"attendance",uid+"_"+localDayKey()))
+  ]);
+  const completedIds=new Set(progressSnap.docs.filter(d=>d.data().done===true).map(d=>d.data().taskId));
+  const completed=tasksSnap.docs.filter(d=>completedIds.has(d.id)).length;
+  const total=tasksSnap.size,remaining=Math.max(0,total-completed),percent=total?Math.round(completed/total*100):0;
+  doneEl.textContent=completed;remainingEl.textContent=remaining;percentEl.textContent=percent+"%";
+  attendanceEl.textContent=todayAttendance.exists()?"مسجل ✓":"لم تسجل بعد";
+  message.textContent=total?"أحسنت! أنجزت "+completed+" من "+total+" مهمة منشورة لمرحلتك. كمّل خطوة بخطوة.":"لسه مفيش مهام منشورة لمرحلتك؛ أول ما الإدارة تضيف مهام هيظهر تقدمك هنا.";
+ }catch(e){message.textContent="تعذر تحميل التقرير حاليًا. جرّب تحديث الصفحة بعد قليل.";}
+}
+
 async function loadStudentTasks(stage){
  const status=document.getElementById("studentTasksStatus"),list=document.getElementById("studentTasksList");
  status.textContent="جاري تحميل المهام...";list.replaceChildren();
@@ -454,6 +493,7 @@ function showDashboard(profile, email) {
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
   loadAttendanceStatus();
+  loadStudentReport(profile.stage);
   loadStudentTasks(profile.stage);
    loadStudentAssignments(profile.stage);
   loadStudentLives(profile.stage);
