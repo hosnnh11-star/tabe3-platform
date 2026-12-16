@@ -47,8 +47,8 @@ import{getAI,getGenerativeModel,GoogleAIBackend}from"https://www.gstatic.com/fir
 const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),ai=getAI(app,{backend:new GoogleAIBackend()});
 const schema={type:"OBJECT",properties:{summary:{type:"STRING"},keyPoints:{type:"ARRAY",items:{type:"STRING"}},definitions:{type:"ARRAY",items:{type:"STRING"}},questions:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},options:{type:"ARRAY",items:{type:"STRING"}},answerIndex:{type:"INTEGER"},explanation:{type:"STRING"}},required:["question","options","answerIndex","explanation"]}},},required:["summary","keyPoints","definitions","questions"]};
-const model=getGenerativeModel(ai,{model:"gemini-3.8-flash",generationConfig:{responseMimeType:"application/json",responseSchema:schema}});
-let user=null,stage="";
+const model=getGenerativeModel(ai,{model:"gemini-3.8-flash"});
+let user=null,stage="",chatSession=null,chatStarted=false,turnCount=0;
 const $=id=>document.getElementById(id);
 function status(t){$("status").textContent=t;$("status").classList.remove("hide")}
 function list(id,items){$(id).replaceChildren();(items||[]).forEach(v=>{const p=document.createElement("div");p.className="point";p.textContent=String(v);$(id).append(p)})}
@@ -56,13 +56,43 @@ function show(data){$("output").classList.remove("hide");$("summary").textConten
 function quiz(items){const host=$("quiz"),score=$("score");host.replaceChildren();score.classList.add("hide");let chosen={};items.forEach((q,i)=>{const box=document.createElement("div");box.className="question";const h=document.createElement("b");h.textContent=(i+1)+". "+q.question;box.append(h);q.options.forEach((op,j)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+j)+") "+op;b.onclick=()=>{chosen[i]=j;[...box.querySelectorAll("button")].forEach(x=>x.style.outline="");b.style.outline="2px solid #a27a24"};box.append(b)});const explain=document.createElement("p");explain.className="small hide";explain.textContent="الإجابة: "+(q.options[q.answerIndex]||"")+" — "+(q.explanation||"");box.append(explain);q.explain=explain;host.append(box)});const b=document.createElement("button");b.textContent="صحح إجاباتي";b.onclick=()=>{let n=0;items.forEach((q,i)=>{const box=host.children[i];[...box.querySelectorAll("button")].forEach((x,j)=>{x.disabled=true;if(j===q.answerIndex)x.classList.add("correct");else if(chosen[i]===j)x.classList.add("wrong")});q.explain.classList.remove("hide");if(chosen[i]===q.answerIndex)n++});score.textContent="نتيجتك: "+n+" من "+items.length;score.classList.remove("hide");b.disabled=true};host.append(b)}
 async function history(){const box=$("history");box.textContent="جاري تحميل الملخصات...";try{const s=await getDocs(query(collection(db,"studentSummaries"),where("uid","==",user.uid),orderBy("createdAt","desc"),limit(10)));box.replaceChildren();if(s.empty){box.textContent="لا توجد ملخصات محفوظة حتى الآن.";return}s.forEach(d=>{const x=d.data(),row=document.createElement("div");row.className="point";const b=document.createElement("b");b.textContent=x.title||"ملخص";const v=document.createElement("button");v.className="secondary";v.textContent="عرض";v.onclick=()=>show(x);row.append(b,v);box.append(row)})}catch(e){box.textContent="تعذر تحميل المحفوظات. راجع قواعد Firestore."}}
 function filePart(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(Error("تعذر قراءة الملف"));r.onload=()=>res({inlineData:{data:String(r.result).split(",")[1],mimeType:"application/pdf"},type:"inlineData"});r.readAsDataURL(f)})}
-$("run").onclick=async()=>{const f=$("pdf").files[0],t=$("lesson").value.trim();if(!f&&!t){status("ارفع ملف PDF أو اكتب نص الدرس.");return}if(f&&(f.type!=="application/pdf"||f.size>15*1024*1024)){status("الملف يجب أن يكون PDF وأقل من 15 ميجابايت.");return}if(f&&t){status("اختار ملفًا أو نصًا، وليس الاثنين معًا.");return}
-const btn=$("run");btn.disabled=true;btn.textContent="جاري إعداد الملخص...";status("جاري تحليل الدرس وإنشاء الأسئلة...");
-try{const title=$("title").value.trim()||(f?f.name.replace(/\.pdf$/i,""):"ملخص دراسي");const prompt="أنت عم سيد، مساعد تعليمي ذكي داخل منصة تابع. عرّف نفسك باسم عم سيد إذا احتاج السياق، وتحدث بروح مصرية ودودة ومحترمة وخفيفة الظل دون مبالغة، ونادِ الطالب أحيانًا يا ابني أو يا بنتي دون إفراط. أنت ذكاء اصطناعي ولست إنسانًا حقيقيًا، ولا تدّعِ خبرة أو تجربة شخصية. مهمتك تلخيص الدرس باللغة العربية المبسطة المناسبة للمرحلة "+stage+". التزم بالمصدر ولا تخترع معلومات. أخرج JSON فقط حسب المخطط: ملخص واضح، من 5 إلى 12 نقطة مهمة، تعريفات أو قوانين، و5 أسئلة اختيار من متعدد بأربعة اختيارات، answerIndex يبدأ من صفر، مع تفسير الإجابة. عنوان الدرس: "+title+".";
-const parts=f?[prompt,await filePart(f)]:[prompt+"\nنص الدرس:\n"+t];const result=await model.generateContent(parts);const d=JSON.parse(result.response.text());
-const data={title,sourceType:f?"pdf":"text",summary:String(d.summary||"").slice(0,12000),keyPoints:(d.keyPoints||[]).slice(0,20).map(x=>String(x).slice(0,500)),definitions:(d.definitions||[]).slice(0,20).map(x=>String(x).slice(0,700)),questions:(d.questions||[]).slice(0,10).map(q=>({question:String(q.question||"").slice(0,500),options:(q.options||[]).slice(0,4).map(x=>String(x).slice(0,300)),answerIndex:Number.isInteger(q.answerIndex)?q.answerIndex:0,explanation:String(q.explanation||"").slice(0,700)}))};
-if(!data.summary||!data.questions.length)throw Error("النتيجة غير مكتملة، حاول مرة أخرى.");show(data);
-try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title:data.title,sourceType:data.sourceType,summary:data.summary,keyPoints:data.keyPoints,definitions:data.definitions,questions:data.questions,createdAt:serverTimestamp()});status("تم إعداد الملخص وحفظه في حسابك.");await history()}catch(e){status("الملخص جاهز، لكن لم يتم حفظه. راجع قواعد Firestore.")}
-}catch(e){console.error(e);const m=String(e.message||e);status(m.toLowerCase().includes("app check")||m.toLowerCase().includes("app-check")?"إعداد App Check لتطبيق الويب يحتاج إلى استكمال في Firebase.":"تعذر إنشاء الملخص: "+m)}finally{btn.disabled=false;btn.textContent="👴 يا عم سيد، لخّص الدرس"}};
+$("run").onclick=async()=>{
+const f=$("pdf").files[0],t=$("lesson").value.trim();
+if(!f&&!t){status("اكتب سؤالك أو ارفع ملف PDF.");return}
+if(f&&(f.type!=="application/pdf"||f.size>15*1024*1024)){status("الملف يجب أن يكون PDF وأقل من 15 ميجابايت.");return}
+if(f&&t){status("اختار ملفًا أو اكتب رسالة، وليس الاثنين معًا.");return}
+if(turnCount>=20){status("وصلت للحد المؤقت لهذه الجلسة. أعد تحميل الصفحة لبدء جلسة جديدة.");return}
+const btn=$("run");btn.disabled=true;btn.textContent="عم سيد بيفكر...";
+try{
+ const title=$("title").value.trim()||(f?f.name.replace(/\\.pdf$/i,""):"محادثة تعليمية");
+ const userText=t||(f?"اقرأ ملف الدرس المرفق واشرحه لي ببساطة، ثم لخّص أهم أفكاره.":"");
+ const userRow=document.createElement("div");userRow.className="welcome";
+ const userAvatar=document.createElement("div");userAvatar.className="avatar";userAvatar.textContent="🙂";
+ const userBubble=document.createElement("div");userBubble.className="bubble";userBubble.style.cssText="background:#344438;color:#fff;margin-right:auto;border-radius:18px 18px 4px 18px";userBubble.textContent=userText||(f?"📎 "+f.name:"");
+ userRow.append(userAvatar,userBubble);$("chat").append(userRow);$("chat").scrollTop=$("chat").scrollHeight;
+ $("lesson").value="";$("pdf").value="";$("output").classList.add("hide");
+ if(!chatSession)chatSession=model.startChat({history:[]});
+ const systemPrompt="أنت عم سيد، المساعد التعليمي داخل منصة تابع. تحدث بالعربية المصرية الواضحة والمحترمة، وكن مشجعًا دون مبالغة. أنت مساعد ذكاء اصطناعي ولست إنسانًا. مرحلة الطالب: "+stage+". اشرح خطوة بخطوة وبمستوى مناسب للمرحلة. إذا أرسل الطالب درسًا أو PDF فاعتمد على محتواه، وميّز بين ما ورد في المصدر وما تضيفه للتوضيح. لا تخترع معلومات أو مراجع. يمكنك الشرح والتلخيص وصنع أسئلة تدريبية وخطة مذاكرة ومراجعة إجابات الطالب. إذا كان السؤال خارج التعليم أو يتطلب قرارًا إداريًا أو ماليًا أو بيانات شخصية، وضّح أنك لا تملك صلاحية اتخاذ القرار ووجّهه للمسؤول المختص. لا تطلب كلمات مرور أو بيانات دفع أو معلومات شخصية حساسة. نظّم ردك، واسأل سؤالًا توضيحيًا واحدًا فقط عند الحاجة.";
+ const parts=[];
+ if(!chatStarted)parts.push(systemPrompt+"\nعنوان الدرس إن وُجد: "+title+"\nرسالة الطالب: "+(userText||"حلّل الملف المرفق وابدأ بشرح محتواه."));
+ else parts.push(userText||"حلّل الملف المرفق واشرحه لي.");
+ if(f)parts.push(await filePart(f));
+ const result=await chatSession.sendMessage(parts);
+ const reply=String(result.response.text()||"لم أتمكن من تكوين رد واضح. جرّب صياغة السؤال مرة أخرى.").slice(0,12000);
+ chatStarted=true;turnCount++;
+ const botRow=document.createElement("div");botRow.className="welcome";
+ const botAvatar=document.createElement("div");botAvatar.className="avatar";botAvatar.textContent="👴";
+ const botBubble=document.createElement("div");botBubble.className="bubble bot";botBubble.style.maxWidth="94%";
+ const botName=document.createElement("div");botName.className="botname";botName.textContent="عم سيد · مساعدك الدراسي";
+ const botText=document.createElement("div");botText.className="result";botText.textContent=reply;
+ botBubble.append(botName,botText);botRow.append(botAvatar,botBubble);$("chat").append(botRow);$("chat").scrollTop=$("chat").scrollHeight;
+ status("تم الرد. تقدر تكمل سؤالك في نفس المحادثة.");
+ try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title,sourceType:f?"pdf":"chat",summary:reply,keyPoints:[],definitions:[],questions:[],createdAt:serverTimestamp()});await history()}
+ catch(saveError){console.warn("History save failed",saveError);status("تم الرد، لكن لم يُحفظ في قائمة الملخصات السابقة.")}
+}catch(e){
+ console.error(e);const m=String(e.message||e);
+ status(m.includes("429")||m.toLowerCase().includes("quota")?"وصلنا للحد المتاح مؤقتًا من طلبات الذكاء الاصطناعي. انتظر قليلًا ثم حاول مرة أخرى.":m.toLowerCase().includes("app check")||m.toLowerCase().includes("app-check")?"خدمة الذكاء الاصطناعي تحتاج استكمال إعداد App Check لتطبيق الويب من Firebase.":"تعذر الاتصال بعم سيد: "+m);
+}finally{btn.disabled=false;btn.textContent="إرسال لعم سيد ←"}
+}
 onAuthStateChanged(auth,async u=>{if(!u){$("gateMsg").textContent="سجّل دخولك بحساب الطالب أولًا.";return}user=u;try{const s=await getDoc(doc(db,"students",u.uid));if(!s.exists())throw Error();const p=s.data(),end=p.subscriptionEnd?.toDate?p.subscriptionEnd.toDate():null;if(p.status!=="active"||!end||end.getTime()<=Date.now()){$("gateMsg").textContent="الأداة متاحة للطلاب أصحاب الاشتراك النشط فقط.";return}stage=p.stage||"مرحلتك";$("gate").classList.add("hide");$("workspace").classList.remove("hide");await history()}catch(e){$("gateMsg").textContent="تعذر التحقق من الحساب. ارجع للمنصة وحاول تسجيل الدخول."}});
 </script></body></html>
