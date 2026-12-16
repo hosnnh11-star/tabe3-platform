@@ -4,7 +4,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#c9a44c"><title>تابع | حساب ولي الأمر</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:760px;margin:auto;padding:20px}header{color:#d7b45b;font-size:27px;font-weight:bold;padding:15px 0}.card{background:#1b1b1b;border:1px solid #514633;border-radius:17px;padding:22px;margin:16px 0}h1,h2{color:#d7b45b}p{line-height:1.9;color:#c9c0b0}label{display:block;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #655638;border-radius:9px;font-size:16px}button{width:100%;padding:14px;background:#c9a44c;color:#111;border:0;border-radius:9px;font-weight:bold;font-size:16px;margin-top:16px}.note{padding:14px;background:#29251d;border-radius:10px;line-height:1.9;margin-top:15px}.hide{display:none!important}.muted{font-size:13px;color:#aaa}
+:root{--forest:#244936;--forest2:#315a43;--gold:#b9984f;--paper:#f5f2e9;--ink:#27332b;--muted:#778078;--line:#e5e1d6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:22px;min-height:100vh}
+header{color:var(--forest);font-size:27px;font-weight:900;padding:15px 0 20px}
+header:after{content:"متابعة مطمئنة وواضحة لمشوار ابنك";display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:6px}
+.card{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #2449360a}
+h1,h2,h3{color:var(--forest)}h1{font-size:25px}h2{font-size:20px}p{line-height:1.9;color:#5c665d}
+label{display:block;margin:14px 0 7px;color:var(--ink);font-weight:bold}
+input{width:100%;padding:13px;border:1px solid #d9dfd5;border-radius:11px;font-size:16px;background:#fff;color:var(--ink)}
+button{width:100%;padding:14px;background:var(--gold);color:#20251e;border:0;border-radius:11px;font-weight:bold;font-size:16px;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.6}.note{padding:14px;background:#f1eee4;color:#3d4b40;border:1px solid var(--line);border-radius:12px;line-height:1.9;margin-top:14px}
+.hide{display:none!important}.muted{font-size:13px;color:var(--muted)}
+#accountBox>#welcome{margin-top:8px}#accountBox>#status{background:#edf2e9;border-color:#dce6d7}
+#parentPaymentBox{background:#fbfaf6;border-style:dashed}
+#childInfo{background:#edf2e9;color:var(--forest);font-weight:bold}
+#childReport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#childReport h2{grid-column:1/-1;margin-bottom:0}
+#childReport h3{grid-column:1/-1;margin:10px 0 0}
+#childReport .note{margin-top:0;min-height:60px}
+#parentNotifications{display:grid;gap:8px}
+#parentNotifications .note{background:#f8f7f1}
+#logoutBtn{background:var(--forest);color:#fff}
+@media(max-width:650px){.wrap{padding:14px}.card{padding:17px}#childReport{grid-template-columns:1fr}#childReport h2,#childReport h3{grid-column:auto}h1{font-size:22px}}
 </style></head><body><main class="wrap">
 <header>تابع | حساب ولي الأمر</header>
 <section class="card"><h1>اطمّن على مشوار ابنك الدراسي</h1><p>أنشئ حساب ولي الأمر، وسجّل بيانات الطالب. بعد مراجعة الإدارة وربط الحساب، ستتمكن من متابعة بيانات ابنك فقط.</p><p><b>اشتراك ولي الأمر: 25 جنيهًا.</b> لا يتم تفعيل المتابعة المدفوعة إلا بعد مراجعة الإدارة وتأكيد الدفع.</p></section>
