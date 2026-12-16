@@ -34,7 +34,7 @@ button:disabled{opacity:.6}.secondary{background:var(--forest);color:white}.mute
 .feature-link.soon{opacity:.75;border-style:dashed}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 @media(max-width:700px){.wrap{padding:13px}.grid,.features,.feature-hub{grid-template-columns:1fr}.hero{padding:23px}.hero h1{font-size:25px}#dashboard>.card{padding:17px}}
-</style>
+.report-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.report-number{font-size:25px;font-weight:800;color:#c9a44c;margin-top:8px}</style>
 </head>
 <body>
 <main class="wrap">
@@ -116,7 +116,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <h2>✨ أدواتك الجديدة في تابع</h2>
 <p class="muted">كل اللي يساعدك تتابع تقدمك وتلحق اللي فاتك من مكان واحد.</p>
 <div class="feature-hub">
-<a class="feature-link" href="#studentTasksStatus">📊 تقرير مستواك<small>راجع مهامك وإنجازك المتاحين في حسابك.</small></a>
+<a class="feature-link" href="#studentReportCard">📊 تقرير مستواك<small>راجع مهامك وإنجازك المتاحين في حسابك.</small></a>
 <a class="feature-link" href="camp.html">🚀 خطة الإنقاذ<small>ابدأ تنظيم المتراكم من خلال معسكر الامتحانات.</small></a>
 <a class="feature-link" href="#assignmentsList">📝 بنك التدريبات<small>انتقل لواجبات مرحلتك والتدريبات المنشورة.</small></a>
 <a class="feature-link" href="rewards.html">🏅 إنجازات تابع<small>شاهد صفحة المكافآت والإنجازات.</small></a>
@@ -153,6 +153,18 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 <div id="attendanceStatus" class="note">جاري التحقق من حضورك...</div>
 <button id="checkInBtn">تسجيل حضوري اليوم</button>
 </div>
+<section class="card" id="studentReportCard">
+<h2>📊 تقرير مستواك</h2>
+<p class="muted">ملخص إنجازك من المهام المنشورة وحضورك اليوم.</p>
+<div class="grid report-grid">
+<div class="feature"><b>المهام المكتملة</b><div id="reportDone" class="report-number">—</div></div>
+<div class="feature"><b>المهام المتبقية</b><div id="reportRemaining" class="report-number">—</div></div>
+<div class="feature"><b>نسبة الإنجاز</b><div id="reportPercent" class="report-number">—</div></div>
+<div class="feature"><b>حضور اليوم</b><div id="reportAttendance" class="report-number">—</div></div>
+</div>
+<div class="note" id="reportMessage">جاري تجهيز تقريرك...</div>
+</section>
+
 <div class="grid">
 <div class="card">
 <h2>✅ مهامك اليومية</h2>
@@ -368,6 +380,27 @@ async function submitAttendance(){
 }
 document.getElementById("checkInBtn").onclick=submitAttendance;
 
+async function loadStudentReport(stage){
+ const doneEl=document.getElementById("reportDone"),remainingEl=document.getElementById("reportRemaining"),percentEl=document.getElementById("reportPercent"),attendanceEl=document.getElementById("reportAttendance"),message=document.getElementById("reportMessage");
+ if(!doneEl||!auth.currentUser)return;
+ [doneEl,remainingEl,percentEl,attendanceEl].forEach(el=>el.textContent="…");
+ message.textContent="جاري تحميل تقريرك...";
+ try{
+  const uid=auth.currentUser.uid;
+  const [tasksSnap,progressSnap,todayAttendance]=await Promise.all([
+   getDocs(query(collection(db,"studyTasks"),where("stage","==",stage),where("status","==","published"))),
+   getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",uid))),
+   getDoc(doc(db,"attendance",uid+"_"+localDayKey()))
+  ]);
+  const completedIds=new Set(progressSnap.docs.filter(d=>d.data().done===true).map(d=>d.data().taskId));
+  const completed=tasksSnap.docs.filter(d=>completedIds.has(d.id)).length;
+  const total=tasksSnap.size,remaining=Math.max(0,total-completed),percent=total?Math.round(completed/total*100):0;
+  doneEl.textContent=completed;remainingEl.textContent=remaining;percentEl.textContent=percent+"%";
+  attendanceEl.textContent=todayAttendance.exists()?"مسجل ✓":"لم تسجل بعد";
+  message.textContent=total?"أحسنت! أنجزت "+completed+" من "+total+" مهمة منشورة لمرحلتك. كمّل خطوة بخطوة.":"لسه مفيش مهام منشورة لمرحلتك؛ أول ما الإدارة تضيف مهام هيظهر تقدمك هنا.";
+ }catch(e){message.textContent="تعذر تحميل التقرير حاليًا. جرّب تحديث الصفحة بعد قليل.";}
+}
+
 async function loadStudentTasks(stage){
  const status=document.getElementById("studentTasksStatus"),list=document.getElementById("studentTasksList");
  status.textContent="جاري تحميل المهام...";list.replaceChildren();
@@ -435,6 +468,7 @@ function showDashboard(profile, email) {
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
   loadAttendanceStatus();
+  loadStudentReport(profile.stage);
   loadStudentTasks(profile.stage);
    loadStudentAssignments(profile.stage);
   loadStudentLives(profile.stage);
