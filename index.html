@@ -34,73 +34,98 @@ button:disabled{opacity:.6}.secondary{background:var(--forest);color:white}.mute
 .feature-link.soon{opacity:.75;border-style:dashed}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 @media(max-width:700px){.wrap{padding:13px}.grid,.features,.feature-hub{grid-template-columns:1fr}.hero{padding:23px}.hero h1{font-size:25px}#dashboard>.card{padding:17px}}
-.report-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.report-number{font-size:25px;font-weight:800;color:#c9a44c;margin-top:8px}</style>
+.report-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.report-number{font-size:25px;font-weight:800;color:#c9a44c;margin-top:8px}
+.site-header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--forest);font-size:25px;font-weight:900}
+.brand-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--forest);color:var(--gold);font-size:28px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.top-nav{display:flex;gap:9px;flex-wrap:wrap}.top-nav a{color:var(--forest);text-decoration:none;padding:10px 13px;border:1px solid var(--line);background:#fff;border-radius:11px;font-size:13px;font-weight:700}
+.landing-hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:20px;min-height:340px;padding:38px 42px;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 78% 25%,#3b7455 0,#24543d 32%,#173b2c 75%);color:#fff;position:relative}
+.hero-copy{position:relative;z-index:2}.eyebrow,.panel-kicker{display:inline-block;color:#f1d98e;font-size:13px;font-weight:800;letter-spacing:.2px}
+.hero-copy h1{font-size:clamp(34px,5vw,54px);line-height:1.28;margin:14px 0}.hero-copy h1 em{font-style:normal;color:#e8c96e}.hero-copy p{max-width:540px;color:#e1eee5;line-height:2;font-size:16px}
+.hero-points{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.hero-points span{font-size:12px;background:#ffffff18;border:1px solid #ffffff2c;padding:8px 11px;border-radius:30px;color:#f4f5ed}
+.hero-secondary{display:inline-flex;align-items:center;gap:12px;color:#1d2a20;background:#e7c66c;text-decoration:none;font-weight:800;padding:13px 17px;border-radius:12px}
+.hero-art{height:270px;position:relative;display:grid;place-items:center}.orbit{position:absolute;border:1px solid #ffffff38;border-radius:50%;transform:rotate(-25deg)}.orbit-one{width:260px;height:190px}.orbit-two{width:220px;height:260px;transform:rotate(45deg)}
+.book-stack{position:relative;z-index:1;width:170px;height:205px;border-radius:18px 18px 12px 12px;background:linear-gradient(145deg,#f5e7bd,#d6b45e);color:#183b2b;box-shadow:15px 18px 0 #102c20,0 22px 45px #071c13aa;display:flex;flex-direction:column;justify-content:center;align-items:center;transform:rotate(-7deg);border:5px solid #f8e9c1}
+.book-stack span{font-weight:900;font-size:25px}.book-stack b{font-size:30px;line-height:1.25;text-align:center;margin:12px 0}.book-stack small{font-size:8px;letter-spacing:2px}
+.floating-note{position:absolute;z-index:2;background:#fff;color:#214632;padding:11px 14px;border-radius:12px;box-shadow:0 9px 24px #071c1340;font-size:12px;font-weight:800}.note-one{top:24px;right:0}.note-two{bottom:20px;left:0}
+.landing-content{display:grid;grid-template-columns:1fr .9fr;gap:20px;align-items:stretch;margin-top:22px}
+.login-panel{margin:0;padding:25px 27px;border-radius:22px}.login-panel h2{margin:9px 0}.login-footnote{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 0 0}
+.welcome-side{padding:20px 5px}.side-heading span{font-size:12px;color:#a47c2d;font-weight:800}.side-heading h2{font-size:25px;line-height:1.5;color:var(--forest);margin:8px 0 17px}
+.benefit-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);padding:12px 14px;border-radius:15px;margin:10px 0}.benefit-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:13px;background:#f4efdf;font-size:20px}.benefit-card b{color:var(--forest)}.benefit-card p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.quick-links a{display:flex;flex-direction:column;gap:6px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--forest)}.quick-links a>span{font-size:23px}.quick-links b{font-size:14px}.quick-links small{font-size:11px;color:var(--muted)}
+.support-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:20px 0 4px;padding:14px;border-radius:14px;background:#eeeade;font-size:12px}.support-strip span{font-weight:800;color:var(--forest)}.support-strip a{color:#6b5523;font-weight:700;text-decoration:none}
+@media(max-width:760px){.site-header{align-items:flex-start;gap:12px}.top-nav{justify-content:flex-end}.top-nav a{font-size:11px;padding:9px}.landing-hero{grid-template-columns:1fr;padding:27px 22px;gap:0}.hero-copy h1{font-size:36px}.hero-art{height:220px}.book-stack{width:140px;height:170px}.book-stack b{font-size:25px}.landing-content{grid-template-columns:1fr}.welcome-side{padding:12px 3px}.quick-links{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.site-header{flex-direction:column}.top-nav{width:100%;justify-content:space-between}.top-nav a{flex:1;text-align:center}.hero-copy h1{font-size:32px}.hero-art{height:195px}.floating-note{font-size:10px;padding:9px}.login-panel{padding:20px}.support-strip{gap:12px}}
+</style>
 </head>
 <body>
 <main class="wrap">
-<header>
-تابع
-<small>مشوارك الدراسي.. مش لوحدك</small>
+<header class="site-header">
+ <a class="brand" href="index.html"><span class="brand-mark">ت</span><span>تابع<small>مشوارك الدراسي مش لوحدك</small></span></a>
+ <nav class="top-nav" aria-label="روابط سريعة">
+  <a href="parent.html">ولي الأمر</a>
+  <a href="teacher.html">المدرس</a>
+  <a href="camp.html">معسكر الامتحانات</a>
+ </nav>
 </header>
 
-<section class="hero">
-<div>معاك خطوة بخطوة</div>
-<h1>مش لازم تواجه التراكمات لوحدك</h1>
-<p>نساعدك تنظم مذاكرتك، وتتابع مهامك، وتوصل لدروس مرحلتك الدراسية.</p>
+<section class="landing-hero">
+ <div class="hero-copy">
+  <span class="eyebrow">منصة تعليمية ومتابعة دراسية</span>
+  <h1>مشوارك الدراسي<br><em>مش لوحدك.</em></h1>
+  <p>نساعدك ترتب يومك، تتابع مهامك، وتعرف خطوتك الجاية — من أول المذاكرة لحد الامتحان.</p>
+  <div class="hero-points">
+   <span>✓ تنظيم ومتابعة</span><span>✓ دروس وتدريبات</span><span>✓ مجتمع مذاكرة</span>
+  </div>
+  <a class="hero-secondary" href="camp.html">اكتشف معسكر الامتحانات <span>←</span></a>
+ </div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+  <div class="book-stack"><span>تابع</span><b>خطوة<br>بخطوة</b><small>LEARN • PLAN • GROW</small></div>
+  <div class="floating-note note-one">📚 مذاكرتك منظمة</div>
+  <div class="floating-note note-two">🎯 هدفك واضح</div>
+ </div>
 </section>
 
-<div style="text-align:center;margin:16px 0"><a href="parent.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">حساب ولي الأمر</a></div>
-<div style="text-align:center;margin:16px 0"><a href="community.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">مجتمع الطلاب</a></div>
-<div style="text-align:center;margin:16px 0"><a href="staff.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">بوابة الموظفين</a></div>
-<div style="text-align:center;margin:16px 0"><a href="camp.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🏕️ معسكر الامتحانات</a></div>
-<div style="text-align:center;margin:16px 0"><a href="admin.html" style="display:inline-block;padding:14px 22px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold;border:2px solid #c9a44c">👑 لوحة المالك والإدارة</a></div>
-<div style="text-align:center;margin:16px 0"><a href="foundation.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🌱 تأسيس طالب من الصفر</a></div>
-<div style="text-align:center;margin:16px 0"><a href="rewards.html" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">🎁 مكافآت الطالب والهدايا</a></div>
-<div style="text-align:center;margin:16px 0"><a href="wellbeing.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">🤎 مساحة راحة</a></div><div style="text-align:center;margin:16px 0"><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 20px;border-radius:12px;background:linear-gradient(135deg,#d7b45b,#f0d58b);color:#17130d;text-decoration:none;font-weight:bold">☎️ خدمتك 24 ساعة — خدمة العملاء</a></div>
-<div style="text-align:center;margin:16px 0"><a href="support.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">الدعم والمساعدة</a></div>
-<div style="text-align:center;margin:16px 0"><a href="teacher.html" style="display:inline-block;padding:12px 18px;border-radius:9px;background:#29251d;color:#d7b45b;border:1px solid #c9a44c;text-decoration:none;font-weight:bold">بوابة المدرس</a></div>
-
-<section id="welcome" class="grid">
-<div class="card">
-<h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
-<p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
-
-<div id="registerFields">
-<label for="studentName">اسم الطالب</label>
-<input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
-
-<label for="stage">المرحلة الدراسية</label>
-<select id="stage">
-<option value="">اختر المرحلة</option>
-<option>أولى إعدادي</option>
-<option>تانية إعدادي</option>
-<option>تالتة إعدادي</option>
-<option>أولى ثانوي</option>
-<option>تانية ثانوي</option>
-<option>تالتة ثانوي</option>
-</select>
-</div>
-
-<label for="email">البريد الإلكتروني</label>
-<input id="email" type="email" autocomplete="email" placeholder="example@email.com">
-
-<label for="password">كلمة المرور</label>
-<input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
-
-<button id="mainButton">إنشاء حساب جديد</button>
-<button id="switchButton" class="secondary">عندي حساب بالفعل – تسجيل الدخول</button>
-<div id="message" class="message" role="status"></div>
-</div>
-
-<div class="card">
-<h2>تابع بتساعدك في إيه؟</h2>
-<div class="item">📅 <b>تنظيم المذاكرة</b><p class="muted">خطة يومية ومهام واضحة.</p></div>
-<div class="item">🎥 <b>الدروس والمتابعة</b><p class="muted">محتوى مرحلتك الدراسية.</p></div>
-<div class="item">✅ <b>متابعة الإنجاز</b><p class="muted">اعرف الخطوة اللي بعدها.</p></div>
-<div class="item">🤝 <b>الدعم والمتابعة</b><p class="muted">مشوارك الدراسي مش لازم يكون لوحدك.</p></div>
-</div>
+<section class="landing-content" id="welcome">
+ <div class="login-panel card">
+  <div class="panel-kicker">ابدأ من هنا</div>
+  <h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
+  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
+  <div id="registerFields">
+   <label for="studentName">اسم الطالب</label>
+   <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
+   <label for="stage">المرحلة الدراسية</label>
+   <select id="stage">
+    <option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option>
+   </select>
+  </div>
+  <label for="email">البريد الإلكتروني</label>
+  <input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+  <label for="password">كلمة المرور</label>
+  <input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+  <button id="mainButton">إنشاء حساب جديد</button>
+  <button id="switchButton" class="secondary">عندي حساب بالفعل – تسجيل الدخول</button>
+  <div id="message" class="message" role="status"></div>
+  <p class="login-footnote">بإنشاء حسابك، هتبدأ تتابع رحلتك الدراسية من مكان واحد.</p>
+ </div>
+ <div class="welcome-side">
+  <div class="side-heading"><span>تابع معاك في كل مرحلة</span><h2>مش مجرد دروس…<br>دي رحلة متكاملة.</h2></div>
+  <div class="benefit-card"><span class="benefit-icon">🗓️</span><div><b>نظّم يومك</b><p>خطة ومهام تساعدك تعرف تبدأ منين.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📖</span><div><b>اتعلم وتدرّب</b><p>دروس ومراجعات وواجبات لمرحلتك.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📈</span><div><b>تابع تقدمك</b><p>شوف إنجازك وخطوتك اللي جاية.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">🤝</span><div><b>مش لوحدك</b><p>مجتمع ومتابعة تساعدك تكمل.</p></div></div>
+ </div>
 </section>
 
+<section class="quick-links">
+ <a href="parent.html"><span>👨‍👩‍👧</span><b>ولي الأمر</b><small>تابع تقدم ابنك</small></a>
+ <a href="teacher.html"><span>👩‍🏫</span><b>بوابة المدرس</b><small>انضم لفريق تابع</small></a>
+ <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
+ <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
+</section>
+<div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
 <h2 id="hello">أهلًا بك</h2>
