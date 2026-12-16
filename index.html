@@ -8,62 +8,32 @@
 <meta name="theme-color" content="#c9a44c">
 <title>تابع | مشوارك الدراسي مش لوحدك</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial,sans-serif}
-.wrap{max-width:950px;margin:auto;padding:20px}
-header{padding:20px 0;font-size:27px;font-weight:bold;color:#d7b45b}
-header small{display:block;font-size:13px;color:#b8ad98;margin-top:7px}
-.hero{background:linear-gradient(130deg,#080808,#29231a);color:white;padding:35px 25px;border-radius:22px}
-.hero h1{font-size:30px;margin:10px 0}
-.hero p{line-height:2}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:20px}
-.card{background:white;padding:23px;border-radius:18px;border:1px solid #3a3328;margin-top:18px}
-h2{font-size:21px}
-label{display:block;margin:15px 0 7px;font-weight:bold}
-input,select{width:100%;padding:13px;border:1px solid #514633;border-radius:10px;font-size:16px;background:white}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#c9a44c;color:white;font-size:16px;font-weight:bold;margin-top:15px;cursor:pointer}
-button:disabled{opacity:.6}
-.secondary{background:#28231b;color:#d7b45b}
-.muted{color:#b8ad98;line-height:1.9;font-size:14px}
-.item{padding:12px 0;border-bottom:1px solid #3a3328}
-.note{background:#28231b;padding:12px;border-radius:10px;font-size:13px;line-height:1.8;margin-top:15px;color:#d7b45b}
-.message{padding:12px;border-radius:10px;margin-top:14px;line-height:1.8;font-size:14px;display:none}
-.error{display:block;background:#fff0f0;color:#a32929}
-.success{display:block;background:#25251e;color:#d7b45b}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-.feature{background:white;padding:17px;border-radius:14px}
-.hide{display:none!important}
-.lesson{border:1px solid #3a3328;border-radius:14px;padding:17px;margin-top:13px;background:#fff}
-.lesson h3{margin:0 0 10px;color:#d7b45b}
-.lesson p{line-height:1.8;white-space:pre-wrap}
-.lesson a{display:block;text-align:center;text-decoration:none;background:#c9a44c;color:white;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
-footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
-@media(max-width:650px){.grid,.features{grid-template-columns:1fr}.hero h1{font-size:25px}}
-
-/* إصلاح وضوح النصوص داخل البطاقات الفاتحة */
-.card,.feature,.lesson{color:#29251d}
-.card h1,.card h2,.card h3,.card h4,
-.feature h1,.feature h2,.feature h3,
-.lesson h1,.lesson h2,.lesson h3{color:#29251d}
-.card p,.card label,.card span,.card li,
-.feature p,.feature span,.feature li,
-.lesson p,.lesson span,.lesson li{color:#494236}
-.card .muted,.card .small,.feature .muted,.lesson .muted{color:#625b50}
-.card a:not([class]),.lesson a{color:#6f5015}
-.card input,.card select,.card textarea{color:#29251d;background:#fff}
-
-
-/* Strong contrast override for the signed-in student dashboard */
-#dashboard .card{color:#211d16!important;background:#fff!important}
-#dashboard .card h1,#dashboard .card h2,#dashboard .card h3,
-#dashboard .card h4,#dashboard .card b,#dashboard .card strong,
-#dashboard .card label,#dashboard .card p,#dashboard .card span,
-#dashboard .card li,#dashboard .card div{color:#29251d!important}
-#dashboard .card .muted,#dashboard .card .small{color:#514a3f!important}
-#dashboard .card .note{color:#f5e7bd!important;background:#28231b!important}
-#dashboard .card button{color:#17130d!important}
-#dashboard .card a{color:#17130d!important}
-
+:root{--forest:#173b2c;--forest2:#24543d;--gold:#d7b45b;--paper:#f7f4eb;--ink:#202820;--muted:#738075;--line:#e7e5dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}.wrap>header{display:flex;align-items:center;justify-content:space-between;padding:14px 4px 20px;color:var(--forest);font-size:28px;font-weight:900}
+header small{display:block;font-size:12px;color:var(--muted);margin-top:5px}.hero{background:linear-gradient(120deg,#173b2c,#2e6447);color:#fff;padding:30px;border-radius:24px;box-shadow:0 14px 35px #173b2c18}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:10px 0}.hero p{line-height:2;color:#e6f1e9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #173b2c08}
+.card h1,.card h2,.card h3{color:var(--forest);margin-top:0}.card p,.card label,.card span,.card li,.feature p,.lesson p{color:#4f5b51}
+label{display:block;margin:14px 0 7px;font-weight:bold}input,select{width:100%;padding:13px;border:1px solid #d9dfd5;border-radius:11px;font-size:16px;background:#fff;color:var(--ink)}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:var(--gold);color:#20251e;font-size:16px;font-weight:bold;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.6}.secondary{background:var(--forest);color:white}.muted{color:var(--muted);line-height:1.9;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.note{background:#f1eee4;padding:13px;border-radius:12px;font-size:13px;line-height:1.9;margin-top:12px;color:#3e4c40}
+.message{padding:12px;border-radius:10px;margin-top:14px;line-height:1.8;font-size:14px;display:none}.error{display:block;background:#fff0f0;color:#a32929}.success{display:block;background:#e8f3e9;color:#24543d}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.feature{background:#fff;padding:17px;border-radius:16px;border:1px solid var(--line)}
+.hide{display:none!important}.lesson{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#fff}.lesson h3{margin:0 0 10px;color:var(--forest)}
+.lesson a{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#20251e;padding:12px;border-radius:10px;margin-top:12px;font-weight:bold}
+#dashboard>.card:first-child{background:linear-gradient(120deg,#173b2c,#24543d);color:#fff;border:0}
+#dashboard>.card:first-child h2,#dashboard>.card:first-child p{color:#fff!important}
+#dashboard>.card:first-child .note{background:#ffffff1c;color:#fff!important}
+#dashboard .card{box-shadow:0 8px 24px #173b2c0a}
+#studentTools>.card{margin:16px 0}
+.feature-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.feature-link{display:block;text-decoration:none;background:#f7f6f0;border:1px solid var(--line);border-radius:15px;padding:15px;color:var(--forest)!important;font-weight:bold;line-height:1.7}
+.feature-link small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.feature-link.soon{opacity:.75;border-style:dashed}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.wrap{padding:13px}.grid,.features,.feature-hub{grid-template-columns:1fr}.hero{padding:23px}.hero h1{font-size:25px}#dashboard>.card{padding:17px}}
 </style>
 </head>
 <body>
@@ -142,7 +112,18 @@ footer{text-align:center;padding:25px;color:#b8ad98;font-size:13px}
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
-<div id="studentTools" class="hide">
+<div id="studentTools" class="hide"><section class="card" id="newFeatures">
+<h2>✨ أدواتك الجديدة في تابع</h2>
+<p class="muted">كل اللي يساعدك تتابع تقدمك وتلحق اللي فاتك من مكان واحد.</p>
+<div class="feature-hub">
+<a class="feature-link" href="#studentTasksStatus">📊 تقرير مستواك<small>راجع مهامك وإنجازك المتاحين في حسابك.</small></a>
+<a class="feature-link" href="camp.html">🚀 خطة الإنقاذ<small>ابدأ تنظيم المتراكم من خلال معسكر الامتحانات.</small></a>
+<a class="feature-link" href="#assignmentsList">📝 بنك التدريبات<small>انتقل لواجبات مرحلتك والتدريبات المنشورة.</small></a>
+<a class="feature-link" href="rewards.html">🏅 إنجازات تابع<small>شاهد صفحة المكافآت والإنجازات.</small></a>
+<a class="feature-link" href="parent.html">👨‍👩‍👧 عين ولي الأمر<small>بوابة مستقلة لمتابعة الطالب المرتبط بالحساب.</small></a>
+<a class="feature-link" href="community.html">🤝 مجتمع تابع<small>ادخل مساحة مجموعات الطلاب المتاحة.</small></a>
+<div class="feature-link soon">💬 اسأل مدرسك<small>قيد التجهيز — لن يظهر كخدمة مفعّلة قبل ربط استقبال الأسئلة بالمدرس.</small></div>
+</div></section>
 <div class="card" style="border:2px solid #c9a44c">
 <h2>👴 عم سيد للتلخيص — مساعدك الدراسي الذكي</h2>
 <p class="muted">عم سيد يرتب لك الدرس، ويطلع أهم الأفكار والتعريفات وأسئلة تتدرب عليها.</p>
