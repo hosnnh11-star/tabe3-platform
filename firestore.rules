@@ -316,6 +316,24 @@ match /campHomeworkSubmissions/{submissionId} {
  allow update, delete: if isAdmin();
 }
 
+
+match /studentSummaries/{summaryId} {
+ allow create: if isActiveStudent()
+  && request.resource.data.keys().hasOnly(["uid","stage","title","sourceType","summary","keyPoints","definitions","questions","createdAt"])
+  && request.resource.data.uid == request.auth.uid
+  && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+  && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 120
+  && request.resource.data.sourceType in ["pdf","text"]
+  && request.resource.data.summary is string && request.resource.data.summary.size() <= 12000
+  && request.resource.data.keyPoints is list && request.resource.data.keyPoints.size() <= 20
+  && request.resource.data.definitions is list && request.resource.data.definitions.size() <= 20
+  && request.resource.data.questions is list && request.resource.data.questions.size() <= 10
+  && request.resource.data.createdAt == request.time;
+ allow get, list: if isActiveStudent() && resource.data.uid == request.auth.uid;
+ allow delete: if isActiveStudent() && resource.data.uid == request.auth.uid;
+ allow update: if false;
+}
+
 } }
 
 // Support ticket security tests are included in the CI run.
