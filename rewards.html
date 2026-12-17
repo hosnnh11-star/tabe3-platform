@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c9a44c"><title>تابع | مكافآتي</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f0e4;font-family:Tahoma,Arial}.wrap{max-width:720px;margin:auto;padding:18px}.head,.card{background:#191919;border:1px solid #3a3328;border-radius:18px;padding:18px;margin:14px 0}.head{background:linear-gradient(130deg,#080808,#302719)}h1,h2{color:#d7b45b}.balance{font-size:38px;font-weight:bold;color:#f0d58b}.muted{color:#b8ad98;line-height:1.8;font-size:14px}.status{padding:13px;background:#28231b;border-radius:10px;line-height:1.8}.bar{height:13px;background:#393226;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;background:linear-gradient(90deg,#a98231,#f0d58b);width:0}button{width:100%;padding:13px;border:0;border-radius:9px;background:#c9a44c;color:#111;font-weight:bold;font-size:15px;margin-top:9px}.history{padding:10px 0;border-bottom:1px solid #3a3328}.hidden{display:none}
+
+/* Tabe3 unified emerald theme */
+:root{--tabe3-bg:#0d1b12;--tabe3-panel:#17271d;--tabe3-panel2:#203629;--tabe3-green:#0b8754;--tabe3-green2:#0b6541;--tabe3-gold:#d7b45b;--tabe3-text:#f1f7f2;--tabe3-muted:#b9cbbb;--tabe3-line:#31513b}
+body{background:var(--tabe3-bg)!important;color:var(--tabe3-text)!important}
+header,.head,.hero{background:linear-gradient(135deg,#137b50,#0b5f3d)!important;color:#fff!important;border-color:var(--tabe3-gold)!important}
+h1,h2,h3,.brand,.balance{color:#e6c576!important}
+.card,#gate,#workspace,.status,.note{background:var(--tabe3-panel)!important;color:var(--tabe3-text)!important;border-color:#294a35!important}
+p,label,.muted,.small,.headnote{color:var(--tabe3-muted)!important}
+input,select,textarea{background:#102017!important;color:var(--tabe3-text)!important;border-color:#365540!important}
+button,.btn{background:var(--tabe3-green)!important;color:#fff!important;border-color:#23875b!important}
+.secondary{background:#294534!important;color:var(--tabe3-text)!important;border-color:#42664d!important}
+a{color:#e6c576}
+:focus-visible{outline:2px solid var(--tabe3-gold);outline-offset:2px}
 </style></head><body><main class="wrap">
 <div class="head"><a href="index.html" style="color:#d7b45b">← العودة للمنصة</a><h1>🎁 مكافآتي في تابع</h1><p class="muted">اجمع نقاطك واستعد لمفاجأة من تابع. الهدية تظل سرًا حتى تستحقها!</p><div class="balance"><span id="balance">—</span> <small style="font-size:16px">نقطة</small></div><p id="studentName" class="muted">جاري التحقق من حسابك...</p></div>
 <section id="content" class="hidden"><div class="card"><h2>🎉 هدف المفاجأة</h2><div id="goal" class="status">جاري تحميل الهدف...</div><div class="bar"><div class="fill" id="progress"></div></div><p class="muted" id="remaining"></p><button id="claim" disabled>اطلب مفاجأتك</button><p class="muted" id="claimMsg"></p></div>
