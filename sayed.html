@@ -54,5 +54,6 @@ function buildEmergency(){
 }
 function prepareSong(){let t=$('songTopic').value.trim(),f=$('songFacts').value.trim();if(!t||!f){alert('اكتب عنوان الدرس وأهم المعلومات.');return}$('songResult').textContent='فكرة الأغنية جاهزة لدرس: '+t+'. النقاط المطلوب الحفاظ على صحتها: '+f+' — لم يتم توليد صوت بعد.'}
 $('sessionDate').value=new Date().toISOString().slice(0,10);render();newQuote();showTime();
+Object.assign(window,{addSession,finishSession,removeSession,addQuestion,drawMind,newQuote,startTimer,pauseTimer,resetTimer,buildEmergency,prepareSong});
 onAuthStateChanged(auth,async user=>{currentUid=user?.uid||null;if(!user){cloudReady=false;$('cloudStatus').textContent='سجّل الدخول من تابع لمزامنة تقدمك بين أجهزتك.';return}try{const snap=await getDoc(doc(db,'studentStudyData',user.uid));if(snap.exists()){const cloud=snap.data();data.sessions=Array.isArray(cloud.sessions)?cloud.sessions:data.sessions;data.questions=Array.isArray(cloud.questions)?cloud.questions:data.questions;localStorage.setItem(KEY,JSON.stringify(data));render()}cloudReady=true;$('cloudStatus').textContent='متصل بحسابك — سيتم حفظ تقدمك تلقائيًا.'}catch(e){$('cloudStatus').textContent='تعذر تحميل بيانات الحساب؛ سنحتفظ بنسخة على هذا الجهاز.'}});
 </script></body></html>
