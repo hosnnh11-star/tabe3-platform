@@ -658,13 +658,26 @@ async function approvePayment(requestId,data){
  if(!confirm("هل تحققت بنفسك من وصول مبلغ التحويل؟ سيتم تفعيل حساب الطالب 30 يومًا."))return;
  try{
   requireAdmin();
-  if(!data.studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
+  const adminUid=auth.currentUser.uid;
+  const requestRef=doc(db,"paymentRequests",requestId);
+  const studentUid=data.studentUid;
+  if(!studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
+  const studentRef=doc(db,"students",studentUid);
+  const notificationRef=doc(collection(db,"notifications"));
   const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  const batch=writeBatch(db);
-  batch.update(doc(db,"students",data.studentUid),{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-  batch.update(doc(db,"paymentRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  batch.set(doc(collection(db,"notifications")),{recipientUid:data.studentUid,recipientRole:"student",title:"تم تفعيل اشتراكك",body:"تمت مراجعة طلب الدفع وتفعيل حسابك لمدة 30 يومًا. ابدأ متابعة مهامك ودروس مرحلتك من لوحة الطالب.",type:"subscription_activated",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
-  await batch.commit();
+  await runTransaction(db,async transaction=>{
+   const requestSnap=await transaction.get(requestRef);
+   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
+   const requestData=requestSnap.data();
+   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
+   if(requestData.studentUid!==studentUid)throw new Error("بيانات الطالب لا تطابق الطلب.");
+   if(Number(requestData.amount||50)!==50)throw new Error("قيمة الطلب غير مطابقة لاشتراك الطالب.");
+   const studentSnap=await transaction.get(studentRef);
+   if(!studentSnap.exists())throw new Error("حساب الطالب غير موجود.");
+   transaction.update(studentRef,{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
+   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
+   transaction.set(notificationRef,{recipientUid:studentUid,recipientRole:"student",title:"تم تفعيل اشتراكك",body:"تمت مراجعة طلب الدفع وتفعيل حسابك لمدة 30 يومًا. ابدأ متابعة مهامك ودروس مرحلتك من لوحة الطالب.",type:"subscription_activated",read:false,createdAt:serverTimestamp(),createdBy:adminUid});
+  });
   message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
   await loadRequests();await loadStudents();
  }catch(e){message("تعذر اعتماد الطلب: "+e.message);}
@@ -673,7 +686,13 @@ async function rejectPayment(requestId){
  if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
  try{
   requireAdmin();
-  await updateDoc(doc(db,"paymentRequests",requestId),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  const requestRef=doc(db,"paymentRequests",requestId);
+  await runTransaction(db,async transaction=>{
+   const requestSnap=await transaction.get(requestRef);
+   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
+   if((requestSnap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
+   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  });
   message("تم رفض الطلب.");
   await loadRequests();
  }catch(e){message("تعذر رفض الطلب: "+e.message);}
