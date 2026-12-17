@@ -334,6 +334,17 @@ match /studentSummaries/{summaryId} {
  allow update: if false;
 }
 
+
+match /studentStudyData/{studentId} {
+ allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId);
+ allow create, update: if signedIn() && request.auth.uid == studentId
+  && request.resource.data.keys().hasOnly(["sessions","questions","updatedAt"])
+  && request.resource.data.sessions is list && request.resource.data.sessions.size() <= 150
+  && request.resource.data.questions is list && request.resource.data.questions.size() <= 150
+  && request.resource.data.updatedAt == request.time;
+ allow delete: if isAdmin();
+}
+
 } }
 
 // Support ticket security tests are included in the CI run.
