@@ -11,7 +11,7 @@ label{display:block;font-weight:bold;font-size:13px;margin:10px 0 6px}input,sele
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand">تابع <small>مشوارك الدراسي مش لوحدك</small></div><a class="back" href="index.html">← الرجوع للمنصة</a></header>
 <section class="hero"><div class="mascot" aria-label="عم سيد">👴🏻</div><div><h1>أهلاً بيك يا بطل! أنا عم سيد</h1><p>هنقسم المذاكرة لخطوات صغيرة، ونرتب وقتك، ونتابع إنجازك واحدة واحدة.</p><div class="quote" id="welcomeQuote">كل بداية صغيرة بتفرق.. يلا نبدأ!</div></div></section>
-<div class="actions"><button class="btn" onclick="document.querySelector('#sessionTitle').focus()">🚀 يلا بينا نذاكر</button><button class="btn alt" onclick="document.querySelector('#plan').scrollIntoView({behavior:'smooth'})">🗓️ خلينا نرتب يومنا</button><button class="btn light" onclick="newQuote()">💚 شجعني يا عم سيد</button></div>
+<div id="cloudStatus" class="muted" style="text-align:center;margin:8px 0">جاري التحقق من حساب الطالب...</div><div class="actions"><button class="btn" onclick="document.querySelector('#sessionTitle').focus()">🚀 يلا بينا نذاكر</button><button class="btn alt" onclick="document.querySelector('#plan').scrollIntoView({behavior:'smooth'})">🗓️ خلينا نرتب يومنا</button><button class="btn light" onclick="newQuote()">💚 شجعني يا عم سيد</button></div>
 <section class="grid">
 <article class="card" id="plan"><h2>🗓️ منظم جلسات المذاكرة</h2><p class="muted">سجّل المادة والوقت والمدة والأولوية. بيانات الجدول محفوظة على هذا الجهاز.</p>
 <label for="sessionTitle">هتذاكر إيه؟</label><input id="sessionTitle" placeholder="مثال: قوانين نيوتن - حل تدريبات">
@@ -25,9 +25,15 @@ label{display:block;font-weight:bold;font-size:13px;margin:10px 0 6px}input,sele
 <article class="card" id="emergency"><h2>🚨 وضع الطوارئ قبل الامتحان</h2><p class="muted">اكتب موعد الامتحان والدروس المتراكمة، وعم سيد يقسمها لك على الأيام المتاحة.</p><label for="examDate">موعد الامتحان</label><input id="examDate" type="date"><label for="backlog">الدروس المتراكمة (كل درس في سطر)</label><textarea id="backlog" placeholder="الباب الأول&#10;الباب الثاني&#10;حل تدريبات الوحدة"></textarea><button class="btn alt" onclick="buildEmergency()">جهّز خطة الإنقاذ</button><div class="list" id="emergencyPlan"></div></article>
 <article class="card"><h2>🎵 غنّيها يا عم سيد</h2><p class="muted">جهّز عنوان الدرس وأهم نقاطه لتحويلها لاحقًا إلى كلمات تعليمية أصلية.</p><label for="songTopic">عنوان الدرس</label><input id="songTopic" placeholder="اسم الدرس"><label for="songFacts">أهم المعلومات</label><textarea id="songFacts" placeholder="اكتب الحقائق التي يجب أن تظل صحيحة في الأغنية"></textarea><button class="btn light" onclick="prepareSong()">تجهيز فكرة الأغنية</button><div class="note" id="songResult">تجهيز الفكرة لا ينشئ ملفًا صوتيًا؛ توليد الأغنية يحتاج خدمة صوتية متصلة.</div></article>
 </section><footer class="muted" style="text-align:center;padding:22px">عم سيد — تابع © 2026</footer></main>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let currentUid=null,cloudReady=false;
 const KEY='tabe3_sayed_local_v1';let data=JSON.parse(localStorage.getItem(KEY)||'{"sessions":[],"questions":[]}');let tick=null,remaining=1500;
-const $=id=>document.getElementById(id);function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const $=id=>document.getElementById(id);async function save(){localStorage.setItem(KEY,JSON.stringify(data));render();if(currentUid&&cloudReady){try{await setDoc(doc(db,"studentStudyData",currentUid),{sessions:data.sessions,questions:data.questions,updatedAt:serverTimestamp()},{merge:true});$('cloudStatus').textContent='تم حفظ تقدمك على حسابك ✓'}catch(e){$('cloudStatus').textContent='تعذر المزامنة الآن؛ بياناتك محفوظة على هذا الجهاز.'}}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function addSession(){let title=$('sessionTitle').value.trim();if(!title){alert('اكتب المهمة أو الدرس الأول.');return}data.sessions.push({id:Date.now(),title,subject:$('subject').value.trim(),date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,priority:$('priority').value,done:false});$('sessionTitle').value='';save()}
 function finishSession(id){let x=data.sessions.find(s=>s.id===id);if(x)x.done=!x.done;save()}
@@ -48,4 +54,5 @@ function buildEmergency(){
 }
 function prepareSong(){let t=$('songTopic').value.trim(),f=$('songFacts').value.trim();if(!t||!f){alert('اكتب عنوان الدرس وأهم المعلومات.');return}$('songResult').textContent='فكرة الأغنية جاهزة لدرس: '+t+'. النقاط المطلوب الحفاظ على صحتها: '+f+' — لم يتم توليد صوت بعد.'}
 $('sessionDate').value=new Date().toISOString().slice(0,10);render();newQuote();showTime();
+onAuthStateChanged(auth,async user=>{currentUid=user?.uid||null;if(!user){cloudReady=false;$('cloudStatus').textContent='سجّل الدخول من تابع لمزامنة تقدمك بين أجهزتك.';return}try{const snap=await getDoc(doc(db,'studentStudyData',user.uid));if(snap.exists()){const cloud=snap.data();data.sessions=Array.isArray(cloud.sessions)?cloud.sessions:data.sessions;data.questions=Array.isArray(cloud.questions)?cloud.questions:data.questions;localStorage.setItem(KEY,JSON.stringify(data));render()}cloudReady=true;$('cloudStatus').textContent='متصل بحسابك — سيتم حفظ تقدمك تلقائيًا.'}catch(e){$('cloudStatus').textContent='تعذر تحميل بيانات الحساب؛ سنحتفظ بنسخة على هذا الجهاز.'}});
 </script></body></html>
