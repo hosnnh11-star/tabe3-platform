@@ -280,6 +280,27 @@ function getSubscriptionEnd(profile) {
 }
 
 
+function makeVideoFrame(raw,title){
+ try{
+  const u=new URL(raw);let id="";
+  if(u.hostname==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
+  else if(["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(u.hostname)){
+   if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
+   else{const m=u.pathname.match(/^\/(?:embed|shorts)\/([^/?]+)/);if(m)id=m[1];}
+  }
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+  const frame=document.createElement("iframe");
+  frame.src="https://www.youtube-nocookie.com/embed/"+id;
+  frame.title=title||"فيديو تعليمي";
+  frame.loading="lazy";
+  frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  frame.allowFullscreen=true;
+  frame.referrerPolicy="strict-origin-when-cross-origin";
+  frame.style.cssText="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px";
+  return frame;
+ }catch{return null;}
+}
+
 async function loadLearningContent(stage){
  const status=document.getElementById("learningContentStatus");
  const groups={
@@ -300,7 +321,7 @@ async function loadLearningContent(stage){
    const title=document.createElement("h3");title.textContent=x.title||"محتوى تعليمي";
    const meta=document.createElement("p");meta.className="muted";meta.textContent=(x.subject||"")+" — "+(x.type||"");
    const body=document.createElement("p");body.textContent=x.body||"";
-   card.append(title,meta,body);
+   card.append(title,meta,body);\n   if(x.type==="video"&&x.url){const frame=makeVideoFrame(x.url,x.title);if(frame)card.append(frame);}
    if(x.url){const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.type==="video"?"مشاهدة المحتوى":"فتح المحتوى";a.style.cssText="display:block;text-align:center;padding:11px;background:#c9a44c;color:#17130d;border-radius:9px;text-decoration:none;margin-top:10px";card.append(a);}
    groups[key].append(card);shown++;
   });
@@ -354,7 +375,7 @@ async function loadLessons(stage) {
    }
 
    if (lesson.url && /^https:\/\/\S+$/i.test(lesson.url)) {
-    const link = document.createElement("a");
+    if (lesson.type === "video") { const frame = makeVideoFrame(lesson.url, lesson.title); if (frame) card.appendChild(frame); }\n    const link = document.createElement("a");
     link.href = lesson.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
