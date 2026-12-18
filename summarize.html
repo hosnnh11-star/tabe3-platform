@@ -47,7 +47,7 @@ import{getAI,getGenerativeModel,GoogleAIBackend}from"https://www.gstatic.com/fir
 const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211",measurementId:"G-0EYG2WWXSY"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),ai=getAI(app,{backend:new GoogleAIBackend()});
 const schema={type:"OBJECT",properties:{summary:{type:"STRING"},keyPoints:{type:"ARRAY",items:{type:"STRING"}},definitions:{type:"ARRAY",items:{type:"STRING"}},questions:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},options:{type:"ARRAY",items:{type:"STRING"}},answerIndex:{type:"INTEGER"},explanation:{type:"STRING"}},required:["question","options","answerIndex","explanation"]}},},required:["summary","keyPoints","definitions","questions"]};
-const model=getGenerativeModel(ai,{model:"gemini-3.8-flash"});
+const model=getGenerativeModel(ai,{model:"gemini-3.8-flash",generationConfig:{responseMimeType:"application/json",responseSchema:schema}});
 let user=null,stage="",chatSession=null,chatStarted=false,turnCount=0;
 const $=id=>document.getElementById(id);
 function status(t){$("status").textContent=t;$("status").classList.remove("hide")}
@@ -78,7 +78,10 @@ try{
  else parts.push(userText||"حلّل الملف المرفق واشرحه لي.");
  if(f)parts.push(await filePart(f));
  const result=await chatSession.sendMessage(parts);
- const reply=String(result.response.text()||"لم أتمكن من تكوين رد واضح. جرّب صياغة السؤال مرة أخرى.").slice(0,12000);
+ const rawReply=String(result.response.text()||"{}");
+ const structured=JSON.parse(rawReply);
+ const reply=String(structured.summary||"لم أتمكن من تكوين ملخص واضح. جرّب صياغة السؤال مرة أخرى.").slice(0,12000);
+ show({summary:reply,keyPoints:Array.isArray(structured.keyPoints)?structured.keyPoints.slice(0,20):[],definitions:Array.isArray(structured.definitions)?structured.definitions.slice(0,20):[],questions:Array.isArray(structured.questions)?structured.questions.slice(0,10):[]});
  chatStarted=true;turnCount++;
  const botRow=document.createElement("div");botRow.className="welcome";
  const botAvatar=document.createElement("div");botAvatar.className="avatar";botAvatar.textContent="👴";
@@ -87,7 +90,7 @@ try{
  const botText=document.createElement("div");botText.className="result";botText.textContent=reply;
  botBubble.append(botName,botText);botRow.append(botAvatar,botBubble);$("chat").append(botRow);$("chat").scrollTop=$("chat").scrollHeight;
  status("تم الرد. تقدر تكمل سؤالك في نفس المحادثة.");
- try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title,sourceType:f?"pdf":"text",summary:reply,keyPoints:[],definitions:[],questions:[],createdAt:serverTimestamp()});await history()}
+ try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title,sourceType:f?"pdf":"text",summary:reply,keyPoints:Array.isArray(structured.keyPoints)?structured.keyPoints.slice(0,20):[],definitions:Array.isArray(structured.definitions)?structured.definitions.slice(0,20):[],questions:Array.isArray(structured.questions)?structured.questions.slice(0,10):[],createdAt:serverTimestamp()});await history()}
  catch(saveError){console.warn("History save failed",saveError);status("تم الرد، لكن لم يُحفظ في قائمة الملخصات السابقة.")}
 }catch(e){
  console.error(e);const m=String(e.message||e);
