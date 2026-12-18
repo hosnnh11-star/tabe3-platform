@@ -87,7 +87,7 @@ try{
  const botText=document.createElement("div");botText.className="result";botText.textContent=reply;
  botBubble.append(botName,botText);botRow.append(botAvatar,botBubble);$("chat").append(botRow);$("chat").scrollTop=$("chat").scrollHeight;
  status("تم الرد. تقدر تكمل سؤالك في نفس المحادثة.");
- try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title,sourceType:f?"pdf":"chat",summary:reply,keyPoints:[],definitions:[],questions:[],createdAt:serverTimestamp()});await history()}
+ try{await addDoc(collection(db,"studentSummaries"),{uid:user.uid,stage,title,sourceType:f?"pdf":"text",summary:reply,keyPoints:[],definitions:[],questions:[],createdAt:serverTimestamp()});await history()}
  catch(saveError){console.warn("History save failed",saveError);status("تم الرد، لكن لم يُحفظ في قائمة الملخصات السابقة.")}
 }catch(e){
  console.error(e);const m=String(e.message||e);
