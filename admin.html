@@ -343,12 +343,20 @@ $("saveLessonBtn").onclick=async()=>{
   message("اكتب عنوان الدرس واختر المرحلة والمادة.");
   return;
  }
+ if(type==="video" && !url){
+  message("أضف رابط فيديو يوتيوب للدرس قبل النشر.");
+  return;
+ }
  if(!url && !description){
   message("أضف رابط المحتوى أو اكتب محتوى الدرس.");
   return;
  }
  if(url && !/^https:\/\/\S+$/i.test(url)){
   message("استخدم رابطًا يبدأ بـ https://");
+  return;
+ }
+ if(type==="video" && !/(youtube\\.com|youtu\\.be)/i.test(url)){
+  message("حاليًا مشغل الفيديو يدعم روابط YouTube فقط.");
   return;
  }
 
