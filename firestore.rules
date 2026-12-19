@@ -355,6 +355,43 @@ match /studentStudyData/{studentId} {
  allow delete: if isAdmin();
 }
 
-} }
+ // ملفات المتابعة: بيانات التقييم والملاحظات داخلية للموظف والإدارة فقط.
+ function isAssignedFollowup(studentId) { return signedIn() && exists(/databases/$(database)/documents/followupAssignments/$(studentId)) && get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid == request.auth.uid; }
+ match /followupProfiles/{studentId} {
+  allow get: if isAdmin() || isAssignedFollowup(studentId);
+  allow list: if isAdmin();
+  allow create, update: if isAdmin() || (isAssignedFollowup(studentId) && request.resource.data.studentUid == studentId && request.resource.data.staffUid == request.auth.uid && request.resource.data.keys().hasOnly(["studentUid","staffUid","level","strengths","challenges","dailyTime","goal","updatedAt"]) && request.resource.data.level in ["مبتدئ","متوسط","جيد","متقدم"] && request.resource.data.strengths is string && request.resource.data.challenges is string && request.resource.data.dailyTime is string && request.resource.data.goal is string && request.resource.data.updatedAt == request.time);
+  allow delete: if isAdmin();
+ }
+ match /followupPlans/{studentId} {
+  allow get: if isAdmin() || isAssignedFollowup(studentId) || (signedIn() && request.auth.uid == studentId && resource.data.status == "published");
+  allow list: if isAdmin();
+  allow create, update: if isAdmin() || (isAssignedFollowup(studentId) && request.resource.data.studentUid == studentId && request.resource.data.staffUid == request.auth.uid && request.resource.data.status in ["draft","published"] && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.tasks is list && request.resource.data.tasks.size() <= 30 && request.resource.data.reviewDate is string && request.resource.data.updatedAt == request.time);
+  allow delete: if isAdmin();
+ }
+ match /followupPrivateNotes/{noteId} {
+  allow create: if signedIn() && request.resource.data.keys().hasOnly(["studentUid","staffUid","note","createdAt","createdBy"]) && request.resource.data.studentUid is string && isAssignedFollowup(request.resource.data.studentUid) && request.resource.data.staffUid == request.auth.uid && request.resource.data.note is string && request.resource.data.note.size() <= 2000 && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
+  allow get, list: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid));
+  allow update, delete: if isAdmin();
+ }
+ match /followupWeeklyReports/{reportId} {
+  allow create: if signedIn() && request.resource.data.keys().hasOnly(["studentUid","staffUid","achievements","improvements","nextSteps","published","createdAt","createdBy"]) && request.resource.data.studentUid is string && isAssignedFollowup(request.resource.data.studentUid) && request.resource.data.staffUid == request.auth.uid && request.resource.data.achievements is string && request.resource.data.improvements is string && request.resource.data.nextSteps is string && request.resource.data.published == true && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
+  allow get, list: if isAdmin() || (signedIn() && ((resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid)) || (request.auth.uid == resource.data.studentUid && resource.data.published == true)));
+  allow update, delete: if isAdmin();
+ }
+ match /followupHelpRequests/{requestId} {
+  allow create: if isActiveStudent() && request.resource.data.keys().hasOnly(["studentUid","staffUid","groupId","message","status","createdAt"]) && request.resource.data.studentUid == request.auth.uid && isAssignedFollowup(request.auth.uid) && request.resource.data.staffUid == get(/databases/$(database)/documents/followupAssignments/$(request.auth.uid)).data.staffUid && request.resource.data.message is string && request.resource.data.message.size() >= 4 && request.resource.data.message.size() <= 1000 && request.resource.data.status == "open" && request.resource.data.createdAt == request.time;
+  allow get, list: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid)) || (signedIn() && resource.data.studentUid == request.auth.uid);
+  allow update: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt"]) && request.resource.data.status in ["open","in_progress","resolved"] && request.resource.data.updatedAt == request.time);
+  allow delete: if isAdmin();
+ }
+ match /followupReviews/{studentId} {
+  allow create: if isActiveStudent() && request.auth.uid == studentId && exists(/databases/$(database)/documents/followupAssignments/$(studentId)) && request.resource.data.keys().hasOnly(["studentUid","staffUid","rating","comment","createdAt"]) && request.resource.data.studentUid == studentId && request.resource.data.staffUid == get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5 && request.resource.data.comment is string && request.resource.data.comment.size() <= 1000 && request.resource.data.createdAt == request.time;
+  allow get: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(studentId)) || (signedIn() && request.auth.uid == studentId);
+  allow list: if isAdmin();
+  allow update, delete: if isAdmin();
+ }
+
+ } }
 
 // Support ticket security tests are included in the CI run.
