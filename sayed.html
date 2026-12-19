@@ -42,8 +42,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 const firebaseConfig={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),ai=getAI(app,{backend:new GoogleAIBackend()});
+const app=initializeApp(firebaseConfig);
+let appCheck=null,appCheckError=null;
+try{
+  appCheck=initializeAppCheck(app,{
+    provider:new ReCaptchaEnterpriseProvider("6LeYEEwuAAAAAOF7yLeu_VjJ_F_impQhaceEmxiy"),
+    isTokenAutoRefreshEnabled:true
+  });
+  console.info("Firebase App Check initialized.");
+}catch(error){
+  appCheckError=error;
+  console.error("Firebase App Check initialization failed:",error);
+}
+const auth=getAuth(app),db=getFirestore(app),ai=getAI(app,{backend:new GoogleAIBackend()});
 const sayedModel=getGenerativeModel(ai,{model:"gemini-3.8-flash"});let sayedChat=null;
 let currentUid=null,cloudReady=false;
 const KEY='tabe3_sayed_local_v1';const emptyData=()=>({sessions:[],questions:[]});function readLocal(uid){try{const saved=localStorage.getItem(KEY+':'+uid);if(!saved)return emptyData();const parsed=JSON.parse(saved);return {sessions:Array.isArray(parsed.sessions)?parsed.sessions:[],questions:Array.isArray(parsed.questions)?parsed.questions:[]};}catch{return emptyData();}}let data=emptyData();let tick=null,remaining=1500;
