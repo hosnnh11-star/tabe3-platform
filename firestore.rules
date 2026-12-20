@@ -451,6 +451,7 @@ match /studentStudyData/{studentId} {
   allow update, delete: if isAdmin();
  }
 
+ match /{path=**}/questions/{questionId} { allow get, list: if isAdmin(); }
  } }
 
 // Support ticket security tests are included in the CI run.
