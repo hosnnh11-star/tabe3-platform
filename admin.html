@@ -942,7 +942,7 @@ $("createAssignmentBtn").onclick=createAssignment;$("refreshAssignmentsBtn").onc
 
 async function saveLiveSession(){
  try{requireAdmin();const stage=$("liveStage").value,title=$("liveTitle").value.trim(),dateTime=$("liveDateTime").value,url=$("liveUrl").value.trim(),description=$("liveDescription").value.trim();
- if(!stage||title.length<2||!dateTime)throw new Error("اختر المرحلة واكتب عنوان اللقاء وموعده.");
+ if(!stage||title.length<2||!dateTime||!url)throw new Error("اختر المرحلة واكتب عنوان اللقاء وموعده ورابط البث.");
  if(url&&!/^https:\/\/\S+$/i.test(url))throw new Error("رابط اللقاء يجب أن يبدأ بـ https://");
  await addDoc(collection(db,"liveSessions"),{stage,title,dateTime,url,description,status:"scheduled",createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
  $("liveTitle").value="";$("liveDateTime").value="";$("liveUrl").value="";$("liveDescription").value="";message("تم حفظ موعد اللقاء.");await loadLiveAdmin();
@@ -951,7 +951,7 @@ async function saveLiveSession(){
 async function loadLiveAdmin(){
  const list=$("liveAdminList");list.textContent="جاري تحميل المواعيد...";
  try{requireAdmin();const snap=await getDocs(collection(db,"liveSessions"));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مواعيد.";return;}
- snap.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";item.textContent=(x.stage||"")+" — "+(x.title||"")+" | "+(x.dateTime||"");list.append(item);});
+ snap.docs.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=(x.stage||"")+" — "+(x.title||"");const info=document.createElement("p");info.className="small";info.textContent=(x.dateTime||"")+" | الحالة: "+(x.status==="live"?"مباشر":x.status==="ended"?"انتهى":"مجدول");const link=document.createElement("a");link.href=x.url||"#";link.target="_blank";link.rel="noopener noreferrer";link.textContent="فتح رابط البث";item.append(title,info,link);if(x.status!=="live"&&x.status!=="ended"){const start=document.createElement("button");start.textContent="إظهار البث للطلاب";start.onclick=async()=>{try{await updateDoc(doc(db,"liveSessions",d.id),{status:"live"});message("تم إظهار البث للطلاب.");await loadLiveAdmin()}catch(e){message("تعذر بدء البث: "+e.message)}};item.append(start)}if(x.status==="live"){const end=document.createElement("button");end.className="secondary";end.textContent="إنهاء الحصة";end.onclick=async()=>{try{await updateDoc(doc(db,"liveSessions",d.id),{status:"ended"});message("تم إنهاء الحصة.");await loadLiveAdmin()}catch(e){message("تعذر إنهاء الحصة: "+e.message)}};item.append(end)}list.append(item);});
  }catch(e){list.textContent="تعذر تحميل المواعيد: "+e.message;}
 }
 $("saveLiveBtn").onclick=saveLiveSession;
