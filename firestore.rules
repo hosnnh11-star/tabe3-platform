@@ -105,7 +105,9 @@ allow delete: if isAdmin();
    && request.resource.data.createdAt == request.time;
   allow get, list: if isAdmin() || (isActiveStudent()
    && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
-   && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.stage == resource.data.stage);
+   && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.stage == resource.data.stage)
+   || (signedIn() && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.createdBy == request.auth.uid
+   && isActiveTeacherForStage(get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.stage));
   allow update, delete: if isAdmin();
  }
 } match /communityPosts/{postId} { allow create: if isActiveStudent() && request.resource.data.keys().hasOnly(["studentUid","studentName","stage","text","status","createdAt"]) && request.resource.data.studentUid == request.auth.uid && request.resource.data.studentName is string && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 600 && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time;
