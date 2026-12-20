@@ -356,6 +356,39 @@ match /studentStudyData/{studentId} {
  allow delete: if isAdmin();
 }
 
+
+ // محادثات المتابعة: الطالب والمتابع المسند إليه فقط، والإدارة تملك صلاحية المراجعة.
+ match /followupMessages/{messageId} {
+  allow get, list: if isAdmin()
+   || (isActiveStudent() && resource.data.studentUid == request.auth.uid
+       && exists(/databases/$(database)/documents/followupAssignments/$(request.auth.uid)))
+   || (signedIn() && resource.data.staffUid == request.auth.uid
+       && isAssignedFollowup(resource.data.studentUid)
+       && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active");
+  allow create: if request.resource.data.keys().hasOnly(["studentUid","staffUid","senderUid","senderRole","text","createdAt"])
+   && request.resource.data.studentUid is string
+   && request.resource.data.staffUid is string
+   && request.resource.data.text is string
+   && request.resource.data.text.size() >= 1
+   && request.resource.data.text.size() <= 2000
+   && request.resource.data.createdAt == request.time
+   && exists(/databases/$(database)/documents/followupAssignments/$(request.resource.data.studentUid))
+   && get(/databases/$(database)/documents/followupAssignments/$(request.resource.data.studentUid)).data.staffUid == request.resource.data.staffUid
+   && ((isActiveStudent()
+        && request.auth.uid == request.resource.data.studentUid
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.senderRole == "student")
+       || (signedIn()
+        && request.auth.uid == request.resource.data.staffUid
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.senderRole == "staff"
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active"
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == "المتابعة التعليمية"
+        && isAssignedFollowup(request.resource.data.studentUid)));
+  allow update, delete: if isAdmin();
+ }
+
  // ملفات المتابعة: بيانات التقييم والملاحظات داخلية للموظف والإدارة فقط.
  match /followupProfiles/{studentId} {
   allow get: if isAdmin() || isAssignedFollowup(studentId);
