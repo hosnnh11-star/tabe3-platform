@@ -221,6 +221,7 @@ button:disabled{opacity:.5}
 <textarea id="liveDescription" placeholder="تفاصيل اللقاء"></textarea>
 <button id="saveLiveBtn">حفظ موعد اللقاء</button>
 <div id="liveAdminList"></div>
+<h3>مراجعة أسئلة الفصول المباشرة</h3><button id="refreshLiveQuestionsBtn" class="secondary">تحديث أسئلة الطلاب</button><div id="liveQuestionsAdminList" class="small">اضغط تحديث لمراجعة الأسئلة.</div>
 </div>
 
 <div class="card"><h2>مراجعة مشاركات المجتمع</h2><p class="small">المشاركات لا تظهر للطلاب قبل اعتماد الإدارة.</p><button id="refreshCommunityBtn" class="secondary">تحديث المشاركات</button><div id="communityQueue"></div></div>
@@ -263,7 +264,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
  getFirestore,collection,addDoc,getDocs,getDoc,setDoc,updateDoc,deleteDoc,doc,
- serverTimestamp,Timestamp,writeBatch,runTransaction,query,where
+ serverTimestamp,Timestamp,writeBatch,runTransaction,query,where,collectionGroup
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -956,6 +957,10 @@ async function loadLiveAdmin(){
 }
 $("saveLiveBtn").onclick=saveLiveSession;
 
+
+
+async function loadLiveQuestionsAdmin(){const list=$("liveQuestionsAdminList");list.textContent="جاري تحميل الأسئلة...";try{requireAdmin();const snap=await getDocs(collectionGroup(db,"questions"));list.replaceChildren();if(snap.empty){list.textContent="لا توجد أسئلة حتى الآن.";return}const rows=snap.docs.map(d=>({id:d.id,...d.data(),sessionId:d.ref.parent.parent?.id||""})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));rows.forEach(x=>{const item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent=(x.stage||"مرحلة غير محددة")+" — جلسة "+x.sessionId;const body=document.createElement("p");body.textContent=x.text||"";const time=document.createElement("p");time.className="small";time.textContent=x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("ar-EG"):"وقت الإرسال غير متاح";item.append(title,body,time);list.append(item)})}catch(e){list.textContent="تعذر تحميل أسئلة الفصول: "+e.message}}
+$("refreshLiveQuestionsBtn").onclick=loadLiveQuestionsAdmin;
 
 async function loadCommunityQueue(){
  const list=$("communityQueue");list.textContent="جاري تحميل المشاركات...";
