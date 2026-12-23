@@ -148,6 +148,48 @@ beforeEach(async () => {
 });
 
 
+test("active student can create and read a public alias but cannot read another stage profile", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "studentPublicProfiles", "student-b"), {
+      displayName: "اسم طالب ب",
+      stage: stageB,
+      updatedAt: new Date()
+    });
+  });
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(setDoc(doc(db, "studentPublicProfiles", "student-a"), {
+    displayName: "عاشق الكيمياء",
+    stage: stageA,
+    updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(db, "studentPublicProfiles", "student-a")));
+  await assertFails(getDoc(doc(db, "studentPublicProfiles", "student-b")));
+  await assertFails(setDoc(doc(db, "studentPublicProfiles", "student-b"), {
+    displayName: "اسم مزيف",
+    stage: stageB,
+    updatedAt: serverTimestamp()
+  }));
+});
+
+test("student public profile cannot contain real-name or contact fields", async () => {
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertFails(setDoc(doc(db, "studentPublicProfiles", "student-a"), {
+    displayName: "عاشق الكيمياء",
+    realName: "اسم حقيقي",
+    stage: stageA,
+    updatedAt: serverTimestamp()
+  }));
+});
+
+test("expired student cannot create a public alias", async () => {
+  const db = env.authenticatedContext("student-expired").firestore();
+  await assertFails(setDoc(doc(db, "studentPublicProfiles", "student-expired"), {
+    displayName: "طالب نشيط",
+    stage: stageA,
+    updatedAt: serverTimestamp()
+  }));
+});
+
 test("student can check in only for the current UTC day", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   const day = new Date().toISOString().slice(0, 10);
