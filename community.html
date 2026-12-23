@@ -32,7 +32,7 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>docume
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMessage").textContent="تم تسجيل الدخول.";}catch(e){$("loginMessage").textContent="تعذر الدخول. راجع البريد وكلمة المرور.";}};
 async function loadPosts(){const list=$("postsList");list.textContent="جاري تحميل المشاركات...";
 try{const snap=await getDocs(query(collection(db,"communityPosts"),where("stage","==",profile.stage),where("status","==","published")));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مشاركات منشورة بعد.";return;}
-snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="post";const who=document.createElement("b");who.textContent=x.studentName||"طالب";const body=document.createElement("p");body.textContent=x.text||"";el.append(who,body);list.append(el);});
+for(const d of snap.docs){const x=d.data(),el=document.createElement("div");el.className="post";const who=document.createElement("b");try{const publicProfile=await getDoc(doc(db,"studentPublicProfiles",x.studentUid));who.textContent=publicProfile.exists()?publicProfile.data().displayName:"طالب";}catch(_){who.textContent="طالب";}const body=document.createElement("p");body.textContent=x.text||"";el.append(who,body);list.append(el);}
 }catch(e){list.textContent="تعذر تحميل المجتمع. تأكد من نشر قواعد Firestore.";}
 }
 $("sendPostBtn").onclick=async()=>{const value=$("postText").value.trim();if(value.length<3){$("postMessage").textContent="اكتب مشاركة لا تقل عن 3 أحرف.";return;}
