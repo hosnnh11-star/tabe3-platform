@@ -12,7 +12,34 @@ service cloud.firestore { match /databases/{database}/documents { function signe
 allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId) || isLinkedParent(studentId) || (signedIn() && exists(/databases/$(database)/documents/followupAssignments/$(studentId)) && get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid == request.auth.uid);
 allow list: if isAdmin();
 allow update, delete: if isAdmin();
-} match /lessons/{lessonId} { allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published" && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
+}
+match /studentPublicProfiles/{studentId} {
+  // ملف العرض يحتوي الاسم المستعار والصف فقط، ولا يحتوي الاسم الحقيقي أو بيانات الاتصال.
+  allow get: if isAdmin()
+    || (isActiveStudent() && request.auth.uid == studentId)
+    || (isActiveStudent() && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage)
+    || isAssignedFollowup(studentId);
+  allow list: if isAdmin()
+    || (isActiveStudent() && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
+  allow create: if isActiveStudent()
+    && request.auth.uid == studentId
+    && request.resource.data.keys().hasOnly(["displayName","stage","updatedAt"])
+    && request.resource.data.displayName is string
+    && request.resource.data.displayName.size() >= 3
+    && request.resource.data.displayName.size() <= 24
+    && request.resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage
+    && request.resource.data.updatedAt == request.time;
+  allow update: if isActiveStudent()
+    && request.auth.uid == studentId
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName","updatedAt"])
+    && request.resource.data.displayName is string
+    && request.resource.data.displayName.size() >= 3
+    && request.resource.data.displayName.size() <= 24
+    && request.resource.data.stage == resource.data.stage
+    && request.resource.data.updatedAt == request.time;
+  allow delete: if isAdmin();
+}
+match /lessons/{lessonId} { allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published" && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
 allow create, update, delete: if isAdmin();
 } match /learningContent/{contentId} { allow get, list: if isAdmin() || (isActiveStudent() && resource.data.status == "published" && resource.data.stage == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.stage);
 allow create: if signedIn() && request.resource.data.keys().hasOnly(["stage","subject","title","type","category","url","body","status","createdAt","createdBy","creatorRole"]) && validStage(request.resource.data.stage) && request.resource.data.subject is string && request.resource.data.subject.size() >= 2 && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.type in ["video","file","link","text","assignment"] && (!("category" in request.resource.data) || request.resource.data.category in ["study_method","study_tip","student_skill","general"]) && request.resource.data.url is string && (request.resource.data.url == "" || request.resource.data.url.matches("https://.*")) && request.resource.data.body is string && request.resource.data.status == "pending" && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid && ( isAdmin() || (request.resource.data.creatorRole == "teacher" && isActiveTeacherForStage(request.resource.data.stage)) || (request.resource.data.creatorRole == "staff" && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.status == "active" && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.department == "إدارة المحتوى") );
