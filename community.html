@@ -36,13 +36,13 @@ snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className=
 }catch(e){list.textContent="تعذر تحميل المجتمع. تأكد من نشر قواعد Firestore.";}
 }
 $("sendPostBtn").onclick=async()=>{const value=$("postText").value.trim();if(value.length<3){$("postMessage").textContent="اكتب مشاركة لا تقل عن 3 أحرف.";return;}
-try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.uid,studentName:profile.name||"طالب",stage:profile.stage,text:value,status:"pending",createdAt:serverTimestamp()});$("postText").value="";$("postMessage").textContent="وصلت مشاركتك للإدارة للمراجعة قبل النشر.";}catch(e){$("postMessage").textContent="تعذر إرسال المشاركة. تحقق من الاشتراك وقواعد Firestore.";}
+try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.uid,studentName:profile.displayName||"طالب",stage:profile.stage,text:value,status:"pending",createdAt:serverTimestamp()});$("postText").value="";$("postMessage").textContent="وصلت مشاركتك للإدارة للمراجعة قبل النشر.";}catch(e){$("postMessage").textContent="تعذر إرسال المشاركة. تحقق من الاشتراك وقواعد Firestore.";}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{if(!user){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");profile=null;return;}
 try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists())throw new Error("student");
-profile=snap.data();const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
-$("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage;await loadPosts();
+profile=snap.data();const publicProfile=await getDoc(doc(db,"studentPublicProfiles",user.uid));profile.displayName=publicProfile.exists()?publicProfile.data().displayName:"طالب";const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
+$("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage+" — "+profile.displayName;await loadPosts();
 }catch(e){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");$("loginMessage").textContent="المجتمع متاح للطلاب أصحاب الاشتراك النشط فقط. راجع حسابك مع الإدارة.";await signOut(auth);}
 });
 </script></body></html>
