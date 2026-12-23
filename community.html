@@ -32,17 +32,17 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>docume
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMessage").textContent="تم تسجيل الدخول.";}catch(e){$("loginMessage").textContent="تعذر الدخول. راجع البريد وكلمة المرور.";}};
 async function loadPosts(){const list=$("postsList");list.textContent="جاري تحميل المشاركات...";
 try{const snap=await getDocs(query(collection(db,"communityPosts"),where("stage","==",profile.stage),where("status","==","published")));list.replaceChildren();if(snap.empty){list.textContent="لا توجد مشاركات منشورة بعد.";return;}
-snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="post";const who=document.createElement("b");who.textContent=x.studentName||"طالب";const body=document.createElement("p");body.textContent=x.text||"";el.append(who,body);list.append(el);});
+for(const d of snap.docs){const x=d.data(),el=document.createElement("div");el.className="post";const who=document.createElement("b");try{const publicProfile=await getDoc(doc(db,"studentPublicProfiles",x.studentUid));who.textContent=publicProfile.exists()?publicProfile.data().displayName:"طالب";}catch(_){who.textContent="طالب";}const body=document.createElement("p");body.textContent=x.text||"";el.append(who,body);list.append(el);}
 }catch(e){list.textContent="تعذر تحميل المجتمع. تأكد من نشر قواعد Firestore.";}
 }
 $("sendPostBtn").onclick=async()=>{const value=$("postText").value.trim();if(value.length<3){$("postMessage").textContent="اكتب مشاركة لا تقل عن 3 أحرف.";return;}
-try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.uid,studentName:profile.name||"طالب",stage:profile.stage,text:value,status:"pending",createdAt:serverTimestamp()});$("postText").value="";$("postMessage").textContent="وصلت مشاركتك للإدارة للمراجعة قبل النشر.";}catch(e){$("postMessage").textContent="تعذر إرسال المشاركة. تحقق من الاشتراك وقواعد Firestore.";}
+try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.uid,studentName:profile.displayName||"طالب",stage:profile.stage,text:value,status:"pending",createdAt:serverTimestamp()});$("postText").value="";$("postMessage").textContent="وصلت مشاركتك للإدارة للمراجعة قبل النشر.";}catch(e){$("postMessage").textContent="تعذر إرسال المشاركة. تحقق من الاشتراك وقواعد Firestore.";}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{if(!user){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");profile=null;return;}
 try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists())throw new Error("student");
-profile=snap.data();const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
-$("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage;await loadPosts();
+profile=snap.data();const publicProfile=await getDoc(doc(db,"studentPublicProfiles",user.uid));profile.displayName=publicProfile.exists()?publicProfile.data().displayName:"طالب";const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
+$("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage+" — "+profile.displayName;await loadPosts();
 }catch(e){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");$("loginMessage").textContent="المجتمع متاح للطلاب أصحاب الاشتراك النشط فقط. راجع حسابك مع الإدارة.";await signOut(auth);}
 });
 </script></body></html>
