@@ -74,6 +74,20 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 .feature-link small{color:#9eaca2!important}.lesson{background:#080d09!important;border-color:#29362d!important}
 @media(max-width:700px){.wrap{padding:13px}.feature-hub{grid-template-columns:repeat(2,minmax(0,1fr))!important}.landing-hero{padding:22px}}
 
+
+/* Section spotlight cards: General Secondary / Baccalaureate / Preparatory */
+.section-spotlight{position:relative;overflow:hidden;background:linear-gradient(145deg,#06110b 0%,#123c29 55%,#081c12 100%)!important;border:1px solid #24553a!important;padding:22px!important}
+.section-spotlight:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#c9a65b12;left:-65px;top:-75px;pointer-events:none}
+.section-kicker{display:inline-block;color:#e1c37d;background:#ffffff12;border:1px solid #ffffff20;border-radius:30px;padding:6px 12px;font-size:12px;margin-bottom:10px}
+.section-spotlight h2{font-size:25px;margin:5px 0 8px;color:#fff!important}
+.section-spotlight>p{color:#d2e1d6!important;line-height:1.8}
+.section-focus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.section-focus article,.section-subjects span{background:#ffffff0d;border:1px solid #ffffff20;border-radius:13px;padding:12px;color:#f5f8f5}
+.section-focus b{display:block;color:#e4c77e;margin-bottom:5px}.section-focus small{color:#d1ded5;line-height:1.6}
+.section-subjects{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.section-subjects span{padding:7px 11px;font-size:12px;background:#07150d}
+@media(max-width:380px){.section-focus{grid-template-columns:1fr}.section-spotlight{padding:17px!important}}
+
 </style>
 </head>
 <body>
@@ -157,7 +171,15 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
-<div id="studentTools" class="hide"><section class="card" id="newFeatures">
+<div id="studentTools" class="hide">
+<section class="card section-spotlight" id="sectionSpotlight">
+<div class="section-kicker" id="sectionKicker">مسارك الدراسي</div>
+<h2 id="sectionTitle">قسمك في تابع</h2>
+<p id="sectionDescription">كل ما تحتاجه لمتابعة دراستك في مكان واحد.</p>
+<div class="section-focus" id="sectionFocus"></div>
+<div class="section-subjects" id="sectionSubjects"></div>
+</section>
+<section class="card" id="newFeatures">
 <h2>✨ أدواتك الجديدة في تابع</h2>
 <p class="muted">كل اللي يساعدك تتابع تقدمك وتلحق اللي فاتك من مكان واحد.</p>
 <div class="feature-hub">
@@ -518,6 +540,53 @@ function showDashboard(profile, email) {
  document.getElementById("hello").textContent = "تابع | " + sectionName.replace("قسم ","");
  document.getElementById("stageText").textContent = "أهلًا يا " + (profile.name || "طالب تابع") + " — " + currentStage;
  document.querySelector("#newFeatures h2").textContent = "✨ خدمات " + sectionName;
+ const spotlight = {
+  "general-secondary": {
+   kicker:"مسار تالتة ثانوي | الثانوية العامة",
+   title:"سنة الحسم… وخطتك واضحة",
+   description:"تابع معاك في سنة الثانوية العامة: خطة منظمة، متابعة مستمرة، تدريب على شكل الامتحان، ومراجعة لنقاط الضعف خطوة بخطوة.",
+   focus:[
+    ["خطة مذاكرة أسبوعية","توزيع المواد على أيام الأسبوع مع مساحة للمراجعة والتعويض."],
+    ["متابعة يومية","مهام واضحة ومتابع يتابع التنفيذ ويساعدك عند التعثر."],
+    ["تدريب امتحاني","حل أسئلة متنوعة وتسجيل الأخطاء للرجوع إليها."],
+    ["مراجعة نقاط الضعف","حوّل كل خطأ إلى موضوع محدد تراجعه ثم تختبر نفسك فيه."]
+   ],
+   subjects:["اللغة العربية","اللغة الإنجليزية","اللغة الأجنبية الثانية","الفيزياء","الكيمياء","الأحياء","التاريخ","الجغرافيا","الفلسفة والمنطق","علم النفس والاجتماع"]
+  },
+  "baccalaureate":{
+   kicker:"مسار البكالوريا المصرية",
+   title:"افهم نظامك… وابنِ تقدمك",
+   description:"مساحة مستقلة لطلاب البكالوريا، لتنظيم المواد والمسارات والمهام والمراجعات وفق الصف الدراسي والمحتوى المنشور لهم.",
+   focus:[
+    ["خطة حسب الصف","تنظيم المذاكرة والمهام بما يناسب صفك الدراسي."],
+    ["متابعة متخصصة","متابعك يرى الطلاب المسندين إليه ويتابع تقدمهم."],
+    ["محتوى مرحلتك","الدروس والواجبات المنشورة لصفك فقط."],
+    ["تقييم مستمر","راجع إنجازك وحدد ما يحتاج إلى دعم إضافي."]
+   ],
+   subjects:["المواد الأساسية","المواد التخصصية","التقييمات","المشروعات والأنشطة","المراجعات"]
+  },
+  "preparatory":{
+   kicker:"مسار المرحلة الإعدادية",
+   title:"أساس قوي… وثقة أكبر",
+   description:"نساعدك تبني عادات مذاكرة ثابتة، تفهم الدروس أولًا بأول، وتستعد للاختبارات من غير تراكم.",
+   focus:[
+    ["تأسيس وفهم","شرح مبسط ومراجعة الأساسيات قبل الانتقال للأصعب."],
+    ["واجبات قصيرة","تدريب منتظم يثبت فهم الدرس."],
+    ["تنظيم الوقت","جدول بسيط يناسب يومك ومدرستك."],
+    ["متابعة وتشجيع","خطوات صغيرة وإنجازات تتابعها باستمرار."]
+   ],
+   subjects:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","الدراسات الاجتماعية"]
+  }
+ }[document.body.dataset.studySection] || null;
+ if(spotlight){
+  document.getElementById("sectionKicker").textContent=spotlight.kicker;
+  document.getElementById("sectionTitle").textContent=spotlight.title;
+  document.getElementById("sectionDescription").textContent=spotlight.description;
+  const focus=document.getElementById("sectionFocus");focus.replaceChildren();
+  spotlight.focus.forEach(([title,desc])=>{const article=document.createElement("article");const b=document.createElement("b");b.textContent=title;const small=document.createElement("small");small.textContent=desc;article.append(b,small);focus.append(article);});
+  const subjects=document.getElementById("sectionSubjects");subjects.replaceChildren();
+  spotlight.subjects.forEach(subject=>{const tag=document.createElement("span");tag.textContent=subject;subjects.append(tag);});
+ }
 
  document.getElementById("emailText").textContent =
   "البريد الإلكتروني: " + (email || profile.email || "");
