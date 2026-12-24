@@ -57,6 +57,23 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 .support-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:20px 0 4px;padding:14px;border-radius:14px;background:#eeeade;font-size:12px}.support-strip span{font-weight:800;color:var(--forest)}.support-strip a{color:#6b5523;font-weight:700;text-decoration:none}
 @media(max-width:760px){.site-header{align-items:flex-start;gap:12px}.top-nav{justify-content:flex-end}.top-nav a{font-size:11px;padding:9px}.landing-hero{grid-template-columns:1fr;padding:27px 22px;gap:0}.hero-copy h1{font-size:36px}.hero-art{height:220px}.book-stack{width:140px;height:170px}.book-stack b{font-size:25px}.landing-content{grid-template-columns:1fr}.welcome-side{padding:12px 3px}.quick-links{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.site-header{flex-direction:column}.top-nav{width:100%;justify-content:space-between}.top-nav a{flex:1;text-align:center}.hero-copy h1{font-size:32px}.hero-art{height:195px}.floating-note{font-size:10px;padding:9px}.login-panel{padding:20px}.support-strip{gap:12px}}
+/* Tabe3 dark green section theme */
+:root{--paper:#000;--ink:#f4f7f4;--muted:#aab6ad;--line:#202722}
+html{background:#000;color-scheme:dark}body{background:#000!important;color:#f4f7f4!important}
+.wrap{max-width:760px;background:#000}.brand{color:#f4f7f4!important}.brand small{color:#aab6ad!important}
+.brand-mark{background:#123d2c;color:#d7b45b}.top-nav a{background:#090d0a;color:#eaf1eb;border-color:#202722}
+.landing-hero,#dashboard>.card:first-child{background:linear-gradient(145deg,#07130d,#103b29 58%,#082318)!important;color:#fff;border:1px solid #173d2b}
+.card,.feature,.login-panel,.benefit-card{background:#050806!important;color:#f4f7f4!important;border:1px solid #1b241e!important;box-shadow:0 8px 25px #000!important}
+.card h1,.card h2,.card h3,.benefit-card b,.side-heading h2{color:#f3f7f3!important}
+.card p,.card label,.card span,.card li,.feature p,.lesson p,.muted,.benefit-card p{color:#aab6ad!important}
+input,select,textarea{background:#080d09!important;color:#f4f7f4!important;border:1px solid #29362d!important}
+button{background:#c9a65b!important;color:#101510!important}.secondary{background:#164c35!important;color:#fff!important}
+.note{background:#102319!important;color:#d9e8dc!important}
+.feature-hub{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.feature-link{background:#050806!important;border:1px solid #202722!important;color:#f3f7f3!important;border-radius:15px!important;min-height:68px}
+.feature-link small{color:#9eaca2!important}.lesson{background:#080d09!important;border-color:#29362d!important}
+@media(max-width:700px){.wrap{padding:13px}.feature-hub{grid-template-columns:repeat(2,minmax(0,1fr))!important}.landing-hero{padding:22px}}
+
 </style>
 </head>
 <body>
@@ -98,8 +115,11 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
    <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
    <label for="stage">المرحلة الدراسية</label>
    <select id="stage">
-    <option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option>
-   </select>
+<option value="">اختر القسم والصف</option>
+<optgroup label="المرحلة الإعدادية"><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option></optgroup>
+<optgroup label="الثانوية العامة"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></optgroup>
+<optgroup label="البكالوريا المصرية"><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></optgroup>
+</select>
   </div>
   <label for="email">البريد الإلكتروني</label>
   <input id="email" type="email" autocomplete="email" placeholder="example@email.com">
@@ -490,8 +510,10 @@ function showDashboard(profile, email) {
  document.getElementById("hello").textContent =
   "أهلًا يا " + (profile.name || "طالب تابع");
 
- document.getElementById("stageText").textContent =
-  "المرحلة الدراسية: " + (profile.stage || "لم تُحدد");
+ const currentStage = profile.stage || "لم تُحدد";
+ const sectionName = currentStage.startsWith("بكالوريا") ? "قسم البكالوريا" : (currentStage.includes("إعدادي") ? "قسم المرحلة الإعدادية" : "قسم الثانوية العامة");
+ document.body.dataset.studySection = currentStage.startsWith("بكالوريا") ? "baccalaureate" : (currentStage.includes("إعدادي") ? "preparatory" : "general-secondary");
+ document.getElementById("stageText").textContent = sectionName + " — " + currentStage;
 
  document.getElementById("emailText").textContent =
   "البريد الإلكتروني: " + (email || profile.email || "");
