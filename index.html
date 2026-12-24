@@ -117,7 +117,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
    <select id="stage">
 <option value="">اختر القسم والصف</option>
 <optgroup label="المرحلة الإعدادية"><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option></optgroup>
-<optgroup label="الثانوية العامة"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></optgroup>
+<optgroup label="الثانوية العامة"><option>تالتة ثانوي</option></optgroup>
 <optgroup label="البكالوريا المصرية"><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></optgroup>
 </select>
   </div>
@@ -510,13 +510,14 @@ async function loadStudentLives(stage){
  }catch(e){status.textContent="تعذر تحميل المواعيد. تحقق من قواعد Firestore.";}
 }
 function showDashboard(profile, email) {
- document.getElementById("hello").textContent =
-  "أهلًا يا " + (profile.name || "طالب تابع");
+ 
 
  const currentStage = profile.stage || "لم تُحدد";
  const sectionName = currentStage.startsWith("بكالوريا") ? "قسم البكالوريا" : (currentStage.includes("إعدادي") ? "قسم المرحلة الإعدادية" : "قسم الثانوية العامة");
  document.body.dataset.studySection = currentStage.startsWith("بكالوريا") ? "baccalaureate" : (currentStage.includes("إعدادي") ? "preparatory" : "general-secondary");
- document.getElementById("stageText").textContent = sectionName + " — " + currentStage;
+ document.getElementById("hello").textContent = "تابع | " + sectionName.replace("قسم ","");
+ document.getElementById("stageText").textContent = "أهلًا يا " + (profile.name || "طالب تابع") + " — " + currentStage;
+ document.querySelector("#newFeatures h2").textContent = "✨ خدمات " + sectionName;
 
  document.getElementById("emailText").textContent =
   "البريد الإلكتروني: " + (email || profile.email || "");
