@@ -25,6 +25,7 @@ const futureDate = new Date("2099-01-01T00:00:00.000Z");
 const expiredDate = new Date("2020-01-01T00:00:00.000Z");
 const stageA = "تالتة ثانوي";
 const stageB = "أولى إعدادي";
+const stageC = "بكالوريا - أولى ثانوي";
 
 let env;
 
@@ -63,6 +64,12 @@ beforeEach(async () => {
       status: "active",
       subscriptionEnd: expiredDate
     });
+    await setDoc(doc(db, "students", "student-bac"), {
+      name: "طالب بكالوريا",
+      stage: stageC,
+      status: "active",
+      subscriptionEnd: futureDate
+    });
 
     await setDoc(doc(db, "lessons", "lesson-a"), {
       title: "درس أ",
@@ -71,6 +78,23 @@ beforeEach(async () => {
     });
     await setDoc(doc(db, "lessons", "lesson-b"), {
       title: "درس ب",
+      stage: stageB,
+      status: "published"
+    });
+    await setDoc(doc(db, "lessons", "lesson-bac"), {
+      title: "درس بكالوريا",
+      stage: stageC,
+      status: "published"
+    });
+    await setDoc(doc(db, "studyTasks", "task-bac"), {
+      title: "مهمة بكالوريا",
+      description: "مهمة خاصة بالقسم",
+      stage: stageC,
+      status: "published"
+    });
+    await setDoc(doc(db, "studyTasks", "task-prep"), {
+      title: "مهمة إعدادي",
+      description: "مهمة قسم آخر",
       stage: stageB,
       status: "published"
     });
@@ -232,6 +256,25 @@ test("student can read published lessons for their stage only", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
   await assertFails(getDoc(doc(db, "lessons", "lesson-b")));
+});
+
+test("baccalaureate student can read only baccalaureate lessons and tasks", async () => {
+  const db = env.authenticatedContext("student-bac").firestore();
+  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-bac")));
+  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
+  const ownTasks = query(
+    collection(db, "studyTasks"),
+    where("stage", "==", stageC),
+    where("status", "==", "published")
+  );
+  const ownSnapshot = await assertSucceeds(getDocs(ownTasks));
+  assert.equal(ownSnapshot.size, 1);
+  const otherTasks = query(
+    collection(db, "studyTasks"),
+    where("stage", "==", stageB),
+    where("status", "==", "published")
+  );
+  await assertFails(getDocs(otherTasks));
 });
 
 test("expired student subscription blocks learning access", async () => {
