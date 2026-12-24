@@ -645,49 +645,29 @@ async function loadStudents(){
   requireAdmin();
   const snap=await getDocs(collection(db,"students"));
   list.replaceChildren();
-
-  if(snap.empty){
-   list.textContent="لا يوجد طلاب.";
-   return;
+  if(snap.empty){list.textContent="لا يوجد طلاب.";return;}
+  const sectionOf=stage=>String(stage||"").startsWith("بكالوريا")?"البكالوريا المصرية":String(stage||"").includes("إعدادي")?"المرحلة الإعدادية":String(stage||"").includes("ثانوي")?"الثانوية العامة":"مرحلة غير محددة";
+  const order=["الثانوية العامة","البكالوريا المصرية","المرحلة الإعدادية","مرحلة غير محددة"];
+  const buckets=new Map(order.map(name=>[name,[]]));
+  snap.forEach(studentDoc=>{const data=studentDoc.data();const section=sectionOf(data.stage);if(!buckets.has(section))buckets.set(section,[]);buckets.get(section).push({studentDoc,data});});
+  for(const section of [...order,...Array.from(buckets.keys()).filter(x=>!order.includes(x))]){
+   const students=buckets.get(section)||[];if(!students.length)continue;
+   const heading=document.createElement("h3");heading.className="section-admin-heading";heading.textContent=section+" — "+students.length+" طالب";list.append(heading);
+   students.sort((a,b)=>String(a.data.stage||"").localeCompare(String(b.data.stage||""),"ar"));
+   for(const {studentDoc,data} of students){
+    const item=document.createElement("div");item.className="item";
+    const name=document.createElement("b");name.textContent=data.name||"بدون اسم";
+    const stage=document.createElement("div");stage.textContent="الصف: "+(data.stage||"غير محدد");
+    const status=document.createElement("div");status.textContent="الحالة: "+(data.status||"في الانتظار");
+    const dates=document.createElement("div");dates.className="small";
+    dates.textContent="بداية الاشتراك: "+formatDate(data.subscriptionStart)+" | النهاية: "+formatDate(data.subscriptionEnd);
+    const activate=document.createElement("button");activate.textContent="تفعيل 30 يومًا";activate.onclick=()=>activateStudent(studentDoc.id);
+    const stop=document.createElement("button");stop.className="stop";stop.textContent="إيقاف الطالب";stop.onclick=()=>stopStudent(studentDoc.id);
+    item.append(name,stage,status,dates,activate,stop);list.append(item);
+   }
   }
-
-  snap.forEach(studentDoc=>{
-   const data=studentDoc.data();
-   const item=document.createElement("div");
-   item.className="item";
-
-   const name=document.createElement("b");
-   name.textContent=data.name||"بدون اسم";
-
-   const stage=document.createElement("div");
-   stage.textContent="المرحلة: "+(data.stage||"غير محددة");
-
-   const status=document.createElement("div");
-   status.textContent="الحالة: "+(data.status||"في الانتظار");
-
-   const dates=document.createElement("div");
-   dates.className="small";
-   dates.textContent="بداية الاشتراك: "+
-    formatDate(data.subscriptionStart)+
-    " | النهاية: "+formatDate(data.subscriptionEnd);
-
-   const activate=document.createElement("button");
-   activate.textContent="تفعيل 30 يومًا";
-   activate.onclick=()=>activateStudent(studentDoc.id);
-
-   const stop=document.createElement("button");
-   stop.className="stop";
-   stop.textContent="إيقاف الطالب";
-   stop.onclick=()=>stopStudent(studentDoc.id);
-
-   item.append(name,stage,status,dates,activate,stop);
-   list.append(item);
-  });
- }catch(e){
-  list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";
- }
+ }catch(e){list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";}
 }
-
 async function activateStudent(id){
  if(!confirm("هل راجعت الاشتراك وتريد تفعيله 30 يومًا؟"))return;
  try{
