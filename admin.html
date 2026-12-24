@@ -68,7 +68,7 @@ button:disabled{opacity:.5}
 <option>تالتة إعدادي</option>
 <option>أولى ثانوي</option>
 <option>تانية ثانوي</option>
-<option>تالتة ثانوي</option>
+<option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option>
 </select>
 <input id="lessonSubject" placeholder="اسم المادة">
 <select id="lessonType">
@@ -96,7 +96,7 @@ button:disabled{opacity:.5}
 <div class="card">
 <h2>إدارة المحتوى التعليمي</h2>
 <p class="small">أضف محتوى للمرحلة والمادة. كل إضافة تبدأ في انتظار المراجعة، ولا تظهر للطلاب إلا بعد النشر.</p>
-<select id="contentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<select id="contentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="contentSubject" placeholder="المادة">
 <input id="contentTitle" placeholder="عنوان المحتوى">
 <select id="contentType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
@@ -205,7 +205,7 @@ button:disabled{opacity:.5}
 </div>
 <div class="card">
 <h2>إضافة مهام للطلاب</h2>
-<select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="studyTaskTitle" placeholder="عنوان المهمة">
 <textarea id="studyTaskDescription" placeholder="تفاصيل المهمة المطلوبة"></textarea>
 <input id="studyTaskDue" type="date">
@@ -213,8 +213,8 @@ button:disabled{opacity:.5}
 <div id="studyTasksAdminList"></div>
 </div>
 <div class="card">
-<div class="card"><h2>إدارة الواجبات وتسليمات الطلاب</h2><p class="small">واجبات الإدارة تُنشر مباشرة، وواجبات المدرسين تصل للمراجعة أولًا.</p><select id="assignmentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select><input id="assignmentSubject" placeholder="المادة"><input id="assignmentTitle" placeholder="عنوان الواجب"><textarea id="assignmentDescription" placeholder="تفاصيل وأسئلة الواجب"></textarea><input id="assignmentDue" type="datetime-local"><button id="createAssignmentBtn">نشر الواجب</button><h3>واجبات في انتظار المراجعة</h3><button id="refreshAssignmentsBtn" class="secondary">تحديث الواجبات</button><div id="assignmentQueue"></div><h3>تسليمات الطلاب والتصحيح</h3><button id="refreshSubmissionsBtn" class="secondary">تحديث التسليمات</button><div id="assignmentSubmissions"></div></div><h2>إضافة موعد لايف أو متابعة</h2>
-<select id="liveStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></select>
+<div class="card"><h2>إدارة الواجبات وتسليمات الطلاب</h2><p class="small">واجبات الإدارة تُنشر مباشرة، وواجبات المدرسين تصل للمراجعة أولًا.</p><select id="assignmentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select><input id="assignmentSubject" placeholder="المادة"><input id="assignmentTitle" placeholder="عنوان الواجب"><textarea id="assignmentDescription" placeholder="تفاصيل وأسئلة الواجب"></textarea><input id="assignmentDue" type="datetime-local"><button id="createAssignmentBtn">نشر الواجب</button><h3>واجبات في انتظار المراجعة</h3><button id="refreshAssignmentsBtn" class="secondary">تحديث الواجبات</button><div id="assignmentQueue"></div><h3>تسليمات الطلاب والتصحيح</h3><button id="refreshSubmissionsBtn" class="secondary">تحديث التسليمات</button><div id="assignmentSubmissions"></div></div><h2>إضافة موعد لايف أو متابعة</h2>
+<select id="liveStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="liveTitle" placeholder="عنوان اللقاء">
 <input id="liveDateTime" type="datetime-local">
 <input id="liveUrl" type="url" placeholder="رابط اللقاء (اختياري)">
