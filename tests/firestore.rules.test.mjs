@@ -687,3 +687,45 @@ test("expired student cannot save foundation progress", async () => {
     completedSteps: [false, false, false, false], updatedAt: serverTimestamp()
   }));
 });
+
+
+test("assigned active student can submit an automatic study plan for staff review; assigned staff can publish it", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  const planRef = doc(studentDb, "followupPlans", "student-a");
+  await assertSucceeds(setDoc(planRef, {
+    studentUid: "student-a", staffUid: "staff-a", studentName: "طالب أ",
+    stage: stageA, status: "draft", title: "خطتي مع تابع",
+    tasks: ["اليوم 1: مراجعة أساسيات الرياضيات", "اليوم 1: حل تدريبات"],
+    reviewDate: "2027-01-02", examDate: "2027-01-10",
+    subjects: ["الرياضيات", "العلوم"], weakSubjects: "الرياضيات",
+    dailyMinutes: 120, generatedBy: "tabe3-auto-coach",
+    updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(planRef));
+  const staffDb = env.authenticatedContext("staff-a").firestore();
+  const queue = await assertSucceeds(getDocs(query(collection(staffDb, "followupPlans"), where("staffUid", "==", "staff-a"))));
+  assert.equal(queue.size, 1);
+  await assertSucceeds(updateDoc(doc(staffDb, "followupPlans", "student-a"), {
+    status: "published", tasks: ["خطة راجعها المتابع"], updatedAt: serverTimestamp()
+  }));
+  const published = await assertSucceeds(getDoc(planRef));
+  assert.equal(published.data().status, "published");
+});
+
+test("student cannot submit a study plan without an assigned follow-up employee", async () => {
+  const db = env.authenticatedContext("student-b").firestore();
+  await assertFails(setDoc(doc(db, "followupPlans", "student-b"), {
+    studentUid: "student-b", staffUid: "staff-a", studentName: "طالب ب",
+    stage: stageB, status: "draft", title: "خطتي مع تابع",
+    tasks: ["مراجعة"], reviewDate: "2027-01-02", examDate: "2027-01-10",
+    subjects: ["الرياضيات"], weakSubjects: "", dailyMinutes: 90,
+    generatedBy: "tabe3-auto-coach", updatedAt: serverTimestamp()
+  }));
+});
