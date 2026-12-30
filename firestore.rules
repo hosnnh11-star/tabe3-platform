@@ -450,9 +450,46 @@ match /studentStudyData/{studentId} {
   allow delete: if isAdmin();
  }
  match /followupPlans/{studentId} {
-  allow get: if isAdmin() || isAssignedFollowup(studentId) || (signedIn() && request.auth.uid == studentId && resource.data.status == "published");
-  allow list: if isAdmin();
-  allow create, update: if isAdmin() || (isAssignedFollowup(studentId) && request.resource.data.studentUid == studentId && request.resource.data.staffUid == request.auth.uid && request.resource.data.status in ["draft","published"] && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.tasks is list && request.resource.data.tasks.size() <= 30 && request.resource.data.reviewDate is string && request.resource.data.updatedAt == request.time);
+  allow get: if isAdmin()
+    || isAssignedFollowup(studentId)
+    || (signedIn() && request.auth.uid == studentId && resource.data.status in ["draft","published"]);
+  allow list: if isAdmin()
+    || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid));
+  allow create: if isAdmin()
+    || (isActiveStudent()
+      && request.auth.uid == studentId
+      && exists(/databases/$(database)/documents/followupAssignments/$(studentId))
+      && request.resource.data.keys().hasOnly(["studentUid","staffUid","studentName","stage","status","title","tasks","reviewDate","examDate","subjects","weakSubjects","dailyMinutes","generatedBy","updatedAt"])
+      && request.resource.data.studentUid == studentId
+      && request.resource.data.staffUid == get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid
+      && request.resource.data.studentName == get(/databases/$(database)/documents/students/$(studentId)).data.name
+      && request.resource.data.stage == get(/databases/$(database)/documents/students/$(studentId)).data.stage
+      && request.resource.data.status == "draft"
+      && request.resource.data.title is string && request.resource.data.title.size() >= 2
+      && request.resource.data.tasks is list && request.resource.data.tasks.size() > 0 && request.resource.data.tasks.size() <= 30
+      && request.resource.data.reviewDate is string
+      && request.resource.data.examDate is string
+      && request.resource.data.subjects is list && request.resource.data.subjects.size() > 0 && request.resource.data.subjects.size() <= 12
+      && request.resource.data.weakSubjects is string
+      && request.resource.data.dailyMinutes is int && request.resource.data.dailyMinutes >= 30 && request.resource.data.dailyMinutes <= 480
+      && request.resource.data.generatedBy == "tabe3-auto-coach"
+      && request.resource.data.updatedAt == request.time);
+  allow update: if isAdmin()
+    || (isActiveStudent()
+      && request.auth.uid == studentId
+      && resource.data.status == "draft"
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["title","tasks","reviewDate","examDate","subjects","weakSubjects","dailyMinutes","updatedAt"])
+      && request.resource.data.status == "draft"
+      && request.resource.data.tasks is list && request.resource.data.tasks.size() > 0 && request.resource.data.tasks.size() <= 30
+      && request.resource.data.updatedAt == request.time)
+    || (isAssignedFollowup(studentId)
+      && request.resource.data.studentUid == studentId
+      && request.resource.data.staffUid == request.auth.uid
+      && request.resource.data.status in ["draft","published"]
+      && request.resource.data.title is string && request.resource.data.title.size() >= 2
+      && request.resource.data.tasks is list && request.resource.data.tasks.size() <= 30
+      && request.resource.data.reviewDate is string
+      && request.resource.data.updatedAt == request.time);
   allow delete: if isAdmin();
  }
  match /followupPrivateNotes/{noteId} {
