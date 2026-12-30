@@ -454,7 +454,7 @@ match /studentStudyData/{studentId} {
     || isAssignedFollowup(studentId)
     || (signedIn() && request.auth.uid == studentId && resource.data.status in ["draft","published"]);
   allow list: if isAdmin()
-    || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid));
+    || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.id));
   allow create: if isAdmin()
     || (isActiveStudent()
       && request.auth.uid == studentId
