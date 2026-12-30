@@ -55,7 +55,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 .benefit-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);padding:12px 14px;border-radius:15px;margin:10px 0}.benefit-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:13px;background:#f4efdf;font-size:20px}.benefit-card b{color:var(--forest)}.benefit-card p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
 .quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.quick-links a{display:flex;flex-direction:column;gap:6px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--forest)}.quick-links a>span{font-size:23px}.quick-links b{font-size:14px}.quick-links small{font-size:11px;color:var(--muted)}
 .support-strip{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:20px 0 4px;padding:14px;border-radius:14px;background:#eeeade;font-size:12px}.support-strip span{font-weight:800;color:var(--forest)}.support-strip a{color:#6b5523;font-weight:700;text-decoration:none}
-@media(max-width:760px){.site-header{align-items:flex-start;gap:12px}.top-nav{justify-content:flex-end}.top-nav a{font-size:11px;padding:9px}.landing-hero{grid-template-columns:1fr;padding:27px 22px;gap:0}.hero-copy h1{font-size:36px}.hero-art{height:220px}.book-stack{width:140px;height:170px}.book-stack b{font-size:25px}.landing-content{grid-template-columns:1fr}.welcome-side{padding:12px 3px}.quick-links{grid-template-columns:repeat(2,1fr)}}
+.camp-offer{margin-top:22px;padding:24px}.camp-offer p{line-height:1.9}.camp-price{display:block;color:#e2c16f;font-size:26px;margin:14px 0}.camp-offer .hero-secondary{margin-top:5px}
+.nav-cta{background:#c9a65b!important;color:#101510!important;border-color:#c9a65b!important}
+@media(max-width:760px){.hero-art{display:none!important}.site-header{align-items:flex-start;gap:12px}.top-nav{justify-content:flex-end}.top-nav a{font-size:11px;padding:9px}.landing-hero{grid-template-columns:1fr;padding:27px 22px;gap:0}.hero-copy h1{font-size:36px}.hero-art{height:220px}.book-stack{width:140px;height:170px}.book-stack b{font-size:25px}.landing-content{grid-template-columns:1fr}.welcome-side{padding:12px 3px}.quick-links{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.site-header{flex-direction:column}.top-nav{width:100%;justify-content:space-between}.top-nav a{flex:1;text-align:center}.hero-copy h1{font-size:32px}.hero-art{height:195px}.floating-note{font-size:10px;padding:9px}.login-panel{padding:20px}.support-strip{gap:12px}}
 /* Tabe3 dark green section theme */
 :root{--paper:#000;--ink:#f4f7f4;--muted:#aab6ad;--line:#202722}
@@ -98,6 +100,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
   <a href="parent.html">ولي الأمر</a>
   <a href="teacher.html">المدرس</a>
   <a href="camp.html">معسكر الامتحانات</a>
+  <a class="nav-cta" href="#welcome">سجّل الآن</a>
  </nav>
 </header>
 
@@ -140,6 +143,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
   <label for="password">كلمة المرور</label>
   <input id="password" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
   <button id="mainButton">إنشاء حساب جديد</button>
+  <button id="resetPasswordButton" class="secondary hide" type="button">نسيت كلمة المرور؟ ابعت رابط استعادة</button>
   <button id="switchButton" class="secondary">عندي حساب بالفعل – تسجيل الدخول</button>
   <div id="message" class="message" role="status"></div>
   <p class="login-footnote">بإنشاء حسابك، هتبدأ تتابع رحلتك الدراسية من مكان واحد.</p>
@@ -159,7 +163,8 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
  <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
 </section>
-<div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
+<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">50 جنيه فقط</strong><a class="hero-secondary" href="camp.html">اعرف تفاصيل المعسكر واشترك</a></section>
+<div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="privacy.html">سياسة الخصوصية</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
 <h2 id="hello">أهلًا بك</h2>
@@ -259,7 +264,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import {
  getAuth, createUserWithEmailAndPassword,
- signInWithEmailAndPassword, signOut, onAuthStateChanged
+ signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
  getFirestore, doc, setDoc, getDoc, updateDoc, serverTimestamp,
@@ -642,6 +647,7 @@ function showLoginForm() {
  mainButton.textContent = "تسجيل الدخول";
  switchButton.textContent = "إنشاء حساب جديد";
  document.getElementById("password").setAttribute("autocomplete", "current-password");
+ document.getElementById("resetPasswordButton").classList.remove("hide");
  clearMessage();
 }
 
@@ -654,8 +660,19 @@ function showRegisterForm() {
  mainButton.textContent = "إنشاء حساب جديد";
  switchButton.textContent = "عندي حساب بالفعل – تسجيل الدخول";
  document.getElementById("password").setAttribute("autocomplete", "new-password");
+ document.getElementById("resetPasswordButton").classList.add("hide");
  clearMessage();
 }
+
+document.getElementById("resetPasswordButton").addEventListener("click", async () => {
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ clearMessage();
+ if(!email){showMessage("اكتب بريدك الإلكتروني أولًا علشان نبعتلك رابط الاستعادة.");return;}
+ const button=document.getElementById("resetPasswordButton");button.disabled=true;
+ try{await sendPasswordResetEmail(auth,email);showMessage("لو البريد مسجل في تابع، هيوصلك رابط استعادة كلمة المرور. راجع الوارد والرسائل غير المرغوب فيها.","success");}
+ catch(error){const errors={"auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.","auth/user-not-found":"مفيش حساب مرتبط بالبريد ده.","auth/too-many-requests":"محاولات كتير. استنى شوية وجرب تاني.","auth/network-request-failed":"راجع اتصال الإنترنت وحاول مرة تانية."};showMessage(errors[error.code]||"تعذر إرسال رابط الاستعادة حاليًا. حاول مرة أخرى.");}
+ finally{button.disabled=false;}
+});
 
 switchButton.addEventListener("click", () => {
  if (isRegisterMode) showLoginForm();
