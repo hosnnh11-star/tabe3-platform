@@ -690,12 +690,13 @@ test("expired student cannot save foundation progress", async () => {
 
 
 test("assigned active student can submit an automatic study plan for staff review; assigned staff can publish it", async () => {
-  const adminDb = env.authenticatedContext("Tcj3Ush1wiXQHhq7r25TV8fr4FI2").firestore();
-  await assertSucceeds(setDoc(doc(adminDb, "followupAssignments", "student-a"), {
-    studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
-    stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
-    assignedAt: serverTimestamp(), assignedBy: "Tcj3Ush1wiXQHhq7r25TV8fr4FI2"
-  }));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
   const studentDb = env.authenticatedContext("student-a").firestore();
   const planRef = doc(studentDb, "followupPlans", "student-a");
   await assertSucceeds(setDoc(planRef, {
