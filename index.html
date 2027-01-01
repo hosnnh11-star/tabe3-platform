@@ -598,18 +598,12 @@ function showDashboard(profile, email) {
   "البريد الإلكتروني: " + (email || profile.email || "");
 
  const status = profile.status || "pending";
- const endDate = getSubscriptionEnd(profile);
- const active = status === "active" &&
-  endDate !== null &&
-  endDate.getTime() > Date.now();
+ const active = status === "active";
 
  studentTools.classList.toggle("hide", !active);
 
  if (active) {
-  subscriptionNote.textContent =
-   "اشتراكك نشط حتى " +
-   endDate.toLocaleDateString("ar-EG") +
-   ". أهلًا بك في تابع!";
+  subscriptionNote.textContent = "حسابك مجاني ونشط — كل خدمات تابع متاحة لك. أهلًا بك!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
@@ -623,13 +617,13 @@ function showDashboard(profile, email) {
   lessonsStatus.textContent = "";
   if (status === "pending") {
    subscriptionNote.textContent =
-    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    "حسابك قيد مراجعة بيانات التسجيل. لا توجد أي رسوم أو اشتراكات.";
   } else if (status === "stopped") {
    subscriptionNote.textContent =
     "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
   } else {
    subscriptionNote.textContent =
-    "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
+    "حسابك غير نشط حاليًا. تواصل مع خدمة العملاء للمساعدة، دون أي رسوم.";
   }
   subscriptionNote.className = "note";
  }
