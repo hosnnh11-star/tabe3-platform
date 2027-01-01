@@ -106,7 +106,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 
 <section class="landing-hero">
  <div class="hero-copy">
-  <span class="eyebrow">منصة تعليمية ومتابعة دراسية</span>
+  <span class="eyebrow">منصة تعليمية ومتابعة دراسية مجانية بالكامل</span>
   <h1>مشوارك الدراسي<br><em>مش لوحدك.</em></h1>
   <p>نساعدك ترتب يومك، تتابع مهامك، وتعرف خطوتك الجاية — من أول المذاكرة لحد الامتحان.</p>
   <div class="hero-points">
@@ -149,7 +149,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
   <p class="login-footnote">بإنشاء حسابك، هتبدأ تتابع رحلتك الدراسية من مكان واحد.</p>
  </div>
  <div class="welcome-side">
-  <div class="side-heading"><span>تابع معاك في كل مرحلة</span><h2>مش مجرد دروس…<br>دي رحلة متكاملة.</h2></div>
+  <div class="side-heading"><span>تابع معاك في كل مرحلة</span><h2>مش مجرد دروس…<br>دي رحلة متكاملة ومجانية.</h2></div>
   <div class="benefit-card"><span class="benefit-icon">🗓️</span><div><b>نظّم يومك</b><p>خطة ومهام تساعدك تعرف تبدأ منين.</p></div></div>
   <div class="benefit-card"><span class="benefit-icon">📖</span><div><b>اتعلم وتدرّب</b><p>دروس ومراجعات وواجبات لمرحلتك.</p></div></div>
   <div class="benefit-card"><span class="benefit-icon">📈</span><div><b>تابع تقدمك</b><p>شوف إنجازك وخطوتك اللي جاية.</p></div></div>
@@ -163,7 +163,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
  <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
 </section>
-<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">50 جنيه فقط</strong><a class="hero-secondary" href="camp.html">اعرف تفاصيل المعسكر واشترك</a></section>
+<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">مجاني بالكامل</strong><a class="hero-secondary" href="camp.html">ادخل المعسكر مجانًا</a></section>
 <div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="privacy.html">سياسة الخصوصية</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
@@ -172,7 +172,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <p id="emailText" class="muted"></p>
 <div id="subscriptionNote" class="note"></div>
 <a class="secondary" href="camp.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#302719;color:#e6c576;text-decoration:none;font-weight:bold">🏕️ دخول معسكر الامتحانات</a>
-<a class="secondary" href="subscribe.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">طلب / تجديد الاشتراك</a>
+<a class="secondary" href="rewards.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#164c35;color:#fff;text-decoration:none;font-weight:bold">🎁 صندوق المكافآت</a>
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
@@ -518,7 +518,7 @@ async function loadStudentTasks(stage){
  }catch(e){status.textContent="تعذر تحميل المهام. تحقق من نشر قواعد Firestore.";}
 }
 
-async function loadStudentAssignments(stage){const status=document.getElementById("assignmentsStatus"),list=document.getElementById("assignmentsList");status.textContent="جاري تحميل الواجبات...";list.replaceChildren();try{const snap=await getDocs(query(collection(db,"assignments"),where("stage","==",stage),where("status","==","published")));if(snap.empty){status.textContent="لا توجد واجبات منشورة لمرحلتك.";return;}status.textContent="الواجبات المتاحة: "+snap.size;for(const d of snap.docs){const x=d.data(),card=document.createElement("article");card.className="lesson";const h=document.createElement("h3");h.textContent=(x.subject||"")+" — "+(x.title||"واجب");const p=document.createElement("p");p.textContent=x.description||"";const due=document.createElement("p");due.className="muted";const dt=x.dueAt?.toDate?x.dueAt.toDate():null;due.textContent="آخر موعد: "+(dt?dt.toLocaleString("ar-EG"):"غير محدد");const ref=doc(db,"assignmentSubmissions",auth.currentUser.uid+"_"+d.id),old=await getDoc(ref);card.append(h,p,due);if(old.exists()){const z=old.data(),state=document.createElement("p");state.className="note success";state.textContent=z.status==="graded"?"تم التصحيح — الدرجة: "+z.grade+"/100"+(z.feedback?" — "+z.feedback:""):"تم استلام إجابتك وفي انتظار التصحيح.";card.append(state);}else{const answer=document.createElement("textarea");answer.placeholder="اكتب إجابتك هنا";const url=document.createElement("input");url.type="url";url.placeholder="رابط الإجابة HTTPS (اختياري)";const b=document.createElement("button");b.textContent="تسليم الإجابة";if(dt&&dt.getTime()<=Date.now()){b.disabled=true;b.textContent="انتهى موعد التسليم";}b.onclick=async()=>{const txt=answer.value.trim(),link=url.value.trim();if(!txt&&!link){status.textContent="اكتب إجابتك أو أضف رابطًا.";return;}if(link&&!/^https:\/\/\S+$/i.test(link)){status.textContent="الرابط يجب أن يبدأ بـ https://";return;}b.disabled=true;try{const prof=await getDoc(doc(db,"students",auth.currentUser.uid));if(!prof.exists()||prof.data().status!=="active")throw Error("الاشتراك غير نشط.");await setDoc(ref,{studentUid:auth.currentUser.uid,studentName:prof.data().name||"طالب",stage,assignmentId:d.id,assignmentTitle:x.title||"واجب",answerText:txt,answerUrl:link,status:"submitted",submittedAt:serverTimestamp()});await loadStudentAssignments(stage);}catch(e){b.disabled=false;status.textContent="تعذر التسليم: "+e.message;}};card.append(answer,url,b);}list.append(card);}}catch(e){status.textContent="تعذر تحميل الواجبات. تأكد من نشر قواعد Firestore.";}}
+async function loadStudentAssignments(stage){const status=document.getElementById("assignmentsStatus"),list=document.getElementById("assignmentsList");status.textContent="جاري تحميل الواجبات...";list.replaceChildren();try{const snap=await getDocs(query(collection(db,"assignments"),where("stage","==",stage),where("status","==","published")));if(snap.empty){status.textContent="لا توجد واجبات منشورة لمرحلتك.";return;}status.textContent="الواجبات المتاحة: "+snap.size;for(const d of snap.docs){const x=d.data(),card=document.createElement("article");card.className="lesson";const h=document.createElement("h3");h.textContent=(x.subject||"")+" — "+(x.title||"واجب");const p=document.createElement("p");p.textContent=x.description||"";const due=document.createElement("p");due.className="muted";const dt=x.dueAt?.toDate?x.dueAt.toDate():null;due.textContent="آخر موعد: "+(dt?dt.toLocaleString("ar-EG"):"غير محدد");const ref=doc(db,"assignmentSubmissions",auth.currentUser.uid+"_"+d.id),old=await getDoc(ref);card.append(h,p,due);if(old.exists()){const z=old.data(),state=document.createElement("p");state.className="note success";state.textContent=z.status==="graded"?"تم التصحيح — الدرجة: "+z.grade+"/100"+(z.feedback?" — "+z.feedback:""):"تم استلام إجابتك وفي انتظار التصحيح.";card.append(state);}else{const answer=document.createElement("textarea");answer.placeholder="اكتب إجابتك هنا";const url=document.createElement("input");url.type="url";url.placeholder="رابط الإجابة HTTPS (اختياري)";const b=document.createElement("button");b.textContent="تسليم الإجابة";if(dt&&dt.getTime()<=Date.now()){b.disabled=true;b.textContent="انتهى موعد التسليم";}b.onclick=async()=>{const txt=answer.value.trim(),link=url.value.trim();if(!txt&&!link){status.textContent="اكتب إجابتك أو أضف رابطًا.";return;}if(link&&!/^https:\/\/\S+$/i.test(link)){status.textContent="الرابط يجب أن يبدأ بـ https://";return;}b.disabled=true;try{const prof=await getDoc(doc(db,"students",auth.currentUser.uid));if(!prof.exists()||prof.data().status!=="active")throw Error("حساب الطالب غير نشط.");await setDoc(ref,{studentUid:auth.currentUser.uid,studentName:prof.data().name||"طالب",stage,assignmentId:d.id,assignmentTitle:x.title||"واجب",answerText:txt,answerUrl:link,status:"submitted",submittedAt:serverTimestamp()});await loadStudentAssignments(stage);}catch(e){b.disabled=false;status.textContent="تعذر التسليم: "+e.message;}};card.append(answer,url,b);}list.append(card);}}catch(e){status.textContent="تعذر تحميل الواجبات. تأكد من نشر قواعد Firestore.";}}
 
 async function loadStudentLives(stage){
  const status=document.getElementById("studentLivesStatus"),list=document.getElementById("studentLivesList");
@@ -598,18 +598,12 @@ function showDashboard(profile, email) {
   "البريد الإلكتروني: " + (email || profile.email || "");
 
  const status = profile.status || "pending";
- const endDate = getSubscriptionEnd(profile);
- const active = status === "active" &&
-  endDate !== null &&
-  endDate.getTime() > Date.now();
+ const active = status === "active";
 
  studentTools.classList.toggle("hide", !active);
 
  if (active) {
-  subscriptionNote.textContent =
-   "اشتراكك نشط حتى " +
-   endDate.toLocaleDateString("ar-EG") +
-   ". أهلًا بك في تابع!";
+  subscriptionNote.textContent = "حسابك مجاني ونشط — كل خدمات تابع متاحة لك. أهلًا بك!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
@@ -623,13 +617,13 @@ function showDashboard(profile, email) {
   lessonsStatus.textContent = "";
   if (status === "pending") {
    subscriptionNote.textContent =
-    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    "حسابك قيد مراجعة بيانات التسجيل. لا توجد أي رسوم أو اشتراكات.";
   } else if (status === "stopped") {
    subscriptionNote.textContent =
     "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
   } else {
    subscriptionNote.textContent =
-    "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
+    "حسابك غير نشط حاليًا. تواصل مع خدمة العملاء للمساعدة، دون أي رسوم.";
   }
   subscriptionNote.className = "note";
  }
@@ -717,7 +711,7 @@ mainButton.addEventListener("click", async () => {
     name: name,
     stage: stage,
     email: user.email,
-    status: "pending",
+    status: "active",
     createdAt: serverTimestamp(),
     createdBy: user.uid
    };
@@ -728,7 +722,7 @@ mainButton.addEventListener("click", async () => {
    showDashboard({
     name,
     stage,
-    status: "pending",
+    status: "active",
     email: user.email
    }, user.email);
 

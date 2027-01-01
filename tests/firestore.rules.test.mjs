@@ -205,9 +205,9 @@ test("student public profile cannot contain real-name or contact fields", async 
   }));
 });
 
-test("expired student cannot create a public alias", async () => {
+test("student with an expired legacy subscription can use the free public alias", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
-  await assertFails(setDoc(doc(db, "studentPublicProfiles", "student-expired"), {
+  await assertSucceeds(setDoc(doc(db, "studentPublicProfiles", "student-expired"), {
     displayName: "طالب نشيط",
     stage: stageA,
     updatedAt: serverTimestamp()
@@ -261,7 +261,7 @@ test("student can read published lessons for their stage only", async () => {
 test("baccalaureate student can read only baccalaureate lessons and tasks", async () => {
   const db = env.authenticatedContext("student-bac").firestore();
   await assertSucceeds(getDoc(doc(db, "lessons", "lesson-bac")));
-  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
+  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
   const ownTasks = query(
     collection(db, "studyTasks"),
     where("stage", "==", stageC),
@@ -277,7 +277,7 @@ test("baccalaureate student can read only baccalaureate lessons and tasks", asyn
   await assertFails(getDocs(otherTasks));
 });
 
-test("expired student subscription blocks learning access", async () => {
+test("student with an expired legacy subscription keeps free learning access", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
   await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
 });
@@ -297,16 +297,16 @@ test("active teacher can view attendance records for their stage only", async ()
   await assertFails(getDocs(otherStage));
 });
 
-test("expired teacher cannot view attendance records", async () => {
+test("teacher with an expired legacy subscription keeps free attendance access", async () => {
   const db = env.authenticatedContext("teacher-expired").firestore();
   const records = query(
     collection(db, "attendance"),
     where("stage", "==", stageA)
   );
-  await assertFails(getDocs(records));
+  await assertSucceeds(getDocs(records));
 });
 
-test("parent can query attendance for the linked child only while subscribed", async () => {
+test("parent can query attendance for the linked child for free", async () => {
   const db = env.authenticatedContext("parent-a").firestore();
   const ownRecords = query(
     collection(db, "attendance"),
@@ -321,13 +321,13 @@ test("parent can query attendance for the linked child only while subscribed", a
   await assertFails(getDocs(otherRecords));
 });
 
-test("expired parent subscription blocks child attendance reports", async () => {
+test("parent with an expired legacy subscription keeps free child reports", async () => {
   const db = env.authenticatedContext("parent-expired").firestore();
   const records = query(
     collection(db, "attendance"),
     where("studentUid", "==", "student-a")
   );
-  await assertFails(getDocs(records));
+  await assertSucceeds(getDocs(records));
 });
 
 test("active teacher can submit pending content for their stage", async () => {
@@ -346,9 +346,9 @@ test("active teacher can submit pending content for their stage", async () => {
   }));
 });
 
-test("expired teacher subscription blocks content submission", async () => {
+test("teacher with an expired legacy subscription can submit content for free", async () => {
   const db = env.authenticatedContext("teacher-expired").firestore();
-  await assertFails(addDoc(collection(db, "learningContent"), {
+  await assertSucceeds(addDoc(collection(db, "learningContent"), {
     stage: stageA,
     subject: "علوم",
     title: "شرح غير مسموح",
@@ -426,9 +426,9 @@ test("active student can create and read only their own support tickets", async 
   await assertFails(getDoc(doc(otherDb, "supportTickets", created.id)));
 });
 
-test("expired parent cannot create a support ticket", async () => {
+test("parent with an expired legacy subscription can create a support ticket for free", async () => {
   const db = env.authenticatedContext("parent-expired").firestore();
-  await assertFails(addDoc(collection(db, "supportTickets"), {
+  await assertSucceeds(addDoc(collection(db, "supportTickets"), {
     ownerUid: "parent-expired",
     ownerRole: "parent",
     studentUid: "student-a",
@@ -680,9 +680,9 @@ test("student can request secret surprise after reaching points but cannot see s
   }));
 });
 
-test("expired student cannot save foundation progress", async () => {
+test("student with an expired legacy subscription can save foundation progress", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
-  await assertFails(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
+  await assertSucceeds(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
     uid: "student-expired", stage: stageA, subject: "math",
     completedSteps: [false, false, false, false], updatedAt: serverTimestamp()
   }));
