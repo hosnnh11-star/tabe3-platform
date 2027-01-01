@@ -81,18 +81,7 @@ async function loadParentNotifications(uid){
   });
  }catch(e){box.textContent="تعذر تحميل الإشعارات: "+e.message;}
 }
-$("parentPaymentSubmit").onclick=async()=>{
- const reference=$("parentPaymentReference").value.trim(),date=$("parentPaymentDate").value,btn=$("parentPaymentSubmit");
- if(reference.length<4||reference.length>80||!date){$("parentPaymentStatus").textContent="اكتب مرجع التحويل وتاريخه بشكل صحيح.";return;}
- if(!auth.currentUser){$("parentPaymentStatus").textContent="سجّل الدخول أولًا.";return;}
- btn.disabled=true;
- try{
-  await addDoc(collection(db,"parentSubscriptionRequests"),{parentUid:auth.currentUser.uid,amount:25,currency:"EGP",paymentMethod:"mobile_wallet",paymentReference:reference,paymentDate:date,status:"pending",createdAt:serverTimestamp()});
-  $("parentPaymentStatus").textContent="تم إرسال طلب الدفع بنجاح. سيظهر التقرير بعد مراجعة الإدارة وتفعيل الاشتراك.";
-  $("parentPaymentReference").value="";$("parentPaymentDate").value="";
- }catch(e){$("parentPaymentStatus").textContent="تعذر إرسال طلب الدفع: "+e.message;}
- finally{btn.disabled=false;}
-};
+
 $("logoutBtn").onclick=async()=>{try{await signOut(auth);location.reload();}catch(e){$("status").textContent="تعذر تسجيل الخروج: "+e.message;}};
 
 </script>
