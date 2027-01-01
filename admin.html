@@ -109,6 +109,8 @@ button:disabled{opacity:.5}
 <button id="addContentBtn">إضافة للمراجعة</button>
 <button id="refreshContentBtn" class="secondary">تحديث قائمة المحتوى</button>
 <div id="contentQueue">سيظهر المحتوى هنا.</div>
+<button id="unpublishPrep1Btn" class="stop">إلغاء نشر كل محتوى أولى إعدادي</button>
+<p id="unpublishPrep1Status" class="small">يوقف ظهور العناصر المنشورة فقط في قسم الدروس ومكتبة المحتوى، مع الاحتفاظ بالبيانات.</p>
 </div>
 
 <div class="card">
@@ -466,6 +468,43 @@ async function loadContentQueue(){
   });
  }catch(e){box.textContent="تعذر تحميل المحتوى: "+e.message;}
 }
+
+$("unpublishPrep1Btn").onclick=async()=>{
+ const btn=$("unpublishPrep1Btn"),out=$("unpublishPrep1Status");
+ try{
+  requireAdmin();
+  btn.disabled=true;
+  out.textContent="جاري حصر المحتوى المنشور في أولى إعدادي...";
+  const [lessonsSnap,contentSnap]=await Promise.all([
+   getDocs(query(collection(db,"lessons"),where("stage","==","أولى إعدادي"),where("status","==","published"))),
+   getDocs(query(collection(db,"learningContent"),where("stage","==","أولى إعدادي"),where("status","==","published")))
+  ]);
+  const lessonDocs=lessonsSnap.docs,learningDocs=contentSnap.docs;
+  const total=lessonDocs.length+learningDocs.length;
+  if(!total){out.textContent="لا يوجد محتوى منشور حاليًا في أولى إعدادي.";return;}
+  const ok=confirm("سيتم إلغاء نشر "+total+" عنصرًا من أولى إعدادي: "+lessonDocs.length+" درسًا و"+learningDocs.length+" عنصرًا من مكتبة المحتوى. لن يتم حذف أي بيانات. هل تريد المتابعة؟");
+  if(!ok){out.textContent="تم إلغاء العملية. لم تتغير أي بيانات.";return;}
+  const updates=[
+   ...lessonDocs.map(d=>({ref:d.ref,status:"draft"})),
+   ...learningDocs.map(d=>({ref:d.ref,status:"pending"}))
+  ];
+  for(let i=0;i<updates.length;i+=450){
+   const batch=writeBatch(db);
+   updates.slice(i,i+450).forEach(x=>batch.update(x.ref,{status:x.status}));
+   await batch.commit();
+  }
+  out.textContent="تم إلغاء نشر "+total+" عنصرًا بنجاح. البيانات محفوظة ويمكن إعادة نشرها لاحقًا.";
+  message("تم إلغاء نشر محتوى أولى إعدادي: "+total+" عنصرًا.");
+  await loadLessons();
+  await loadContentQueue();
+ }catch(e){
+  out.textContent="تعذر إلغاء النشر: "+e.message;
+  message("لم تكتمل عملية إلغاء النشر. راجع صلاحيات Firestore.");
+ }finally{
+  btn.disabled=false;
+ }
+};
+
 $("addContentBtn").onclick=async()=>{
  const stage=$("contentStage").value,subject=$("contentSubject").value.trim(),title=$("contentTitle").value.trim(),type=$("contentType").value,category=$("contentCategory").value,url=$("contentUrl").value.trim(),body=$("contentBody").value.trim();
  if(!stage||!subject||!title||(!url&&!body)){message("أكمل المرحلة والمادة والعنوان وأضف رابطًا أو محتوى مكتوبًا.");return;}
