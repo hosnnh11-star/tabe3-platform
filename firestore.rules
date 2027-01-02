@@ -547,8 +547,7 @@ match /studentStudyData/{studentId} {
   // The staffUid is written from the student's server-managed assignment on create.
   // Keep the collection query provable using its staffUid filter; assignment is
   // enforced on create and on every staff get/update through isAssignedFollowup.
-  allow list: if isAdmin()
-    || (signedIn() && resource.data.staffUid == request.auth.uid && studentHasHumanServiceAccess(resource.data.studentUid, "followup"));
+  allow list: if isAdmin();
   allow create: if isAdmin()
     || (isActiveStudent()
       && request.auth.uid == studentId
