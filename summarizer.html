@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1b12"><title>عم سيد للتلخيص | تابع</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1b12;--panel:#17271d;--green:#0b8754;--gold:#d7b45b;--text:#f1f7f2;--muted:#b9cbbb;--line:#31513b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}main{max-width:900px;margin:auto;padding:16px}
+header,.card{border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;background:var(--panel)}header{background:linear-gradient(135deg,#137b50,#0b5f3d);border-color:var(--gold)}
+h1,h2,h3{color:#e6c576}p{line-height:1.9;color:var(--muted)}label{display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #416047;background:#102017;color:var(--text);font:inherit}
+textarea{min-height:220px;line-height:1.9;resize:vertical}button{padding:11px 15px;border:0;border-radius:9px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#304a37;border:1px solid #557458}button.gold{background:var(--gold);color:#182017}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.small{font-size:13px;color:var(--muted)}.status{color:#e9d18b;min-height:24px}
+.result{white-space:pre-wrap;line-height:2;padding:14px;background:#102017;border-radius:10px}.history-item{padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:620px){.grid{grid-template-columns:1fr}main{padding:11px}}
+</style></head>
+<body><main>
+<header><span>تابع • أداة مجانية للمذاكرة</span><h1>📚 عم سيد للتلخيص</h1><p>الصق نص الدرس، وعم سيد يستخرج لك أهم الجمل والنقاط وأسئلة للمراجعة.</p></header>
+<div id="gate" class="card">جاري التحقق من حسابك...</div>
+<section id="workspace" class="hidden">
+<div class="card">
+<h2>اعمل ملخص جديد</h2>
+<div class="grid"><div><label for="title">اسم الدرس</label><input id="title" maxlength="120" placeholder="مثال: قوانين الحركة"></div>
+<div><label for="level">حجم الملخص</label><select id="level"><option value="short">مختصر</option><option value="medium" selected>متوسط</option><option value="long">تفصيلي</option></select></div></div>
+<label for="source">نص الدرس أو ملاحظاتك</label><textarea id="source" maxlength="30000" placeholder="الصق نص الدرس هنا..."></textarea>
+<div class="actions"><button id="make">لخّص يا عم سيد</button><button id="clear" class="secondary">مسح النص</button></div>
+<p class="small">الإصدار الحالي يرتّب النص محليًا داخل المتصفح ولا يرسله إلى خدمة خارجية. راجع الملخص مع كتاب المدرسة لأن التلخيص الآلي قد يفوّت بعض التفاصيل.</p>
+<div id="message" class="status" role="status"></div>
+</div>
+<div id="output" class="card hidden">
+<h2 id="resultTitle">ملخص الدرس</h2><h3>الملخص</h3><div id="summary" class="result"></div>
+<h3>أهم النقاط</h3><ul id="points"></ul><h3>تعريفات وجمل مهمة</h3><ul id="definitions"></ul><h3>أسئلة للمراجعة</h3><ul id="questions"></ul>
+<div class="actions"><button id="copy" class="gold">نسخ الملخص</button><button id="save">حفظ في ملخصاتي</button></div><p id="saveMessage" class="status"></p>
+</div>
+<div class="card"><h2>ملخصاتي المحفوظة</h2><button id="refresh" class="secondary">تحديث الملخصات</button><div id="history" class="small">جاري التحميل...</div></div>
+</section></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,addDoc,collection,query,where,getDocs,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let profile=null,result=null;
+const stop=new Set("من في على إلى عن أن إن أو ثم هو هي هذا هذه ذلك تلك كان تكون يتم قد لقد كما مع ما لا لم لن كل بعض بين عند بعد قبل حيث إذا عندما الذي التي الذين التي بها لها له لهم".split(" "));
+const clean=s=>s.replace(/\r/g,"\n").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+function words(s){return(s.toLowerCase().match(/[\u0621-\u064A\u0660-\u0669a-z0-9]{3,}/g)||[]).filter(w=>!stop.has(w));}
+function summarize(source,level){
+ const text=clean(source),sentences=text.split(/(?<=[.!؟؛])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>18);
+ if(text.length<120||sentences.length<2)throw Error("النص قصير. أضف فقرتين أو أكثر.");
+ const freq=new Map();for(const w of words(text))freq.set(w,(freq.get(w)||0)+1);
+ const markers=["تعريف","يعرف","يقصد","قانون","نظرية","سبب","نتيجة","أهمية","مميزات","عيوب","خطوات","مراحل","أنواع","خصائص","ينقسم","ينتج","لذلك","بالتالي","مثال","شرط","قاعدة"];
+ const ranked=sentences.map((sentence,index)=>{const ws=words(sentence),unique=new Set(ws);let score=0;for(const w of unique)score+=Math.log(1+(freq.get(w)||0));for(const m of markers)if(sentence.includes(m))score+=1.5;if(/[0-9٠-٩]/.test(sentence))score+=0.7;if(sentence.length>45&&sentence.length<260)score+=0.8;return{sentence,index,score:score/Math.max(1,Math.sqrt(ws.length))};}).sort((a,b)=>b.score-a.score);
+ const ratio=level==="short"?.22:level==="long"?.62:.4,count=Math.min(20,Math.max(level==="short"?2:3,Math.ceil(sentences.length*ratio)));
+ const keyPoints=ranked.slice(0,count).sort((a,b)=>a.index-b.index).map(x=>x.sentence);
+ const definitions=sentences.filter(x=>/(هو|هي|يعني|يقصد|تعريف|يعرف|ينقسم إلى|عبارة عن)/.test(x)).slice(0,10);
+ const questions=keyPoints.slice(0,8).map((x,i)=>"س"+(i+1)+": اشرح الفكرة بأسلوبك: "+(x.length>130?x.slice(0,127)+"…":x));
+ return{summary:keyPoints.join("\n\n"),keyPoints,definitions,questions};
+}
+function draw(r,title){
+ result=r;$("resultTitle").textContent="ملخص: "+(title||"الدرس");$("summary").textContent=r.summary;
+ for(const [id,items] of [["points",r.keyPoints],["definitions",r.definitions.length?r.definitions:r.keyPoints.slice(0,5)],["questions",r.questions]]){$(id).replaceChildren();items.forEach(item=>{const li=document.createElement("li");li.textContent=item;$(id).append(li);});}
+ $("output").classList.remove("hidden");$("saveMessage").textContent="";
+}
+function fullText(){return["عم سيد للتلخيص",$("resultTitle").textContent,"الملخص",result.summary,"أهم النقاط",result.keyPoints.join("\n"),"تعريفات وجمل مهمة",result.definitions.join("\n"),"أسئلة المراجعة",result.questions.join("\n")].join("\n\n");}
+async function history(){
+ const box=$("history");box.textContent="جاري تحميل ملخصاتك...";
+ try{const snap=await getDocs(query(collection(db,"studentSummaries"),where("uid","==",auth.currentUser.uid)));
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));box.replaceChildren();
+ if(!rows.length){box.textContent="لا توجد ملخصات محفوظة حتى الآن.";return;}
+ rows.forEach(row=>{const wrap=document.createElement("div");wrap.className="history-item";const h=document.createElement("b");h.textContent=row.title||"ملخص";const p=document.createElement("p");p.textContent=row.createdAt?.toDate?row.createdAt.toDate().toLocaleString("ar-EG"):"ملخص محفوظ";
+ const preview=document.createElement("p");preview.textContent=(row.summary||"").slice(0,180);const show=document.createElement("button");show.className="secondary";show.textContent="عرض";show.onclick=()=>{draw({summary:row.summary||"",keyPoints:row.keyPoints||[],definitions:row.definitions||[],questions:row.questions||[]},row.title);window.scrollTo({top:0,behavior:"smooth"});};
+ const remove=document.createElement("button");remove.className="secondary";remove.textContent="حذف";remove.onclick=async()=>{if(!confirm("حذف الملخص نهائيًا؟"))return;try{await deleteDoc(doc(db,"studentSummaries",row.id));await history();}catch(e){$("message").textContent="تعذر الحذف: "+e.message;}};
+ const actions=document.createElement("div");actions.className="actions";actions.append(show,remove);wrap.append(h,p,preview,actions);box.append(wrap);});
+ }catch(e){box.textContent="تعذر تحميل الملخصات: "+e.message;}
+}
+onAuthStateChanged(auth,async user=>{
+ if(!user){$("gate").textContent="سجّل الدخول من صفحة تابع أولًا لاستخدام عم سيد.";return;}
+ try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists()||["stopped","suspended"].includes(snap.data().status))throw Error("الحساب غير متاح حاليًا.");
+ profile=snap.data();$("gate").classList.add("hidden");$("workspace").classList.remove("hidden");await history();
+ }catch(e){$("gate").textContent=e.message;}
+});
+$("make").onclick=()=>{try{const title=$("title").value.trim(),source=$("source").value;if(!title)throw Error("اكتب اسم الدرس أولًا.");result=summarize(source,$("level").value);draw(result,title);$("message").textContent="تم إعداد الملخص. راجعه وعدّل ملاحظاتك قبل الاعتماد عليه."; }catch(e){$("message").textContent=e.message;}};
+$("clear").onclick=()=>{$("source").value="";$("message").textContent="تم مسح النص.";};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(fullText());$("saveMessage").textContent="تم نسخ الملخص."; }catch(e){$("saveMessage").textContent="تعذر النسخ من المتصفح. حدد النص وانسخه يدويًا.";}};
+$("save").onclick=async()=>{if(!result||!auth.currentUser)return;const title=$("title").value.trim()||"ملخص الدرس";try{$("save").disabled=true;await addDoc(collection(db,"studentSummaries"),{uid:auth.currentUser.uid,stage:profile.stage,title,sourceType:"text",summary:result.summary,keyPoints:result.keyPoints,definitions:result.definitions,questions:result.questions,createdAt:serverTimestamp()});$("saveMessage").textContent="تم حفظ الملخص في حسابك فقط.";await history();}catch(e){$("saveMessage").textContent="تعذر الحفظ: "+e.message;}finally{$("save").disabled=false;}};
+$("refresh").onclick=history;
+</script></body></html>
