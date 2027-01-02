@@ -27,7 +27,7 @@ button:disabled{opacity:.5}
 <body>
 <header>
 <h1>تابع | لوحة الإدارة</h1>
-<p>إدارة الطلاب والدروس والاشتراكات</p>
+<p>إدارة الطلاب والدروس والمتابعة</p>
 </header>
 
 <main>
@@ -120,16 +120,12 @@ button:disabled{opacity:.5}
 <div id="seedLearningStatus" class="small">لم يتم تشغيل الإضافة بعد.</div>
 </div>
 
-<div class="card">
-<h2>طلبات الاشتراك الجديدة</h2>
-<button id="refreshRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
-<div id="requestsList">جاري تحميل الطلبات...</div>
 </div>
 
 <div class="card">
 <h2>طلبات انضمام المدرسين</h2>
 <button id="refreshTeachersBtn" class="secondary">تحديث طلبات المدرسين</button>
-<div id="teacherRequestsList">جاري تحميل الطلبات...</div><p class="small">أدخل قيمة اشتراك كل مدرس عند اعتماده. القيمة قابلة للتحديد حسب الاتفاق.</p>
+<div id="teacherRequestsList">جاري تحميل الطلبات...</div><p class="small">اعتماد المدرس مجاني. تظل صلاحية النشر والتدريس خاضعة لمراجعة الإدارة.</p>
 </div>
 
 <div class="card">
@@ -137,13 +133,13 @@ button:disabled{opacity:.5}
 <p class="small">راجع بيانات ولي الأمر وتأكد من هوية الطالب قبل إدخال معرّف حسابه واعتماد الربط.</p>
 <button id="refreshParentsBtn" class="secondary">تحديث طلبات أولياء الأمور</button>
 <div id="parentRequestsList">جاري تحميل الطلبات...</div>
-</div><div class="card"><h2>طلبات اشتراك أولياء الأمور</h2><p class="small">راجع مرجع التحويل يدويًا قبل اعتماد الاشتراك. مدة الاشتراك 30 يومًا.</p><button id="refreshParentPaymentsBtn" class="secondary">تحديث طلبات الدفع</button><div id="parentPaymentRequestsList">جاري تحميل طلبات الدفع...</div></div><div class="card"><h2>طلبات اشتراك المدرسين</h2><p class="small">تحقق من وصول المبلغ قبل اعتماد التفعيل لمدة 30 يومًا.</p><button id="refreshTeacherPaymentsBtn" class="secondary">تحديث طلبات دفع المدرسين</button><div id="teacherPaymentRequestsList">جاري تحميل الطلبات...</div>
+</div>
 </div>
 
-<div class="card"><h2>🤎 طلبات مساحة راحة</h2><p class="small">خدمة مستقلة باشتراك منفصل. يستقبل هذا القسم الاسم ورقم الهاتف فقط، وتتواصل الإدارة لإرسال التفاصيل. تعامل مع بيانات التواصل بسرية.</p><button id="refreshWellbeingRequestsBtn" class="secondary">تحديث طلبات مساحة راحة</button><div id="wellbeingRequestsQueue">اضغط تحديث لعرض الطلبات.</div></div>
+<div class="card"><h2>🤎 طلبات مساحة راحة</h2><p class="small">خدمة مجانية ضمن تابع. يستقبل هذا القسم الاسم ورقم الهاتف فقط، وتتواصل الإدارة لإرسال التفاصيل. تعامل مع بيانات التواصل بسرية.</p><button id="refreshWellbeingRequestsBtn" class="secondary">تحديث طلبات مساحة راحة</button><div id="wellbeingRequestsQueue">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card">
 <h2>طلبات الدعم والمساعدة</h2>
-<p class="small">طلبات الطلاب وأولياء الأمور النشطين. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات دفع سرية.</p>
+<p class="small">طلبات الطلاب وأولياء الأمور. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات سرية.</p>
 <button id="refreshSupportBtn" class="secondary">تحديث طلبات الدعم</button>
 <div id="supportQueue">اضغط تحديث لعرض الطلبات.</div>
 </div>
@@ -190,7 +186,7 @@ button:disabled{opacity:.5}
 
 <div class="card">
 <h2>متابعة الطالب بالتفصيل</h2>
-<p class="small">اختر طالبًا لعرض إنجاز مهامه وسجل حضوره وحالة اشتراكه.</p>
+<p class="small">اختر طالبًا لعرض إنجاز مهامه وسجل حضوره ومستوى تقدمه.</p>
 <select id="followupStudent"><option value="">اختر الطالب</option></select>
 <button id="loadStudentFollowupBtn" class="secondary">عرض ملف المتابعة</button>
 <div id="studentFollowupReport">اختر طالبًا لعرض تقريره.</div>
@@ -248,7 +244,7 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
-<h2>إدارة الطلاب والاشتراكات</h2>
+<h2>إدارة حسابات الطلاب</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
 </div>
@@ -314,9 +310,8 @@ onAuthStateChanged(auth,async user=>{
   await populateFollowupStudents();
   await loadLessons();
   await loadContentQueue();
-  await loadRequests();
-  await loadParentRequests();await loadParentPaymentRequests();
-  await loadTeacherRequests();await loadTeacherPaymentRequests();
+  await loadParentRequests();
+  await loadTeacherRequests();
   await loadStaffRequests();
   await loadStaffAssignees();
   await loadStaffTasks();
@@ -698,35 +693,21 @@ async function loadStudents(){
     const name=document.createElement("b");name.textContent=data.name||"بدون اسم";
     const stage=document.createElement("div");stage.textContent="الصف: "+(data.stage||"غير محدد");
     const status=document.createElement("div");status.textContent="الحالة: "+(data.status||"في الانتظار");
-    const dates=document.createElement("div");dates.className="small";
-    dates.textContent="بداية الاشتراك: "+formatDate(data.subscriptionStart)+" | النهاية: "+formatDate(data.subscriptionEnd);
-    const activate=document.createElement("button");activate.textContent="تفعيل 30 يومًا";activate.onclick=()=>activateStudent(studentDoc.id);
+    const actions=document.createElement("div");
+    if(data.status==="stopped"||data.status==="suspended"){
+     const restore=document.createElement("button");restore.textContent="إعادة تفعيل الحساب مجانًا";restore.onclick=()=>restoreStudent(studentDoc.id);actions.append(restore);
+    }
     const stop=document.createElement("button");stop.className="stop";stop.textContent="إيقاف الطالب";stop.onclick=()=>stopStudent(studentDoc.id);
-    item.append(name,stage,status,dates,activate,stop);list.append(item);
+    actions.append(stop);item.append(name,stage,status,actions);list.append(item);
    }
   }
  }catch(e){list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";}
 }
-async function activateStudent(id){
- if(!confirm("هل راجعت الاشتراك وتريد تفعيله 30 يومًا؟"))return;
- try{
-  requireAdmin();
-  const start=new Date();
-  const end=new Date(start);
-  end.setDate(end.getDate()+30);
-  await updateDoc(doc(db,"students",id),{
-   status:"active",
-   subscriptionStart:Timestamp.fromDate(start),
-   subscriptionEnd:Timestamp.fromDate(end),
-   updatedAt:serverTimestamp()
-  });
-  message("تم تفعيل الاشتراك 30 يومًا.");
-  await loadStudents();
- }catch(e){
-  message("تعذر التفعيل: "+e.message);
- }
+async function restoreStudent(id){
+ if(!confirm("إعادة تفعيل حساب الطالب مجانًا؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"students",id),{status:"active",updatedAt:serverTimestamp()});message("تمت إعادة تفعيل الحساب مجانًا.");await loadStudents();}
+ catch(e){message("تعذر إعادة التفعيل: "+e.message);}
 }
-
 async function stopStudent(id){
  if(!confirm("هل تريد إيقاف هذا الطالب؟"))return;
  try{
@@ -743,74 +724,6 @@ async function stopStudent(id){
 }
 
 $("refreshBtn").onclick=loadStudents;
-
-async function loadRequests(){
- const list=$("requestsList");
- list.textContent="جاري تحميل طلبات الاشتراك...";
- try{
-  requireAdmin();
-  const snap=await getDocs(collection(db,"paymentRequests"));
-  list.replaceChildren();
-  if(snap.empty){list.textContent="لا توجد طلبات اشتراك حتى الآن.";return;}
-  const pending=[];
-  snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
-  if(!pending.length){list.textContent="لا توجد طلبات معلقة للمراجعة.";return;}
-  pending.forEach(({id,data})=>{
-   const item=document.createElement("div");item.className="item";
-   const title=document.createElement("b");title.textContent=(data.studentName||"طالب بدون اسم")+" — "+(data.stage||"مرحلة غير محددة");
-   const details=document.createElement("div");
-   details.textContent="المبلغ: "+(data.amount||50)+" جنيه | تاريخ التحويل: "+(data.paymentDate||"غير محدد")+" | مرجع العملية: "+(data.paymentReference||"غير متاح");
-   const uid=document.createElement("div");uid.className="small";uid.textContent="معرّف حساب الطالب: "+(data.studentUid||"غير متاح");
-   const approve=document.createElement("button");approve.textContent="موافقة وتفعيل 30 يومًا";approve.onclick=()=>approvePayment(id,data);
-   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectPayment(id);
-   item.append(title,details,uid,approve,reject);list.append(item);
-  });
- }catch(e){list.textContent="تعذر تحميل الطلبات. تحقق من قواعد Firestore.";console.error(e);}
-}
-async function approvePayment(requestId,data){
- if(!confirm("هل تحققت بنفسك من وصول مبلغ التحويل؟ سيتم تفعيل حساب الطالب 30 يومًا."))return;
- try{
-  requireAdmin();
-  const adminUid=auth.currentUser.uid;
-  const requestRef=doc(db,"paymentRequests",requestId);
-  const studentUid=data.studentUid;
-  if(!studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
-  const studentRef=doc(db,"students",studentUid);
-  const notificationRef=doc(collection(db,"notifications"));
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.studentUid!==studentUid)throw new Error("بيانات الطالب لا تطابق الطلب.");
-   if(Number(requestData.amount||50)!==50)throw new Error("قيمة الطلب غير مطابقة لاشتراك الطالب.");
-   const studentSnap=await transaction.get(studentRef);
-   if(!studentSnap.exists())throw new Error("حساب الطالب غير موجود.");
-   transaction.update(studentRef,{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-   transaction.set(notificationRef,{recipientUid:studentUid,recipientRole:"student",title:"تم تفعيل اشتراكك",body:"تمت مراجعة طلب الدفع وتفعيل حسابك لمدة 30 يومًا. ابدأ متابعة مهامك ودروس مرحلتك من لوحة الطالب.",type:"subscription_activated",read:false,createdAt:serverTimestamp(),createdBy:adminUid});
-  });
-  message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
-  await loadRequests();await loadStudents();
- }catch(e){message("تعذر اعتماد الطلب: "+e.message);}
-}
-async function rejectPayment(requestId){
- if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
- try{
-  requireAdmin();
-  const requestRef=doc(db,"paymentRequests",requestId);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
-   if((requestSnap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض الطلب.");
-  await loadRequests();
- }catch(e){message("تعذر رفض الطلب: "+e.message);}
-}
-$("refreshRequestsBtn").onclick=loadRequests;
 
 async function loadParentRequests(){
  const list=$("parentRequestsList");list.textContent="جاري تحميل الطلبات...";
@@ -836,76 +749,6 @@ async function loadParentRequests(){
   });
  }catch(e){list.textContent="تعذر تحميل طلبات أولياء الأمور: "+e.message;}
 }
-async function loadTeacherPaymentRequests(){const list=$("teacherPaymentRequestsList");list.textContent="جاري تحميل الطلبات...";try{requireAdmin();const snap=await getDocs(collection(db,"teacherSubscriptionRequests"));list.replaceChildren();const rows=snap.docs.filter(d=>(d.data().status||"pending")==="pending");if(!rows.length){list.textContent="لا توجد طلبات دفع معلقة.";return}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent="المدرس: "+x.teacherUid;const detail=document.createElement("p");detail.textContent="المبلغ: "+x.amount+" جنيه | مرجع العملية: "+x.paymentReference+" | التاريخ: "+x.paymentDate;const approve=document.createElement("button");approve.textContent="اعتماد وتفعيل 30 يومًا";approve.onclick=()=>approveTeacherPayment(d.id,x);const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectTeacherPayment(d.id);item.append(title,detail,approve,reject);list.append(item)})}catch(e){list.textContent="تعذر تحميل طلبات المدرسين: "+e.message}}
-async function approveTeacherPayment(id,data){
- try{
-  requireAdmin();
-  if(!confirm("هل تحققت من وصول "+data.amount+" جنيهًا؟ سيتم تفعيل أدوات المدرس 30 يومًا."))return;
-  if(!data.teacherUid)throw new Error("طلب الدفع لا يحتوي على معرّف مدرس صحيح.");
-  const adminUid=auth.currentUser.uid,requestRef=doc(db,"teacherSubscriptionRequests",id),teacherRef=doc(db,"teachers",data.teacherUid);
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الدفع غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.teacherUid!==data.teacherUid)throw new Error("بيانات المدرس لا تطابق الطلب.");
-   const teacherSnap=await transaction.get(teacherRef);
-   if(!teacherSnap.exists())throw new Error("حساب المدرس غير موجود.");
-   transaction.update(teacherRef,{subscriptionStatus:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),subscriptionReviewedAt:serverTimestamp(),subscriptionReviewedBy:adminUid});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-  });
-  message("تم تفعيل اشتراك المدرس 30 يومًا.");await loadTeacherPaymentRequests();
- }catch(e){message("تعذر اعتماد الدفع: "+e.message)}
-}
-async function rejectTeacherPayment(id){
- try{
-  requireAdmin();const requestRef=doc(db,"teacherSubscriptionRequests",id);
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(requestRef);
-   if(!snap.exists())throw new Error("طلب الدفع غير موجود.");
-   if((snap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض طلب الدفع.");await loadTeacherPaymentRequests();
- }catch(e){message("تعذر رفض طلب الدفع: "+e.message)}
-}
-$("refreshTeacherPaymentsBtn").onclick=loadTeacherPaymentRequests;
-async function loadParentPaymentRequests(){const list=$("parentPaymentRequestsList");list.textContent="جاري تحميل طلبات الدفع...";try{requireAdmin();const snap=await getDocs(collection(db,"parentSubscriptionRequests"));list.replaceChildren();const rows=snap.docs.filter(d=>(d.data().status||"pending")==="pending");if(!rows.length){list.textContent="لا توجد طلبات دفع معلقة.";return}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent="ولي الأمر: "+x.parentUid;const detail=document.createElement("p");detail.textContent="المبلغ: 25 جنيهًا | مرجع العملية: "+x.paymentReference+" | التاريخ: "+x.paymentDate;const approve=document.createElement("button");approve.textContent="اعتماد وتفعيل 30 يومًا";approve.onclick=()=>approveParentPayment(d.id,x);const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectParentPayment(d.id);item.append(title,detail,approve,reject);list.append(item)})}catch(e){list.textContent="تعذر تحميل طلبات الدفع: "+e.message}}
-async function approveParentPayment(id,data){
- try{
-  requireAdmin();
-  if(!confirm("هل تحققت من وصول 25 جنيهًا؟ سيتم تفعيل اشتراك ولي الأمر 30 يومًا."))return;
-  if(!data.parentUid)throw new Error("طلب الدفع لا يحتوي على معرّف ولي أمر صحيح.");
-  const adminUid=auth.currentUser.uid,requestRef=doc(db,"parentSubscriptionRequests",id),parentRef=doc(db,"parents",data.parentUid);
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الدفع غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.parentUid!==data.parentUid)throw new Error("بيانات ولي الأمر لا تطابق الطلب.");
-   const parentSnap=await transaction.get(parentRef);
-   if(!parentSnap.exists())throw new Error("حساب ولي الأمر غير موجود.");
-   transaction.update(parentRef,{subscriptionStatus:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-  });
-  message("تم تفعيل اشتراك ولي الأمر 30 يومًا.");await loadParentPaymentRequests();
- }catch(e){message("تعذر اعتماد الدفع: "+e.message)}
-}
-async function rejectParentPayment(id){
- try{
-  requireAdmin();const requestRef=doc(db,"parentSubscriptionRequests",id);
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(requestRef);
-   if(!snap.exists())throw new Error("طلب الدفع غير موجود.");
-   if((snap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض طلب الدفع.");await loadParentPaymentRequests();
- }catch(e){message("تعذر رفض الطلب: "+e.message)}
-}
-$("refreshParentPaymentsBtn").onclick=loadParentPaymentRequests;
 async function approveParentRequest(requestId,data,studentUid){
  try{
   requireAdmin();
@@ -1130,21 +973,20 @@ async function loadTeacherRequests(){
    const title=document.createElement("b");title.textContent=data.name||"مدرس بدون اسم";
    const details=document.createElement("div");details.textContent="المادة: "+(data.subject||"—")+" | المرحلة: "+(data.stage||"—")+" | الهاتف: "+(data.phone||"—")+" | البريد: "+(data.email||"—");
    const uid=document.createElement("div");uid.className="small";uid.textContent="Teacher UID: "+(data.teacherUid||"—");
-   const fee=document.createElement("input");fee.type="number";fee.min="1";fee.step="1";fee.placeholder="قيمة الاشتراك بالجنيه";fee.style.cssText="width:100%;padding:10px;margin:8px 0";const approve=document.createElement("button");approve.textContent="اعتماد وتحديد الاشتراك";approve.onclick=()=>approveTeacher(id,data,Number(fee.value));
+   const approve=document.createElement("button");approve.textContent="اعتماد المدرس مجانًا";approve.onclick=()=>approveTeacher(id,data);
    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectTeacher(id);
    item.append(title,details,uid,approve,reject);list.append(item);
   });
  }catch(e){list.textContent="تعذر تحميل طلبات المدرسين: "+e.message;}
 }
-async function approveTeacher(requestId,data,amount){
- if(!Number.isInteger(amount)||amount<1)throw new Error("أدخل قيمة اشتراك صحيحة بالجنيه.");
- if(!confirm("سيتم اعتماد حساب المدرس وتحديد اشتراكه بمبلغ "+amount+" جنيهًا لمدة 30 يومًا بعد تأكيد الدفع. هل تريد المتابعة؟"))return;
+async function approveTeacher(requestId,data){
+ if(!confirm("سيتم اعتماد حساب المدرس مجانًا، مع بقاء المحتوى خاضعًا لمراجعة الإدارة. هل تريد المتابعة؟"))return;
  try{
   requireAdmin();if(!data.teacherUid)throw new Error("معرّف حساب المدرس غير موجود.");
   const batch=writeBatch(db);
-  batch.update(doc(db,"teachers",data.teacherUid),{status:"active",subscriptionStatus:"pending",subscriptionAmount:amount,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  batch.update(doc(db,"teachers",data.teacherUid),{status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   batch.update(doc(db,"teacherRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  await batch.commit();message("تم اعتماد الحساب وتحديد قيمة الاشتراك. الأدوات تظل مقفولة حتى اعتماد الدفع.");await loadTeacherRequests();
+  await batch.commit();message("تم اعتماد حساب المدرس مجانًا. يمكنك مراجعة محتواه قبل النشر.");await loadTeacherRequests();
  }catch(e){message("تعذر اعتماد المدرس: "+e.message);}
 }
 async function rejectTeacher(requestId){
