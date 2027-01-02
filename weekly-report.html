@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b2c">
+<title>تابع | تقرير إنجازي الأسبوعي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#26352b;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:850px;margin:auto;padding:18px}.back{color:#24543d;text-decoration:none;font-weight:bold}.hero{margin-top:15px;padding:24px;border-radius:22px;background:linear-gradient(130deg,#173b2c,#326448);color:#fff}.hero h1{margin:8px 0;color:#f0d78e}.hero p{line-height:1.8;color:#e2e9e2}.card{background:#fff;border:1px solid #e5e2d8;border-radius:17px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f7f5ed;border-radius:13px;padding:15px;text-align:center}.metric b{display:block;font-size:26px;color:#24543d;margin-bottom:6px}.muted{color:#718075;font-size:12px;line-height:1.8}.bar{height:10px;background:#e8ede7;border-radius:20px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:#c5a34f}.status{padding:13px;border-radius:12px;background:#f7f5ed;line-height:1.8}.btn{display:inline-block;background:#24543d;color:#fff;text-decoration:none;padding:11px 15px;border-radius:10px;margin:5px 5px 0 0}@media(max-width:560px){.grid{grid-template-columns:1fr}.hero{padding:19px}}
+</style></head>
+<body><main class="wrap">
+<a class="back" href="junior-zone.html">← منطقة أبطال تابع</a>
+<section class="hero"><div>📊 تقريرك الشخصي</div><h1>إنجازك الأسبوعي</h1><p id="welcome">كل خطوة بتعملها بتفرق. هنا هتشوف المهام اللي سجلت إنجازها خلال آخر 7 أيام.</p></section>
+<section class="card"><h2>ملخص آخر 7 أيام</h2><div class="grid"><div class="metric"><b id="weekDone">—</b><span>مهمة مكتملة</span></div><div class="metric"><b id="allDone">—</b><span>إجمالي إنجازاتك المسجلة</span></div><div class="metric"><b id="weekDays">—</b><span>أيام سجلت فيها إنجاز</span></div></div><div class="bar"><i id="progressBar"></i></div><p class="muted" id="period">الفترة: آخر 7 أيام حتى اليوم.</p></section>
+<section class="card"><h2>رسالتك من تابع 💚</h2><div class="status" id="advice">سجّل دخولك علشان نعرض تقريرك الحقيقي.</div></section>
+<section class="card"><h2>مهم تعرف</h2><p class="muted">التقرير بيحسب المهام اللي اتسجلت كمكتملة في حسابك فقط. مش بيحسب وقت المذاكرة أو الواجبات والاختبارات إلا لو بياناتها متاحة ومسجلة في النظام. لو مفيش إنجازات في الفترة، ده معناه إن مفيش سجلات مكتملة اتسجلت، مش حكم على مجهودك.</p><a class="btn" href="study-coach.html">افتح خطة مذاكرتك</a><a class="btn" href="support.html">اطلب مساعدة</a></section>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"},"weekly-report");
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
+onAuthStateChanged(auth,async user=>{
+ if(!user){$("advice").textContent="سجّل دخولك من تابع الأول، وبعدها افتح التقرير.";return;}
+ try{
+  const student=await getDoc(doc(db,"students",user.uid));
+  if(!student.exists())throw Error("ملف الطالب مش موجود.");
+  $("welcome").textContent="أهلًا يا "+(student.data().name||"بطل تابع")+"! دي إنجازاتك المسجلة، خطوة بخطوة.";
+  const snap=await getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",user.uid)));
+  const now=new Date(),start=new Date(now);start.setDate(now.getDate()-6);start.setHours(0,0,0,0);
+  const rows=snap.docs.map(d=>d.data()).filter(x=>x.done===true);
+  const recent=rows.filter(x=>x.completedAt?.toDate&&x.completedAt.toDate()>=start&&x.completedAt.toDate()<=now);
+  const days=new Set(recent.map(x=>x.completedAt.toDate().toLocaleDateString("en-CA")));
+  $("weekDone").textContent=recent.length;$("allDone").textContent=rows.length;$("weekDays").textContent=days.size;
+  $("progressBar").style.width=Math.min(100,days.size/7*100)+"%";
+  $("period").textContent="الفترة من "+fmt(start)+" إلى "+fmt(now)+" — حسب المهام المسجلة في حسابك.";
+  $("advice").textContent=recent.length===0?"لسه مفيش مهام مكتملة متسجلة خلال آخر 7 أيام. اختار مهمة صغيرة وابدأ النهارده؛ البداية أهم من الكمال.":recent.length<4?"بداية كويسة! أنجزت "+recent.length+" مهمة خلال آخر 7 أيام. اختار هدف صغير للأسبوع الجاي وحافظ على الاستمرار.":"عاش يا بطل! أنجزت "+recent.length+" مهمة خلال آخر 7 أيام. حافظ على التوازن وخد راحتك، والاستمرار أهم من الضغط.";
+ }catch(e){$("advice").textContent="تعذر تحميل التقرير: "+e.message+" — لو ظهرت مشكلة صلاحيات، راجع قواعد Firestore مع الإدارة.";}
+});
+</script></body></html>
