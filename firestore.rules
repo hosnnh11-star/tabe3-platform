@@ -44,7 +44,7 @@ match /humanServiceRequests/{requestId} {
   && request.resource.data.status == "pending"
   && request.resource.data.createdAt == request.time;
  allow get: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
- allow list: if isAdmin();
+ allow list: if isAdmin() || (signedIn() && resource.data.studentUid == request.auth.uid);
  allow update: if isAdmin()
   && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","reviewedAt","reviewedBy"])
   && request.resource.data.status in ["approved","rejected"]
@@ -535,9 +535,9 @@ match /studentStudyData/{studentId} {
 
  // ملفات المتابعة: بيانات التقييم والملاحظات داخلية للموظف والإدارة فقط.
  match /followupProfiles/{studentId} {
-  allow get: if isAdmin() || isAssignedFollowup(studentId);
+  allow get: if isAdmin() || (isAssignedFollowup(studentId) && studentHasHumanServiceAccess(studentId, "followup"));
   allow list: if isAdmin();
-  allow create, update: if isAdmin() || (isAssignedFollowup(studentId) && request.resource.data.studentUid == studentId && request.resource.data.staffUid == request.auth.uid && request.resource.data.keys().hasOnly(["studentUid","staffUid","level","strengths","challenges","dailyTime","goal","updatedAt"]) && request.resource.data.level in ["مبتدئ","متوسط","جيد","متقدم"] && request.resource.data.strengths is string && request.resource.data.challenges is string && request.resource.data.dailyTime is string && request.resource.data.goal is string && request.resource.data.updatedAt == request.time);
+  allow create, update: if isAdmin() || (isAssignedFollowup(studentId) && studentHasHumanServiceAccess(studentId, "followup") && request.resource.data.studentUid == studentId && request.resource.data.staffUid == request.auth.uid && request.resource.data.keys().hasOnly(["studentUid","staffUid","level","strengths","challenges","dailyTime","goal","updatedAt"]) && request.resource.data.level in ["مبتدئ","متوسط","جيد","متقدم"] && request.resource.data.strengths is string && request.resource.data.challenges is string && request.resource.data.dailyTime is string && request.resource.data.goal is string && request.resource.data.updatedAt == request.time);
   allow delete: if isAdmin();
  }
  match /followupPlans/{studentId} {
@@ -591,18 +591,18 @@ match /studentStudyData/{studentId} {
  }
  match /followupPrivateNotes/{noteId} {
   allow create: if signedIn() && request.resource.data.keys().hasOnly(["studentUid","staffUid","note","createdAt","createdBy"]) && request.resource.data.studentUid is string && isAssignedFollowup(request.resource.data.studentUid) && request.resource.data.staffUid == request.auth.uid && request.resource.data.note is string && request.resource.data.note.size() <= 2000 && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
-  allow get, list: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid));
+  allow get, list: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && studentHasHumanServiceAccess(resource.data.studentUid, "followup"));
   allow update, delete: if isAdmin();
  }
  match /followupWeeklyReports/{reportId} {
-  allow create: if signedIn() && request.resource.data.keys().hasOnly(["studentUid","staffUid","achievements","improvements","nextSteps","published","createdAt","createdBy"]) && request.resource.data.studentUid is string && isAssignedFollowup(request.resource.data.studentUid) && request.resource.data.staffUid == request.auth.uid && request.resource.data.achievements is string && request.resource.data.improvements is string && request.resource.data.nextSteps is string && request.resource.data.published == true && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
+  allow create: if signedIn() && request.resource.data.keys().hasOnly(["studentUid","staffUid","achievements","improvements","nextSteps","published","createdAt","createdBy"]) && request.resource.data.studentUid is string && isAssignedFollowup(request.resource.data.studentUid) && studentHasHumanServiceAccess(request.resource.data.studentUid, "followup") && request.resource.data.staffUid == request.auth.uid && request.resource.data.achievements is string && request.resource.data.improvements is string && request.resource.data.nextSteps is string && request.resource.data.published == true && request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid;
   allow get, list: if isAdmin() || (signedIn() && ((resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && studentHasHumanServiceAccess(resource.data.studentUid, "followup")) || (request.auth.uid == resource.data.studentUid && resource.data.published == true && hasHumanServiceAccess(resource.data.studentUid, "followup"))));
   allow update, delete: if isAdmin();
  }
  match /followupHelpRequests/{requestId} {
   allow create: if isActiveStudent() && hasHumanServiceAccess(request.auth.uid, "followup") && request.resource.data.keys().hasOnly(["studentUid","staffUid","groupId","message","status","createdAt"]) && request.resource.data.studentUid == request.auth.uid && isAssignedFollowup(request.auth.uid) && request.resource.data.staffUid == get(/databases/$(database)/documents/followupAssignments/$(request.auth.uid)).data.staffUid && request.resource.data.message is string && request.resource.data.message.size() >= 4 && request.resource.data.message.size() <= 1000 && request.resource.data.status == "open" && request.resource.data.createdAt == request.time;
   allow get, list: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && studentHasHumanServiceAccess(resource.data.studentUid, "followup")) || (signedIn() && resource.data.studentUid == request.auth.uid && hasHumanServiceAccess(request.auth.uid, "followup"));
-  allow update: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt"]) && request.resource.data.status in ["open","in_progress","resolved"] && request.resource.data.updatedAt == request.time);
+  allow update: if isAdmin() || (signedIn() && resource.data.staffUid == request.auth.uid && isAssignedFollowup(resource.data.studentUid) && studentHasHumanServiceAccess(resource.data.studentUid, "followup") && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status","updatedAt"]) && request.resource.data.status in ["open","in_progress","resolved"] && request.resource.data.updatedAt == request.time);
   allow delete: if isAdmin();
  }
  match /followupReviews/{studentId} {
