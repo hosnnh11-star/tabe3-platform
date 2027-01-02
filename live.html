@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1b12;color:#f1f7f2;font-family:Tahoma,Arial}header{padding:18px;text-align:center;background:#123d28;border-bottom:2px solid #d7b45b}main{max-width:900px;margin:auto;padding:14px}.card{background:#17271d;border:1px solid #31513b;border-radius:15px;padding:16px;margin:12px 0}.muted,.small{color:#b9cbbb;font-size:13px;line-height:1.8}button,input,textarea{font:inherit;border-radius:9px;padding:12px}button{border:0;background:#0b8754;color:white;font-weight:bold;cursor:pointer}input,textarea{width:100%;background:#102017;color:white;border:1px solid #365540}textarea{min-height:75px}.hidden{display:none!important}.session{padding:13px;border:1px solid #365540;border-radius:12px;margin:10px 0}.live{color:#8ee6aa;font-weight:bold}.player{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}.questions{height:250px;overflow:auto;background:#102017;border-radius:10px;padding:10px;margin:10px 0}.question{padding:8px;border-bottom:1px solid #31513b;line-height:1.7}.row{display:flex;gap:8px}.row button{white-space:nowrap}
 </style></head><body><header><h1>تابع | الفصول المباشرة</h1><p class="small">شاهد مدرسك واسأل أثناء الحصة — الكاميرا والميكروفون للمدرس فقط</p></header><main>
-<div id="state" class="card">جاري التحقق من حسابك...</div><section id="sessions" class="card hidden"><h2>حصص مرحلتك</h2><p class="muted">اختر الحصة. الحصص المباشرة تظهر أولًا.</p><div id="sessionList">جاري تحميل الحصص...</div></section>
+<div id="state" class="card">جاري التحقق من حسابك...</div><section id="liveRequest" class="card hidden"><h2>الفصول المباشرة خدمة بشرية</h2><p class="muted">كل الخدمات متاحة مجانًا خلال أول عشرة أيام من إطلاق تابع. بعد التجربة تظل أدوات المذاكرة الذاتية مجانية، أما الحصص المباشرة مع المدرس فتحتاج اشتراكًا اختياريًا.</p><textarea id="liveRequestMessage" maxlength="500" placeholder="ملاحظة للإدارة (اختياري)"></textarea><button id="requestLiveAccess">طلب الاشتراك في الفصول المباشرة</button><p id="liveRequestStatus" class="muted"></p></section><section id="sessions" class="card hidden"><h2>حصص مرحلتك</h2><p class="muted">اختر الحصة. الحصص المباشرة تظهر أولًا.</p><div id="sessionList">جاري تحميل الحصص...</div></section>
 <section id="room" class="card hidden"><h2 id="roomTitle">الفصل المباشر</h2><p id="roomInfo" class="muted"></p><div id="playerWrap"></div><p id="roomDescription" class="muted"></p><h3>أسئلة الفصل</h3><p class="small">اكتب سؤالك هنا. الطلاب الآخرون لا يرون اسمك أو رقم هاتفك. الإدارة تقدر تراجع الرسائل.</p><div id="questions" class="questions" aria-live="polite"></div><textarea id="questionText" maxlength="500" placeholder="اكتب سؤالك للمدرس..."></textarea><div class="row"><button id="sendQuestion" style="flex:1">إرسال السؤال</button><button id="backSessions" class="hidden">رجوع</button></div><p id="questionState" class="small"></p></section>
 </main><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -17,5 +17,31 @@ function openRoom(s){selected=s;show("sessions",false);show("room");$("roomTitle
 async function loadSessions(){const list=$("sessionList");list.textContent="جاري تحميل الحصص...";try{const snap=await getDocs(query(collection(db,"liveSessions"),where("stage","==",student.stage)));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>["scheduled","live"].includes(x.status)).sort((a,b)=>(a.status==="live"?0:1)-(b.status==="live"?0:1)||String(a.dateTime||"").localeCompare(String(b.dateTime||"")));list.replaceChildren();if(!rows.length){list.textContent="لا توجد حصص مباشرة أو مجدولة لمرحلتك حاليًا.";return}rows.forEach(x=>{const card=document.createElement("div");card.className="session";const h=document.createElement("h3");h.textContent=x.title||"حصة مباشرة";const p=document.createElement("p");p.className="muted";p.textContent=(x.subject?x.subject+" — ":"")+(x.dateTime||"");const status=document.createElement("p");status.className=x.status==="live"?"live":"muted";status.textContent=x.status==="live"?"● مباشر الآن":"موعد مجدول";const b=document.createElement("button");b.textContent=x.status==="live"?"دخول الفصل":"عرض تفاصيل الحصة";b.onclick=()=>openRoom(x);card.append(h,p,status,b);list.append(card)})}catch(e){list.textContent="تعذر تحميل الحصص: "+e.message+" — قد تحتاج الإدارة إلى نشر قواعد Firestore."}}
 $("sendQuestion").onclick=async()=>{const text=$("questionText").value.trim();if(!selected||text.length<2){$("questionState").textContent="اكتب سؤالك أولًا.";return}try{$("sendQuestion").disabled=true;await addDoc(collection(db,"liveSessions",selected.id,"questions"),{studentUid:auth.currentUser.uid,stage:student.stage,text,createdAt:serverTimestamp()});$("questionText").value="";$("questionState").textContent="تم إرسال سؤالك للفصل."}catch(e){$("questionState").textContent="تعذر إرسال السؤال: "+e.message}finally{$("sendQuestion").disabled=false}};
 $("backSessions").onclick=()=>{if(stopQuestions)stopQuestions();show("room",false);show("sessions");};
-onAuthStateChanged(auth,async u=>{if(!u){$("state").textContent="سجّل دخولك من صفحة تابع أولًا.";return}try{const p=await getDoc(doc(db,"students",u.uid));if(!p.exists()||p.data().status==="stopped"||p.data().status==="suspended")throw new Error("الفصول المباشرة متاحة مجانًا لطلاب تابع المعتمدين بالحساب.");student={uid:u.uid,stage:p.data().stage};$("state").textContent="أهلًا بك. حصص مرحلتك تظهر هنا.";show("sessions");await loadSessions()}catch(e){$("state").textContent=e.message}});
-</script></body></html>
+async function hasLiveAccess(uid){
+ const [setting,subscription]=await Promise.all([getDoc(doc(db,"platformSettings","access")),getDoc(doc(db,"humanServiceSubscriptions",uid+"_live"))]);
+ const now=Date.now(),cfg=setting.exists()?setting.data():{};
+ const start=cfg.trialStartAt?.toDate?cfg.trialStartAt.toDate().getTime():NaN,end=cfg.trialEndAt?.toDate?cfg.trialEndAt.toDate().getTime():NaN;
+ const trial=Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
+ const paid=subscription.exists()&&subscription.data().status==="active"&&subscription.data().expiresAt?.toDate&&subscription.data().expiresAt.toDate().getTime()>now;
+ return {allowed:trial||paid,trial,expires:subscription.exists()?subscription.data().expiresAt:null};
+}
+$("requestLiveAccess").onclick=async()=>{try{
+ const uid=auth.currentUser.uid;
+ const existing=await getDocs(query(collection(db,"humanServiceRequests"),where("studentUid","==",uid),where("service","==","live")));
+ if(existing.docs.some(d=>d.data().status==="pending")){$("liveRequestStatus").textContent="لديك طلب اشتراك قيد المراجعة بالفعل.";return;}
+ $("requestLiveAccess").disabled=true;
+ await addDoc(collection(db,"humanServiceRequests"),{studentUid:uid,service:"live",message:$("liveRequestMessage").value.trim(),status:"pending",createdAt:serverTimestamp()});
+ $("liveRequestMessage").value="";$("liveRequestStatus").textContent="وصل طلبك للإدارة لمراجعة الاشتراك.";
+ }catch(e){$("liveRequestStatus").textContent="تعذر إرسال الطلب: "+e.message;}finally{$("requestLiveAccess").disabled=false;}};
+onAuthStateChanged(auth,async u=>{
+ if(!u){$("state").textContent="سجّل الدخول من صفحة تابع أولًا.";return;}
+ try{
+  const p=await getDoc(doc(db,"students",u.uid));
+  if(!p.exists()||p.data().status!=="active")throw new Error("الفصول المباشرة تظهر بعد اعتماد حساب الطالب من الإدارة.");
+  student={uid:u.uid,stage:p.data().stage};
+  const access=await hasLiveAccess(u.uid);
+  if(!access.allowed){$("state").textContent="الحصص المباشرة مع المدرس خدمة بشرية باشتراك اختياري بعد انتهاء الفترة المجانية.";show("liveRequest");return;}
+  $("state").textContent=access.trial?"الفصول المباشرة متاحة مجانًا خلال فترة العشرة أيام.":"اشتراك الفصول المباشرة مفعل حتى "+(access.expires?.toDate?access.expires.toDate().toLocaleDateString("ar-EG"):"تاريخ غير محدد");
+  show("sessions");await loadSessions();
+ }catch(e){$("state").textContent=e.message;}
+});</script></body></html>
