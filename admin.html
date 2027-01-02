@@ -631,8 +631,8 @@ async function loadStudentFollowup(){
  try{requireAdmin();const studentSnap=await getDoc(doc(db,"students",uid));if(!studentSnap.exists())throw new Error("بيانات الطالب غير موجودة.");const student=studentSnap.data();
  const [tasksSnap,progressSnap,attendanceSnap]=await Promise.all([getDocs(query(collection(db,"studyTasks"),where("stage","==",student.stage),where("status","==","published"))),getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",uid))),getDocs(query(collection(db,"attendance"),where("studentUid","==",uid)))]);
  const completed=new Set();progressSnap.forEach(d=>{const x=d.data();if(x.done===true)completed.add(x.taskId);});const done=tasksSnap.docs.filter(t=>completed.has(t.id)).length;const days=[];attendanceSnap.forEach(d=>days.push(d.data().day));days.sort().reverse();box.replaceChildren();
- const line=(label,value)=>{const p=document.createElement("p");p.className="item";p.textContent=label+": "+value;box.append(p);};const end=student.subscriptionEnd&&typeof student.subscriptionEnd.toDate==="function"?student.subscriptionEnd.toDate().toLocaleDateString("ar-EG"):"غير محدد";
- line("اسم الطالب",student.name||"—");line("المرحلة",student.stage||"—");line("حالة الحساب",student.status||"غير محددة");line("نهاية الاشتراك",end);line("إنجاز المهام",done+" من "+tasksSnap.size);line("أيام الحضور المسجلة",attendanceSnap.size);
+ const line=(label,value)=>{const p=document.createElement("p");p.className="item";p.textContent=label+": "+value;box.append(p);};
+ line("اسم الطالب",student.name||"—");line("المرحلة",student.stage||"—");line("حالة الحساب",student.status||"غير محددة");line("إنجاز المهام",done+" من "+tasksSnap.size);line("أيام الحضور المسجلة",attendanceSnap.size);
  const h=document.createElement("h3");h.textContent="آخر أيام الحضور";box.append(h);const p=document.createElement("p");p.className="small";p.textContent=days.slice(0,10).join("، ")||"لا يوجد حضور مسجل.";box.append(p);
  const th=document.createElement("h3");th.textContent="المهام المنشورة للمرحلة";box.append(th);tasksSnap.forEach(t=>{const x=t.data(),item=document.createElement("p");item.className="item";item.textContent=(completed.has(t.id)?"✓ ":"○ ")+(x.title||"مهمة");box.append(item);});
  }catch(e){box.textContent="تعذر تحميل تقرير الطالب: "+e.message;}
@@ -663,7 +663,6 @@ async function loadFollowupAlerts(){
    else{const parsed=new Date(last+"T00:00:00");if(!Number.isNaN(parsed.getTime())&&parsed<cutoff)alerts.push({id:d.id,name,stage:x.stage,reason:"آخر حضور مسجل أقدم من 7 أيام ("+last+")"});}
    const stageTasks=tasksByStage.get(x.stage)||[],completed=completedByStudent.get(d.id)||new Set();
    if(stageTasks.length&&!stageTasks.some(taskId=>completed.has(taskId)))alerts.push({id:d.id,name,stage:x.stage,reason:"لم يسجل إنجاز أي مهمة من المهام المنشورة"});
-   if(x.subscriptionEnd&&typeof x.subscriptionEnd.toDate==="function"){const days=Math.ceil((x.subscriptionEnd.toDate()-today)/86400000);if(days<0)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك منتهٍ ويحتاج مراجعة"});else if(days<=3)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك ينتهي خلال "+days+" يوم"});}
   });
   box.replaceChildren();const summary=document.createElement("p");summary.className="small";summary.textContent="عدد مؤشرات المتابعة التي تحتاج مراجعة: "+alerts.length+" — المؤشرات لا تعني بالضرورة وجود مشكلة.";box.append(summary);
   if(!alerts.length){const p=document.createElement("p");p.textContent="لا توجد مؤشرات متابعة ظاهرة حاليًا.";box.append(p);return;}
