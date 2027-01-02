@@ -1165,14 +1165,14 @@ async function activateHumanService(row){
  try{
   requireAdmin();
   if(!["followup","live","one_to_one"].includes(row.service))throw new Error("نوع الخدمة غير معروف.");
-  const subscriptionRef=doc(db,"humanServiceSubscriptions",row.studentUid+"_"+row.service);
+  const subscriptionRef=doc(db,"students",row.studentUid,"humanServices",row.service);
   const existing=await getDoc(subscriptionRef);
   const now=new Date();
   const currentEnd=existing.exists()&&existing.data().expiresAt?.toDate?existing.data().expiresAt.toDate():null;
   const startsAt=existing.exists()&&existing.data().startsAt?.toDate?existing.data().startsAt.toDate():now;
   const base=currentEnd&&currentEnd>now?currentEnd:now;
   const expiresAt=new Date(base.getTime()+30*24*60*60*1000);
-  await setDoc(subscriptionRef,{studentUid:row.studentUid,service:row.service,status:"active",startsAt:Timestamp.fromDate(startsAt),expiresAt:Timestamp.fromDate(expiresAt),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+  await setDoc(subscriptionRef,{status:"active",startsAt:Timestamp.fromDate(startsAt),expiresAt:Timestamp.fromDate(expiresAt),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
   await updateDoc(doc(db,"humanServiceRequests",row.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
   await addDoc(collection(db,"notifications"),{recipientUid:row.studentUid,recipientRole:"student",title:"تم تفعيل خدمتك في تابع",body:"تم تفعيل "+(humanServiceLabels[row.service]||"الخدمة المطلوبة")+" لمدة 30 يومًا.",type:"admin_message",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
   message("تم تفعيل الخدمة لمدة 30 يومًا بعد تأكيد التحصيل.");
