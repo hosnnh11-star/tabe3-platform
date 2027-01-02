@@ -126,7 +126,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <div class="login-panel card">
   <div class="panel-kicker">ابدأ من هنا</div>
   <h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
-  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
+  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p><p class="note">🎁 أول 10 أيام من إطلاق تابع: كل الخدمات مجانية. بعد التجربة تظل أدوات المذاكرة الذاتية مجانية، والمتابعة البشرية والحصص المباشرة بخطة اشتراك اختيارية.</p>
   <div id="registerFields">
    <label for="studentName">اسم الطالب</label>
    <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
@@ -172,7 +172,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <p id="emailText" class="muted"></p>
 <div id="subscriptionNote" class="note"></div>
 <a class="secondary" href="camp.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#302719;color:#e6c576;text-decoration:none;font-weight:bold">🏕️ دخول معسكر الامتحانات</a>
-<p class="note">كل خدمات تابع مجانية بالكامل — مفيش اشتراكات أو رسوم.</p>
+<p class="note">حسابك وخدمات الدراسة الذاتية متاحة مجانًا. المتابعة البشرية والحصص المباشرة متاحة مجانًا خلال فترة العشرة أيام، وبعدها باشتراك اختياري.</p>
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
@@ -554,7 +554,7 @@ function showDashboard(profile, email) {
    description:"تابع معاك في سنة الثانوية العامة: خطة منظمة، متابعة مستمرة، تدريب على شكل الامتحان، ومراجعة لنقاط الضعف خطوة بخطوة.",
    focus:[
     ["خطة مذاكرة أسبوعية","توزيع المواد على أيام الأسبوع مع مساحة للمراجعة والتعويض."],
-    ["متابعة يومية","مهام واضحة ومتابع يتابع التنفيذ ويساعدك عند التعثر."],
+    ["متابعة التقدم","مهام واضحة وتقارير إنجاز، مع إمكانية الاشتراك في متابعة بشرية شخصية."],
     ["تدريب امتحاني","حل أسئلة متنوعة وتسجيل الأخطاء للرجوع إليها."],
     ["مراجعة نقاط الضعف","حوّل كل خطأ إلى موضوع محدد تراجعه ثم تختبر نفسك فيه."]
    ],
@@ -605,7 +605,7 @@ function showDashboard(profile, email) {
 
  if (active) {
   subscriptionNote.textContent =
-   "حسابك مفتوح مجانًا — كل أدوات وخدمات تابع متاحة لك. أهلًا بك!";
+   "حسابك مفعل. أدوات الدراسة الذاتية متاحة مجانًا، والخدمات البشرية متاحة خلال فترة التجربة أو باشتراك اختياري.";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
