@@ -246,17 +246,18 @@ test("student can check in only for the current UTC day", async () => {
   }));
 });
 
-test("new student can create an immediately active free account", async () => {
+test("new student account requires admin approval before learning access", async () => {
   const db = env.authenticatedContext("student-new", { email: "new@student.test" }).firestore();
   await assertSucceeds(setDoc(doc(db, "students", "student-new"), {
     name: "طالب جديد",
     stage: stageA,
     email: "new@student.test",
-    status: "active",
+    status: "pending",
     createdAt: serverTimestamp(),
     createdBy: "student-new"
   }));
-  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
+  await assertSucceeds(getDoc(doc(db, "students", "student-new")));
+  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
 });
 
 test("student cannot create an account with privileged admin fields", async () => {
