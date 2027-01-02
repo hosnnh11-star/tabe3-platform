@@ -244,6 +244,18 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
+<h2>⏳ إدارة فترة الإطلاق المجانية</h2>
+<p class="small">اضغط مرة واحدة عند بدء استقبال الطلاب فعليًا. ستبدأ كل خدمات تابع، بما فيها الخدمات البشرية، مجانًا لمدة 10 أيام كاملة. بعد ذلك تظل أدوات الدراسة الذاتية مجانية، وتحتاج الخدمات البشرية إلى اشتراك اختياري.</p>
+<button id="startTrialBtn">بدء فترة العشرة أيام من الآن</button>
+<div id="trialStatus" class="small">لم يتم ضبط فترة الإطلاق بعد.</div>
+</div>
+<div class="card">
+<h2>طلبات الخدمات البشرية والاشتراكات</h2>
+<p class="small">راجع طلب الطالب وتأكد من تحصيل المبلغ المتفق عليه خارج المنصة قبل التفعيل. التفعيل يمنح 30 يومًا للخدمة المطلوبة، ولا يحدد سعرًا تلقائيًا.</p>
+<button id="refreshHumanRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
+<div id="humanServiceRequestsList">جاري تحميل الطلبات...</div>
+</div>
+<div class="card">
 <h2>إدارة حسابات الطلاب</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
@@ -305,6 +317,8 @@ onAuthStateChanged(auth,async user=>{
   $("dashboard").classList.remove("hidden");
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
+  await loadAccessSettings();
+  await loadHumanServiceRequests();
   await loadRewardSettingsAdmin();
   await loadRewardRequestsAdmin();
   await populateFollowupStudents();
@@ -1090,6 +1104,86 @@ async function loadWellbeingRequests(){
  }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
 }
 $("refreshWellbeingRequestsBtn").onclick=loadWellbeingRequests;
+
+async function loadAccessSettings(){
+ const box=$("trialStatus");
+ try{
+  requireAdmin();
+  const snap=await getDoc(doc(db,"platformSettings","access"));
+  if(!snap.exists()){box.textContent="لم تبدأ فترة الإطلاق بعد. ابدأها وقت فتح التسجيل العام.";return;}
+  const x=snap.data(),start=x.trialStartAt?.toDate?x.trialStartAt.toDate():null,end=x.trialEndAt?.toDate?x.trialEndAt.toDate():null;
+  const active=start&&end&&Date.now()>=start.getTime()&&Date.now()<end.getTime();
+  box.textContent="بداية التجربة: "+(start?start.toLocaleString("ar-EG"):"غير محددة")+" | نهاية العشرة أيام: "+(end?end.toLocaleString("ar-EG"):"غير محددة")+" | الحالة: "+(active?"الفترة المجانية نشطة":end&&Date.now()>=end.getTime()?"انتهت الفترة المجانية":"لم تبدأ بعد");
+ }catch(e){box.textContent="تعذر تحميل إعدادات الإطلاق: "+e.message;}
+}
+$("startTrialBtn").onclick=async()=>{
+ const btn=$("startTrialBtn");
+ try{
+  requireAdmin();
+  const current=await getDoc(doc(db,"platformSettings","access"));
+  if(current.exists()&&!confirm("بدء فترة جديدة الآن سيعيد عدّاد العشرة أيام من البداية. هل تريد المتابعة؟"))return;
+  if(!current.exists()&&!confirm("سيبدأ الآن عدّاد العشرة أيام المجانية لكل الخدمات. اضغط فقط عند بدء استقبال الطلاب فعليًا. هل تريد المتابعة؟"))return;
+  btn.disabled=true;
+  const start=new Date(),end=new Date(start.getTime()+10*24*60*60*1000);
+  await setDoc(doc(db,"platformSettings","access"),{trialStartAt:Timestamp.fromDate(start),trialEndAt:Timestamp.fromDate(end),trialDays:10,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+  message("بدأت فترة العشرة أيام المجانية لجميع الخدمات.");
+  await loadAccessSettings();
+ }catch(e){message("تعذر بدء فترة الإطلاق: "+e.message);}
+ finally{btn.disabled=false;}
+};
+const humanServiceLabels={followup:"المتابعة البشرية الشخصية",live:"الفصول المباشرة مع المدرس",one_to_one:"مساعدة بشرية فردية"};
+async function loadHumanServiceRequests(){
+ const box=$("humanServiceRequestsList");box.textContent="جاري تحميل طلبات الاشتراك...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"humanServiceRequests"));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  box.replaceChildren();
+  if(!rows.length){box.textContent="لا توجد طلبات اشتراك حتى الآن.";return;}
+  for(const row of rows){
+   const card=document.createElement("div");card.className="item";
+   const studentSnap=await getDoc(doc(db,"students",row.studentUid));
+   const student=studentSnap.exists()?studentSnap.data():{};
+   const title=document.createElement("b");title.textContent=(student.name||"طالب غير معروف")+" — "+(student.stage||"مرحلة غير محددة");
+   const meta=document.createElement("p");meta.className="small";meta.textContent=(humanServiceLabels[row.service]||row.service)+" | الحالة: "+row.status+" | UID: "+row.studentUid;
+   const note=document.createElement("p");note.textContent=row.message||"لا توجد ملاحظة مرفقة.";
+   const date=document.createElement("p");date.className="small";date.textContent="تاريخ الطلب: "+(row.createdAt?.toDate?row.createdAt.toDate().toLocaleString("ar-EG"):"غير متاح");
+   card.append(title,meta,note,date);
+   if(row.status==="pending"){
+    const activate=document.createElement("button");activate.textContent="تأكيد التحصيل وتفعيل 30 يومًا";
+    activate.onclick=()=>activateHumanService(row);
+    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectHumanService(row.id);
+    card.append(activate,reject);
+   }
+   box.append(card);
+  }
+ }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
+}
+async function activateHumanService(row){
+ if(!confirm("أكدت تحصيل قيمة الخدمة من الطالب خارج المنصة؟ سيبدأ تفعيل الخدمة لمدة 30 يومًا."))return;
+ try{
+  requireAdmin();
+  if(!["followup","live","one_to_one"].includes(row.service))throw new Error("نوع الخدمة غير معروف.");
+  const subscriptionRef=doc(db,"humanServiceSubscriptions",row.studentUid+"_"+row.service);
+  const existing=await getDoc(subscriptionRef);
+  const now=new Date();
+  const currentEnd=existing.exists()&&existing.data().expiresAt?.toDate?existing.data().expiresAt.toDate():null;
+  const startsAt=existing.exists()&&existing.data().startsAt?.toDate?existing.data().startsAt.toDate():now;
+  const base=currentEnd&&currentEnd>now?currentEnd:now;
+  const expiresAt=new Date(base.getTime()+30*24*60*60*1000);
+  await setDoc(subscriptionRef,{studentUid:row.studentUid,service:row.service,status:"active",startsAt:Timestamp.fromDate(startsAt),expiresAt:Timestamp.fromDate(expiresAt),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+  await updateDoc(doc(db,"humanServiceRequests",row.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await addDoc(collection(db,"notifications"),{recipientUid:row.studentUid,recipientRole:"student",title:"تم تفعيل خدمتك في تابع",body:"تم تفعيل "+(humanServiceLabels[row.service]||"الخدمة المطلوبة")+" لمدة 30 يومًا.",type:"admin_message",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+  message("تم تفعيل الخدمة لمدة 30 يومًا بعد تأكيد التحصيل.");
+  await loadHumanServiceRequests();
+ }catch(e){message("تعذر تفعيل الخدمة: "+e.message);}
+}
+async function rejectHumanService(id){
+ if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"humanServiceRequests",id),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم رفض الطلب.");await loadHumanServiceRequests();}
+ catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshHumanRequestsBtn").onclick=loadHumanServiceRequests;
 </script>
 </body>
 </html>
