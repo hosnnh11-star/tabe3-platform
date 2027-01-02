@@ -27,7 +27,7 @@ button:disabled{opacity:.5}
 <body>
 <header>
 <h1>تابع | لوحة الإدارة</h1>
-<p>إدارة الطلاب والدروس والاشتراكات</p>
+<p>إدارة الطلاب والدروس والمتابعة</p>
 </header>
 
 <main>
@@ -66,6 +66,7 @@ button:disabled{opacity:.5}
 <option>أولى إعدادي</option>
 <option>تانية إعدادي</option>
 <option>تالتة إعدادي</option>
+<option>أولى ثانوي</option><option>تانية ثانوي</option>
 <option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option>
 </select>
 <input id="lessonSubject" placeholder="اسم المادة">
@@ -94,7 +95,7 @@ button:disabled{opacity:.5}
 <div class="card">
 <h2>إدارة المحتوى التعليمي</h2>
 <p class="small">أضف محتوى للمرحلة والمادة. كل إضافة تبدأ في انتظار المراجعة، ولا تظهر للطلاب إلا بعد النشر.</p>
-<select id="contentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
+<select id="contentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="contentSubject" placeholder="المادة">
 <input id="contentTitle" placeholder="عنوان المحتوى">
 <select id="contentType"><option value="video">فيديو</option><option value="file">ملف أو PDF</option><option value="link">رابط خارجي</option><option value="text">شرح مكتوب</option><option value="assignment">واجب</option></select>
@@ -120,16 +121,12 @@ button:disabled{opacity:.5}
 <div id="seedLearningStatus" class="small">لم يتم تشغيل الإضافة بعد.</div>
 </div>
 
-<div class="card">
-<h2>طلبات الاشتراك الجديدة</h2>
-<button id="refreshRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
-<div id="requestsList">جاري تحميل الطلبات...</div>
 </div>
 
 <div class="card">
 <h2>طلبات انضمام المدرسين</h2>
 <button id="refreshTeachersBtn" class="secondary">تحديث طلبات المدرسين</button>
-<div id="teacherRequestsList">جاري تحميل الطلبات...</div><p class="small">أدخل قيمة اشتراك كل مدرس عند اعتماده. القيمة قابلة للتحديد حسب الاتفاق.</p>
+<div id="teacherRequestsList">جاري تحميل الطلبات...</div><p class="small">اعتماد المدرس مجاني. تظل صلاحية النشر والتدريس خاضعة لمراجعة الإدارة.</p>
 </div>
 
 <div class="card">
@@ -137,13 +134,13 @@ button:disabled{opacity:.5}
 <p class="small">راجع بيانات ولي الأمر وتأكد من هوية الطالب قبل إدخال معرّف حسابه واعتماد الربط.</p>
 <button id="refreshParentsBtn" class="secondary">تحديث طلبات أولياء الأمور</button>
 <div id="parentRequestsList">جاري تحميل الطلبات...</div>
-</div><div class="card"><h2>طلبات اشتراك أولياء الأمور</h2><p class="small">راجع مرجع التحويل يدويًا قبل اعتماد الاشتراك. مدة الاشتراك 30 يومًا.</p><button id="refreshParentPaymentsBtn" class="secondary">تحديث طلبات الدفع</button><div id="parentPaymentRequestsList">جاري تحميل طلبات الدفع...</div></div><div class="card"><h2>طلبات اشتراك المدرسين</h2><p class="small">تحقق من وصول المبلغ قبل اعتماد التفعيل لمدة 30 يومًا.</p><button id="refreshTeacherPaymentsBtn" class="secondary">تحديث طلبات دفع المدرسين</button><div id="teacherPaymentRequestsList">جاري تحميل الطلبات...</div>
+</div>
 </div>
 
-<div class="card"><h2>🤎 طلبات مساحة راحة</h2><p class="small">خدمة مستقلة باشتراك منفصل. يستقبل هذا القسم الاسم ورقم الهاتف فقط، وتتواصل الإدارة لإرسال التفاصيل. تعامل مع بيانات التواصل بسرية.</p><button id="refreshWellbeingRequestsBtn" class="secondary">تحديث طلبات مساحة راحة</button><div id="wellbeingRequestsQueue">اضغط تحديث لعرض الطلبات.</div></div>
+<div class="card"><h2>🤎 طلبات مساحة راحة</h2><p class="small">خدمة مجانية ضمن تابع. يستقبل هذا القسم الاسم ورقم الهاتف فقط، وتتواصل الإدارة لإرسال التفاصيل. تعامل مع بيانات التواصل بسرية.</p><button id="refreshWellbeingRequestsBtn" class="secondary">تحديث طلبات مساحة راحة</button><div id="wellbeingRequestsQueue">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card">
 <h2>طلبات الدعم والمساعدة</h2>
-<p class="small">طلبات الطلاب وأولياء الأمور النشطين. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات دفع سرية.</p>
+<p class="small">طلبات الطلاب وأولياء الأمور. راجع الطلب واكتب ردًا مهنيًا، ولا تطلب كلمات مرور أو بيانات سرية.</p>
 <button id="refreshSupportBtn" class="secondary">تحديث طلبات الدعم</button>
 <div id="supportQueue">اضغط تحديث لعرض الطلبات.</div>
 </div>
@@ -190,7 +187,7 @@ button:disabled{opacity:.5}
 
 <div class="card">
 <h2>متابعة الطالب بالتفصيل</h2>
-<p class="small">اختر طالبًا لعرض إنجاز مهامه وسجل حضوره وحالة اشتراكه.</p>
+<p class="small">اختر طالبًا لعرض إنجاز مهامه وسجل حضوره ومستوى تقدمه.</p>
 <select id="followupStudent"><option value="">اختر الطالب</option></select>
 <button id="loadStudentFollowupBtn" class="secondary">عرض ملف المتابعة</button>
 <div id="studentFollowupReport">اختر طالبًا لعرض تقريره.</div>
@@ -205,7 +202,7 @@ button:disabled{opacity:.5}
 </div>
 <div class="card">
 <h2>إضافة مهام للطلاب</h2>
-<select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
+<select id="studyTaskStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="studyTaskTitle" placeholder="عنوان المهمة">
 <textarea id="studyTaskDescription" placeholder="تفاصيل المهمة المطلوبة"></textarea>
 <input id="studyTaskDue" type="date">
@@ -213,8 +210,8 @@ button:disabled{opacity:.5}
 <div id="studyTasksAdminList"></div>
 </div>
 <div class="card">
-<div class="card"><h2>إدارة الواجبات وتسليمات الطلاب</h2><p class="small">واجبات الإدارة تُنشر مباشرة، وواجبات المدرسين تصل للمراجعة أولًا.</p><select id="assignmentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select><input id="assignmentSubject" placeholder="المادة"><input id="assignmentTitle" placeholder="عنوان الواجب"><textarea id="assignmentDescription" placeholder="تفاصيل وأسئلة الواجب"></textarea><input id="assignmentDue" type="datetime-local"><button id="createAssignmentBtn">نشر الواجب</button><h3>واجبات في انتظار المراجعة</h3><button id="refreshAssignmentsBtn" class="secondary">تحديث الواجبات</button><div id="assignmentQueue"></div><h3>تسليمات الطلاب والتصحيح</h3><button id="refreshSubmissionsBtn" class="secondary">تحديث التسليمات</button><div id="assignmentSubmissions"></div></div><h2>إضافة موعد لايف أو متابعة</h2>
-<select id="liveStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
+<div class="card"><h2>إدارة الواجبات وتسليمات الطلاب</h2><p class="small">واجبات الإدارة تُنشر مباشرة، وواجبات المدرسين تصل للمراجعة أولًا.</p><select id="assignmentStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select><input id="assignmentSubject" placeholder="المادة"><input id="assignmentTitle" placeholder="عنوان الواجب"><textarea id="assignmentDescription" placeholder="تفاصيل وأسئلة الواجب"></textarea><input id="assignmentDue" type="datetime-local"><button id="createAssignmentBtn">نشر الواجب</button><h3>واجبات في انتظار المراجعة</h3><button id="refreshAssignmentsBtn" class="secondary">تحديث الواجبات</button><div id="assignmentQueue"></div><h3>تسليمات الطلاب والتصحيح</h3><button id="refreshSubmissionsBtn" class="secondary">تحديث التسليمات</button><div id="assignmentSubmissions"></div></div><h2>إضافة موعد لايف أو متابعة</h2>
+<select id="liveStage"><option value="">اختر المرحلة</option><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></select>
 <input id="liveTitle" placeholder="عنوان اللقاء">
 <input id="liveDateTime" type="datetime-local">
 <input id="liveUrl" type="url" placeholder="رابط اللقاء (اختياري)">
@@ -248,7 +245,19 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="card">
-<h2>إدارة الطلاب والاشتراكات</h2>
+<h2>⏳ إدارة فترة الإطلاق المجانية</h2>
+<p class="small">اضغط مرة واحدة عند بدء استقبال الطلاب فعليًا. ستبدأ كل خدمات تابع، بما فيها الخدمات البشرية، مجانًا لمدة 10 أيام كاملة. بعد ذلك تظل أدوات الدراسة الذاتية مجانية، وتحتاج الخدمات البشرية إلى اشتراك اختياري.</p>
+<button id="startTrialBtn">بدء فترة العشرة أيام من الآن</button>
+<div id="trialStatus" class="small">لم يتم ضبط فترة الإطلاق بعد.</div>
+</div>
+<div class="card">
+<h2>طلبات الخدمات البشرية والاشتراكات</h2>
+<p class="small">راجع طلب الطالب وتأكد من تحصيل المبلغ المتفق عليه خارج المنصة قبل التفعيل. التفعيل يمنح 30 يومًا للخدمة المطلوبة، ولا يحدد سعرًا تلقائيًا.</p>
+<button id="refreshHumanRequestsBtn" class="secondary">تحديث طلبات الاشتراك</button>
+<div id="humanServiceRequestsList">جاري تحميل الطلبات...</div>
+</div>
+<div class="card">
+<h2>إدارة حسابات الطلاب</h2>
 <button id="refreshBtn">تحديث قائمة الطلاب</button>
 <div id="studentsList">جاري تحميل الطلاب...</div>
 </div>
@@ -309,14 +318,15 @@ onAuthStateChanged(auth,async user=>{
   $("dashboard").classList.remove("hidden");
   message("تم تسجيل دخول الإدارة.");
   await loadStudents();
+  await loadAccessSettings();
+  await loadHumanServiceRequests();
   await loadRewardSettingsAdmin();
   await loadRewardRequestsAdmin();
   await populateFollowupStudents();
   await loadLessons();
   await loadContentQueue();
-  await loadRequests();
-  await loadParentRequests();await loadParentPaymentRequests();
-  await loadTeacherRequests();await loadTeacherPaymentRequests();
+  await loadParentRequests();
+  await loadTeacherRequests();
   await loadStaffRequests();
   await loadStaffAssignees();
   await loadStaffTasks();
@@ -621,8 +631,8 @@ async function loadStudentFollowup(){
  try{requireAdmin();const studentSnap=await getDoc(doc(db,"students",uid));if(!studentSnap.exists())throw new Error("بيانات الطالب غير موجودة.");const student=studentSnap.data();
  const [tasksSnap,progressSnap,attendanceSnap]=await Promise.all([getDocs(query(collection(db,"studyTasks"),where("stage","==",student.stage),where("status","==","published"))),getDocs(query(collection(db,"studentTaskProgress"),where("studentUid","==",uid))),getDocs(query(collection(db,"attendance"),where("studentUid","==",uid)))]);
  const completed=new Set();progressSnap.forEach(d=>{const x=d.data();if(x.done===true)completed.add(x.taskId);});const done=tasksSnap.docs.filter(t=>completed.has(t.id)).length;const days=[];attendanceSnap.forEach(d=>days.push(d.data().day));days.sort().reverse();box.replaceChildren();
- const line=(label,value)=>{const p=document.createElement("p");p.className="item";p.textContent=label+": "+value;box.append(p);};const end=student.subscriptionEnd&&typeof student.subscriptionEnd.toDate==="function"?student.subscriptionEnd.toDate().toLocaleDateString("ar-EG"):"غير محدد";
- line("اسم الطالب",student.name||"—");line("المرحلة",student.stage||"—");line("حالة الحساب",student.status||"غير محددة");line("نهاية الاشتراك",end);line("إنجاز المهام",done+" من "+tasksSnap.size);line("أيام الحضور المسجلة",attendanceSnap.size);
+ const line=(label,value)=>{const p=document.createElement("p");p.className="item";p.textContent=label+": "+value;box.append(p);};
+ line("اسم الطالب",student.name||"—");line("المرحلة",student.stage||"—");line("حالة الحساب",student.status||"غير محددة");line("إنجاز المهام",done+" من "+tasksSnap.size);line("أيام الحضور المسجلة",attendanceSnap.size);
  const h=document.createElement("h3");h.textContent="آخر أيام الحضور";box.append(h);const p=document.createElement("p");p.className="small";p.textContent=days.slice(0,10).join("، ")||"لا يوجد حضور مسجل.";box.append(p);
  const th=document.createElement("h3");th.textContent="المهام المنشورة للمرحلة";box.append(th);tasksSnap.forEach(t=>{const x=t.data(),item=document.createElement("p");item.className="item";item.textContent=(completed.has(t.id)?"✓ ":"○ ")+(x.title||"مهمة");box.append(item);});
  }catch(e){box.textContent="تعذر تحميل تقرير الطالب: "+e.message;}
@@ -653,7 +663,6 @@ async function loadFollowupAlerts(){
    else{const parsed=new Date(last+"T00:00:00");if(!Number.isNaN(parsed.getTime())&&parsed<cutoff)alerts.push({id:d.id,name,stage:x.stage,reason:"آخر حضور مسجل أقدم من 7 أيام ("+last+")"});}
    const stageTasks=tasksByStage.get(x.stage)||[],completed=completedByStudent.get(d.id)||new Set();
    if(stageTasks.length&&!stageTasks.some(taskId=>completed.has(taskId)))alerts.push({id:d.id,name,stage:x.stage,reason:"لم يسجل إنجاز أي مهمة من المهام المنشورة"});
-   if(x.subscriptionEnd&&typeof x.subscriptionEnd.toDate==="function"){const days=Math.ceil((x.subscriptionEnd.toDate()-today)/86400000);if(days<0)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك منتهٍ ويحتاج مراجعة"});else if(days<=3)alerts.push({id:d.id,name,stage:x.stage,reason:"الاشتراك ينتهي خلال "+days+" يوم"});}
   });
   box.replaceChildren();const summary=document.createElement("p");summary.className="small";summary.textContent="عدد مؤشرات المتابعة التي تحتاج مراجعة: "+alerts.length+" — المؤشرات لا تعني بالضرورة وجود مشكلة.";box.append(summary);
   if(!alerts.length){const p=document.createElement("p");p.textContent="لا توجد مؤشرات متابعة ظاهرة حاليًا.";box.append(p);return;}
@@ -698,35 +707,37 @@ async function loadStudents(){
     const name=document.createElement("b");name.textContent=data.name||"بدون اسم";
     const stage=document.createElement("div");stage.textContent="الصف: "+(data.stage||"غير محدد");
     const status=document.createElement("div");status.textContent="الحالة: "+(data.status||"في الانتظار");
-    const dates=document.createElement("div");dates.className="small";
-    dates.textContent="بداية الاشتراك: "+formatDate(data.subscriptionStart)+" | النهاية: "+formatDate(data.subscriptionEnd);
-    const activate=document.createElement("button");activate.textContent="تفعيل 30 يومًا";activate.onclick=()=>activateStudent(studentDoc.id);
+    const actions=document.createElement("div");
+    if(data.status==="pending"){
+     const approve=document.createElement("button");
+     approve.textContent="موافقة وتفعيل الطالب";
+     approve.onclick=async()=>{
+      if(!confirm("اعتماد تسجيل "+(data.name||"الطالب")+" في "+(data.stage||"المرحلة المحددة")+"؟"))return;
+      approve.disabled=true;
+      try{
+       requireAdmin();
+       await updateDoc(doc(db,"students",studentDoc.id),{status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+       await addDoc(collection(db,"notifications"),{recipientUid:studentDoc.id,recipientRole:"student",title:"تم اعتماد حسابك في تابع",body:"أهلًا بك! تم اعتماد حسابك. افتح لوحة مجموعات المتابعة لإسنادك إلى المتابع المناسب، واستمتع بخدمات فترة الإطلاق المجانية.",type:"admin_message",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+       message("تم اعتماد الطالب وتفعيل دخوله مجانًا وإرسال إشعار له. اسنده الآن لمجموعة المتابعة المناسبة.");
+       await loadStudents();
+      }catch(e){approve.disabled=false;message("تعذر اعتماد الطالب: "+e.message);}
+     };
+     actions.append(approve);
+    }
+    if(data.status==="stopped"||data.status==="suspended"){
+     const restore=document.createElement("button");restore.textContent="إعادة تفعيل الحساب مجانًا";restore.onclick=()=>restoreStudent(studentDoc.id);actions.append(restore);
+    }
     const stop=document.createElement("button");stop.className="stop";stop.textContent="إيقاف الطالب";stop.onclick=()=>stopStudent(studentDoc.id);
-    item.append(name,stage,status,dates,activate,stop);list.append(item);
+    actions.append(stop);item.append(name,stage,status,actions);list.append(item);
    }
   }
  }catch(e){list.textContent="تعذر تحميل الطلاب. راجع صلاحيات قاعدة البيانات.";}
 }
-async function activateStudent(id){
- if(!confirm("هل راجعت الاشتراك وتريد تفعيله 30 يومًا؟"))return;
- try{
-  requireAdmin();
-  const start=new Date();
-  const end=new Date(start);
-  end.setDate(end.getDate()+30);
-  await updateDoc(doc(db,"students",id),{
-   status:"active",
-   subscriptionStart:Timestamp.fromDate(start),
-   subscriptionEnd:Timestamp.fromDate(end),
-   updatedAt:serverTimestamp()
-  });
-  message("تم تفعيل الاشتراك 30 يومًا.");
-  await loadStudents();
- }catch(e){
-  message("تعذر التفعيل: "+e.message);
- }
+async function restoreStudent(id){
+ if(!confirm("إعادة تفعيل حساب الطالب مجانًا؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"students",id),{status:"active",updatedAt:serverTimestamp()});message("تمت إعادة تفعيل الحساب مجانًا.");await loadStudents();}
+ catch(e){message("تعذر إعادة التفعيل: "+e.message);}
 }
-
 async function stopStudent(id){
  if(!confirm("هل تريد إيقاف هذا الطالب؟"))return;
  try{
@@ -743,74 +754,6 @@ async function stopStudent(id){
 }
 
 $("refreshBtn").onclick=loadStudents;
-
-async function loadRequests(){
- const list=$("requestsList");
- list.textContent="جاري تحميل طلبات الاشتراك...";
- try{
-  requireAdmin();
-  const snap=await getDocs(collection(db,"paymentRequests"));
-  list.replaceChildren();
-  if(snap.empty){list.textContent="لا توجد طلبات اشتراك حتى الآن.";return;}
-  const pending=[];
-  snap.forEach(d=>{if((d.data().status||"pending")==="pending")pending.push({id:d.id,data:d.data()});});
-  if(!pending.length){list.textContent="لا توجد طلبات معلقة للمراجعة.";return;}
-  pending.forEach(({id,data})=>{
-   const item=document.createElement("div");item.className="item";
-   const title=document.createElement("b");title.textContent=(data.studentName||"طالب بدون اسم")+" — "+(data.stage||"مرحلة غير محددة");
-   const details=document.createElement("div");
-   details.textContent="المبلغ: "+(data.amount||50)+" جنيه | تاريخ التحويل: "+(data.paymentDate||"غير محدد")+" | مرجع العملية: "+(data.paymentReference||"غير متاح");
-   const uid=document.createElement("div");uid.className="small";uid.textContent="معرّف حساب الطالب: "+(data.studentUid||"غير متاح");
-   const approve=document.createElement("button");approve.textContent="موافقة وتفعيل 30 يومًا";approve.onclick=()=>approvePayment(id,data);
-   const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectPayment(id);
-   item.append(title,details,uid,approve,reject);list.append(item);
-  });
- }catch(e){list.textContent="تعذر تحميل الطلبات. تحقق من قواعد Firestore.";console.error(e);}
-}
-async function approvePayment(requestId,data){
- if(!confirm("هل تحققت بنفسك من وصول مبلغ التحويل؟ سيتم تفعيل حساب الطالب 30 يومًا."))return;
- try{
-  requireAdmin();
-  const adminUid=auth.currentUser.uid;
-  const requestRef=doc(db,"paymentRequests",requestId);
-  const studentUid=data.studentUid;
-  if(!studentUid)throw new Error("طلب الاشتراك لا يحتوي على معرّف طالب صحيح.");
-  const studentRef=doc(db,"students",studentUid);
-  const notificationRef=doc(collection(db,"notifications"));
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.studentUid!==studentUid)throw new Error("بيانات الطالب لا تطابق الطلب.");
-   if(Number(requestData.amount||50)!==50)throw new Error("قيمة الطلب غير مطابقة لاشتراك الطالب.");
-   const studentSnap=await transaction.get(studentRef);
-   if(!studentSnap.exists())throw new Error("حساب الطالب غير موجود.");
-   transaction.update(studentRef,{status:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-   transaction.set(notificationRef,{recipientUid:studentUid,recipientRole:"student",title:"تم تفعيل اشتراكك",body:"تمت مراجعة طلب الدفع وتفعيل حسابك لمدة 30 يومًا. ابدأ متابعة مهامك ودروس مرحلتك من لوحة الطالب.",type:"subscription_activated",read:false,createdAt:serverTimestamp(),createdBy:adminUid});
-  });
-  message("تمت الموافقة وتفعيل الطالب 30 يومًا.");
-  await loadRequests();await loadStudents();
- }catch(e){message("تعذر اعتماد الطلب: "+e.message);}
-}
-async function rejectPayment(requestId){
- if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
- try{
-  requireAdmin();
-  const requestRef=doc(db,"paymentRequests",requestId);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الاشتراك غير موجود.");
-   if((requestSnap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة هذا الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض الطلب.");
-  await loadRequests();
- }catch(e){message("تعذر رفض الطلب: "+e.message);}
-}
-$("refreshRequestsBtn").onclick=loadRequests;
 
 async function loadParentRequests(){
  const list=$("parentRequestsList");list.textContent="جاري تحميل الطلبات...";
@@ -836,76 +779,6 @@ async function loadParentRequests(){
   });
  }catch(e){list.textContent="تعذر تحميل طلبات أولياء الأمور: "+e.message;}
 }
-async function loadTeacherPaymentRequests(){const list=$("teacherPaymentRequestsList");list.textContent="جاري تحميل الطلبات...";try{requireAdmin();const snap=await getDocs(collection(db,"teacherSubscriptionRequests"));list.replaceChildren();const rows=snap.docs.filter(d=>(d.data().status||"pending")==="pending");if(!rows.length){list.textContent="لا توجد طلبات دفع معلقة.";return}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent="المدرس: "+x.teacherUid;const detail=document.createElement("p");detail.textContent="المبلغ: "+x.amount+" جنيه | مرجع العملية: "+x.paymentReference+" | التاريخ: "+x.paymentDate;const approve=document.createElement("button");approve.textContent="اعتماد وتفعيل 30 يومًا";approve.onclick=()=>approveTeacherPayment(d.id,x);const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectTeacherPayment(d.id);item.append(title,detail,approve,reject);list.append(item)})}catch(e){list.textContent="تعذر تحميل طلبات المدرسين: "+e.message}}
-async function approveTeacherPayment(id,data){
- try{
-  requireAdmin();
-  if(!confirm("هل تحققت من وصول "+data.amount+" جنيهًا؟ سيتم تفعيل أدوات المدرس 30 يومًا."))return;
-  if(!data.teacherUid)throw new Error("طلب الدفع لا يحتوي على معرّف مدرس صحيح.");
-  const adminUid=auth.currentUser.uid,requestRef=doc(db,"teacherSubscriptionRequests",id),teacherRef=doc(db,"teachers",data.teacherUid);
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الدفع غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.teacherUid!==data.teacherUid)throw new Error("بيانات المدرس لا تطابق الطلب.");
-   const teacherSnap=await transaction.get(teacherRef);
-   if(!teacherSnap.exists())throw new Error("حساب المدرس غير موجود.");
-   transaction.update(teacherRef,{subscriptionStatus:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),subscriptionReviewedAt:serverTimestamp(),subscriptionReviewedBy:adminUid});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-  });
-  message("تم تفعيل اشتراك المدرس 30 يومًا.");await loadTeacherPaymentRequests();
- }catch(e){message("تعذر اعتماد الدفع: "+e.message)}
-}
-async function rejectTeacherPayment(id){
- try{
-  requireAdmin();const requestRef=doc(db,"teacherSubscriptionRequests",id);
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(requestRef);
-   if(!snap.exists())throw new Error("طلب الدفع غير موجود.");
-   if((snap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض طلب الدفع.");await loadTeacherPaymentRequests();
- }catch(e){message("تعذر رفض طلب الدفع: "+e.message)}
-}
-$("refreshTeacherPaymentsBtn").onclick=loadTeacherPaymentRequests;
-async function loadParentPaymentRequests(){const list=$("parentPaymentRequestsList");list.textContent="جاري تحميل طلبات الدفع...";try{requireAdmin();const snap=await getDocs(collection(db,"parentSubscriptionRequests"));list.replaceChildren();const rows=snap.docs.filter(d=>(d.data().status||"pending")==="pending");if(!rows.length){list.textContent="لا توجد طلبات دفع معلقة.";return}rows.forEach(d=>{const x=d.data(),item=document.createElement("div");item.className="item";const title=document.createElement("b");title.textContent="ولي الأمر: "+x.parentUid;const detail=document.createElement("p");detail.textContent="المبلغ: 25 جنيهًا | مرجع العملية: "+x.paymentReference+" | التاريخ: "+x.paymentDate;const approve=document.createElement("button");approve.textContent="اعتماد وتفعيل 30 يومًا";approve.onclick=()=>approveParentPayment(d.id,x);const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectParentPayment(d.id);item.append(title,detail,approve,reject);list.append(item)})}catch(e){list.textContent="تعذر تحميل طلبات الدفع: "+e.message}}
-async function approveParentPayment(id,data){
- try{
-  requireAdmin();
-  if(!confirm("هل تحققت من وصول 25 جنيهًا؟ سيتم تفعيل اشتراك ولي الأمر 30 يومًا."))return;
-  if(!data.parentUid)throw new Error("طلب الدفع لا يحتوي على معرّف ولي أمر صحيح.");
-  const adminUid=auth.currentUser.uid,requestRef=doc(db,"parentSubscriptionRequests",id),parentRef=doc(db,"parents",data.parentUid);
-  const start=new Date(),end=new Date(start);end.setDate(end.getDate()+30);
-  await runTransaction(db,async transaction=>{
-   const requestSnap=await transaction.get(requestRef);
-   if(!requestSnap.exists())throw new Error("طلب الدفع غير موجود.");
-   const requestData=requestSnap.data();
-   if((requestData.status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   if(requestData.parentUid!==data.parentUid)throw new Error("بيانات ولي الأمر لا تطابق الطلب.");
-   const parentSnap=await transaction.get(parentRef);
-   if(!parentSnap.exists())throw new Error("حساب ولي الأمر غير موجود.");
-   transaction.update(parentRef,{subscriptionStatus:"active",subscriptionStart:Timestamp.fromDate(start),subscriptionEnd:Timestamp.fromDate(end),updatedAt:serverTimestamp()});
-   transaction.update(requestRef,{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:adminUid});
-  });
-  message("تم تفعيل اشتراك ولي الأمر 30 يومًا.");await loadParentPaymentRequests();
- }catch(e){message("تعذر اعتماد الدفع: "+e.message)}
-}
-async function rejectParentPayment(id){
- try{
-  requireAdmin();const requestRef=doc(db,"parentSubscriptionRequests",id);
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(requestRef);
-   if(!snap.exists())throw new Error("طلب الدفع غير موجود.");
-   if((snap.data().status||"pending")!=="pending")throw new Error("تمت مراجعة الطلب من قبل؛ حدّث القائمة.");
-   transaction.update(requestRef,{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  });
-  message("تم رفض طلب الدفع.");await loadParentPaymentRequests();
- }catch(e){message("تعذر رفض الطلب: "+e.message)}
-}
-$("refreshParentPaymentsBtn").onclick=loadParentPaymentRequests;
 async function approveParentRequest(requestId,data,studentUid){
  try{
   requireAdmin();
@@ -1130,21 +1003,20 @@ async function loadTeacherRequests(){
    const title=document.createElement("b");title.textContent=data.name||"مدرس بدون اسم";
    const details=document.createElement("div");details.textContent="المادة: "+(data.subject||"—")+" | المرحلة: "+(data.stage||"—")+" | الهاتف: "+(data.phone||"—")+" | البريد: "+(data.email||"—");
    const uid=document.createElement("div");uid.className="small";uid.textContent="Teacher UID: "+(data.teacherUid||"—");
-   const fee=document.createElement("input");fee.type="number";fee.min="1";fee.step="1";fee.placeholder="قيمة الاشتراك بالجنيه";fee.style.cssText="width:100%;padding:10px;margin:8px 0";const approve=document.createElement("button");approve.textContent="اعتماد وتحديد الاشتراك";approve.onclick=()=>approveTeacher(id,data,Number(fee.value));
+   const approve=document.createElement("button");approve.textContent="اعتماد المدرس مجانًا";approve.onclick=()=>approveTeacher(id,data);
    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectTeacher(id);
    item.append(title,details,uid,approve,reject);list.append(item);
   });
  }catch(e){list.textContent="تعذر تحميل طلبات المدرسين: "+e.message;}
 }
-async function approveTeacher(requestId,data,amount){
- if(!Number.isInteger(amount)||amount<1)throw new Error("أدخل قيمة اشتراك صحيحة بالجنيه.");
- if(!confirm("سيتم اعتماد حساب المدرس وتحديد اشتراكه بمبلغ "+amount+" جنيهًا لمدة 30 يومًا بعد تأكيد الدفع. هل تريد المتابعة؟"))return;
+async function approveTeacher(requestId,data){
+ if(!confirm("سيتم اعتماد حساب المدرس مجانًا، مع بقاء المحتوى خاضعًا لمراجعة الإدارة. هل تريد المتابعة؟"))return;
  try{
   requireAdmin();if(!data.teacherUid)throw new Error("معرّف حساب المدرس غير موجود.");
   const batch=writeBatch(db);
-  batch.update(doc(db,"teachers",data.teacherUid),{status:"active",subscriptionStatus:"pending",subscriptionAmount:amount,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  batch.update(doc(db,"teachers",data.teacherUid),{status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   batch.update(doc(db,"teacherRequests",requestId),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
-  await batch.commit();message("تم اعتماد الحساب وتحديد قيمة الاشتراك. الأدوات تظل مقفولة حتى اعتماد الدفع.");await loadTeacherRequests();
+  await batch.commit();message("تم اعتماد حساب المدرس مجانًا. يمكنك مراجعة محتواه قبل النشر.");await loadTeacherRequests();
  }catch(e){message("تعذر اعتماد المدرس: "+e.message);}
 }
 async function rejectTeacher(requestId){
@@ -1233,6 +1105,86 @@ async function loadWellbeingRequests(){
  }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
 }
 $("refreshWellbeingRequestsBtn").onclick=loadWellbeingRequests;
+
+async function loadAccessSettings(){
+ const box=$("trialStatus");
+ try{
+  requireAdmin();
+  const snap=await getDoc(doc(db,"platformSettings","access"));
+  if(!snap.exists()){box.textContent="لم تبدأ فترة الإطلاق بعد. ابدأها وقت فتح التسجيل العام.";return;}
+  const x=snap.data(),start=x.trialStartAt?.toDate?x.trialStartAt.toDate():null,end=x.trialEndAt?.toDate?x.trialEndAt.toDate():null;
+  const active=start&&end&&Date.now()>=start.getTime()&&Date.now()<end.getTime();
+  box.textContent="بداية التجربة: "+(start?start.toLocaleString("ar-EG"):"غير محددة")+" | نهاية العشرة أيام: "+(end?end.toLocaleString("ar-EG"):"غير محددة")+" | الحالة: "+(active?"الفترة المجانية نشطة":end&&Date.now()>=end.getTime()?"انتهت الفترة المجانية":"لم تبدأ بعد");
+ }catch(e){box.textContent="تعذر تحميل إعدادات الإطلاق: "+e.message;}
+}
+$("startTrialBtn").onclick=async()=>{
+ const btn=$("startTrialBtn");
+ try{
+  requireAdmin();
+  const current=await getDoc(doc(db,"platformSettings","access"));
+  if(current.exists()&&!confirm("بدء فترة جديدة الآن سيعيد عدّاد العشرة أيام من البداية. هل تريد المتابعة؟"))return;
+  if(!current.exists()&&!confirm("سيبدأ الآن عدّاد العشرة أيام المجانية لكل الخدمات. اضغط فقط عند بدء استقبال الطلاب فعليًا. هل تريد المتابعة؟"))return;
+  btn.disabled=true;
+  const start=new Date(),end=new Date(start.getTime()+10*24*60*60*1000);
+  await setDoc(doc(db,"platformSettings","access"),{trialStartAt:Timestamp.fromDate(start),trialEndAt:Timestamp.fromDate(end),trialDays:10,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+  message("بدأت فترة العشرة أيام المجانية لجميع الخدمات.");
+  await loadAccessSettings();
+ }catch(e){message("تعذر بدء فترة الإطلاق: "+e.message);}
+ finally{btn.disabled=false;}
+};
+const humanServiceLabels={followup:"المتابعة البشرية الشخصية",live:"الفصول المباشرة مع المدرس",one_to_one:"مساعدة بشرية فردية"};
+async function loadHumanServiceRequests(){
+ const box=$("humanServiceRequestsList");box.textContent="جاري تحميل طلبات الاشتراك...";
+ try{
+  requireAdmin();
+  const snap=await getDocs(collection(db,"humanServiceRequests"));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  box.replaceChildren();
+  if(!rows.length){box.textContent="لا توجد طلبات اشتراك حتى الآن.";return;}
+  for(const row of rows){
+   const card=document.createElement("div");card.className="item";
+   const studentSnap=await getDoc(doc(db,"students",row.studentUid));
+   const student=studentSnap.exists()?studentSnap.data():{};
+   const title=document.createElement("b");title.textContent=(student.name||"طالب غير معروف")+" — "+(student.stage||"مرحلة غير محددة");
+   const meta=document.createElement("p");meta.className="small";meta.textContent=(humanServiceLabels[row.service]||row.service)+" | الحالة: "+row.status+" | UID: "+row.studentUid;
+   const note=document.createElement("p");note.textContent=row.message||"لا توجد ملاحظة مرفقة.";
+   const date=document.createElement("p");date.className="small";date.textContent="تاريخ الطلب: "+(row.createdAt?.toDate?row.createdAt.toDate().toLocaleString("ar-EG"):"غير متاح");
+   card.append(title,meta,note,date);
+   if(row.status==="pending"){
+    const activate=document.createElement("button");activate.textContent="تأكيد التحصيل وتفعيل 30 يومًا";
+    activate.onclick=()=>activateHumanService(row);
+    const reject=document.createElement("button");reject.className="stop";reject.textContent="رفض الطلب";reject.onclick=()=>rejectHumanService(row.id);
+    card.append(activate,reject);
+   }
+   box.append(card);
+  }
+ }catch(e){box.textContent="تعذر تحميل الطلبات: "+e.message;}
+}
+async function activateHumanService(row){
+ if(!confirm("أكدت تحصيل قيمة الخدمة من الطالب خارج المنصة؟ سيبدأ تفعيل الخدمة لمدة 30 يومًا."))return;
+ try{
+  requireAdmin();
+  if(!["followup","live","one_to_one"].includes(row.service))throw new Error("نوع الخدمة غير معروف.");
+  const subscriptionRef=doc(db,"students",row.studentUid,"humanServices",row.service);
+  const existing=await getDoc(subscriptionRef);
+  const now=new Date();
+  const currentEnd=existing.exists()&&existing.data().expiresAt?.toDate?existing.data().expiresAt.toDate():null;
+  const startsAt=existing.exists()&&existing.data().startsAt?.toDate?existing.data().startsAt.toDate():now;
+  const base=currentEnd&&currentEnd>now?currentEnd:now;
+  const expiresAt=new Date(base.getTime()+30*24*60*60*1000);
+  await setDoc(subscriptionRef,{status:"active",startsAt:Timestamp.fromDate(startsAt),expiresAt:Timestamp.fromDate(expiresAt),updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+  await updateDoc(doc(db,"humanServiceRequests",row.id),{status:"approved",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  await addDoc(collection(db,"notifications"),{recipientUid:row.studentUid,recipientRole:"student",title:"تم تفعيل خدمتك في تابع",body:"تم تفعيل "+(humanServiceLabels[row.service]||"الخدمة المطلوبة")+" لمدة 30 يومًا.",type:"admin_message",read:false,createdAt:serverTimestamp(),createdBy:auth.currentUser.uid});
+  message("تم تفعيل الخدمة لمدة 30 يومًا بعد تأكيد التحصيل.");
+  await loadHumanServiceRequests();
+ }catch(e){message("تعذر تفعيل الخدمة: "+e.message);}
+}
+async function rejectHumanService(id){
+ if(!confirm("هل تريد رفض طلب الاشتراك؟"))return;
+ try{requireAdmin();await updateDoc(doc(db,"humanServiceRequests",id),{status:"rejected",reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});message("تم رفض الطلب.");await loadHumanServiceRequests();}
+ catch(e){message("تعذر رفض الطلب: "+e.message);}
+}
+$("refreshHumanRequestsBtn").onclick=loadHumanServiceRequests;
 </script>
 </body>
 </html>

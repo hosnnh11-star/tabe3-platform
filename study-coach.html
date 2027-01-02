@@ -2,24 +2,29 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1b12">
-<title>خطتي مع تابع | مدرب الدراسة الشخصي</title>
+<title>خطتي مع تابع | منظم المذاكرة</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0d1b12;color:#f1f7f2;font-family:Tahoma,Arial,sans-serif}header{padding:22px 16px;text-align:center;background:linear-gradient(135deg,#137b50,#0b5f3d);border-bottom:3px solid #d7b45b}main{max-width:850px;margin:18px auto;padding:14px}.card{background:#17271d;border:1px solid #31513b;border-radius:16px;padding:18px;margin:14px 0}h1,h2{color:#f0d17d}p,.muted{color:#b9cbbb;line-height:1.85;font-size:14px}label{display:block;margin:12px 0 6px;font-weight:bold}input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;font:inherit}input,select{background:#102017;color:#f1f7f2;border:1px solid #365540}button{background:#d7b45b;color:#172017;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}.secondary{background:#294534;color:white}.hidden{display:none!important}.task{padding:12px 0;border-bottom:1px solid #31513b;line-height:1.8}.status{padding:12px;border-radius:10px;background:#102319;line-height:1.8}.ok{color:#a9e3bd}.warning{color:#f1d17e}a{color:#e6c576}
-</style></head>
-<body><header><h1>🧭 خطتي مع تابع</h1><p>مدربك الدراسي: خطة تلقائية يراجعها متابعك قبل اعتمادها</p></header>
+</style>
+</head>
+<body>
+<header><h1>🧭 خطتي مع تابع</h1><p>نظّم مذاكرتك بنفسك، واحتفظ بخطتك وتقدمك مجانًا.</p></header>
 <main>
 <div id="state" class="card">جاري التحقق من حسابك...</div>
 <section id="workspace" class="hidden">
-<div class="card"><h2 id="hello">أهلًا بك</h2><p id="stage"></p><div id="planStatus" class="status"></div></div>
-<div class="card" id="builder"><h2>ابنِ خطة إنقاذ المنهج</h2><p>اكتب المواد التي تريد مذاكرتها، وحدد موعد الامتحان والوقت المتاح. سيُنشئ تابع مسودة منظمة ويرسلها لموظف المتابعة لمراجعتها.</p>
-<label for="subjects">المواد (افصل بينها بفاصلة)</label><input id="subjects" placeholder="الرياضيات، العلوم، اللغة العربية">
-<label for="weak">المواد أو الدروس الأصعب عليك</label><input id="weak" placeholder="مثال: الجبر، النحو">
-<label for="examDate">موعد أول امتحان</label><input id="examDate" type="date" required>
-<label for="minutes">الوقت المتاح يوميًا</label><select id="minutes"><option value="60">ساعة</option><option value="90">ساعة ونصف</option><option value="120" selected>ساعتان</option><option value="180">3 ساعات</option><option value="240">4 ساعات</option><option value="300">5 ساعات</option></select>
-<button id="generate">أنشئ خطتي وأرسلها للمراجعة</button><p id="builderMessage" class="muted"></p>
-</div>
-<div class="card"><h2>📅 خطتك الدراسية</h2><p class="muted">المهام التي تظهر هنا مسودة حتى يعتمدها موظف المتابعة، أو خطة معتمدة بعد النشر.</p><div id="tasks"><p>لم تُنشأ خطة بعد.</p></div></div>
-<div class="card"><a href="my-followup.html">افتح متابعتي التعليمية</a> · <a href="index.html">العودة إلى حسابي</a></div>
+ <div class="card"><h2 id="hello">أهلًا بك</h2><p id="stage"></p><div class="status">أداة تنظيم ذاتي مجانية. أنشئ خطة، عدّلها حسب دروسك الفعلية، وارجع لها وقت ما تحتاج.</div></div>
+ <div class="card">
+  <h2>ابنِ خطة مذاكرتك</h2>
+  <p>اكتب موادك وحدد موعد الامتحان والوقت المتاح يوميًا. تابع يقسّم الأيام إلى جلسات مراجعة وتدريب، ويمكنك تعديل الخطة لتناسب منهجك.</p>
+  <label for="subjects">المواد (افصل بينها بفاصلة)</label><input id="subjects" placeholder="الرياضيات، العلوم، اللغة العربية">
+  <label for="weak">المواد أو الدروس الأصعب عليك</label><input id="weak" maxlength="500" placeholder="مثال: الجبر، النحو">
+  <label for="examDate">موعد أول امتحان</label><input id="examDate" type="date" required>
+  <label for="minutes">الوقت المتاح يوميًا</label><select id="minutes"><option value="60">ساعة</option><option value="90">ساعة ونصف</option><option value="120" selected>ساعتان</option><option value="180">3 ساعات</option><option value="240">4 ساعات</option><option value="300">5 ساعات</option><option value="360">6 ساعات</option></select>
+  <button id="generate">أنشئ خطتي</button><button id="save" class="secondary" disabled>احفظ الخطة في حسابي</button>
+  <p id="builderMessage" class="muted" role="status"></p>
+ </div>
+ <div class="card"><h2>📅 خطتك الحالية</h2><p class="muted">الخطة المولّدة اقتراح تنظيمي؛ راجع توزيع المنهج ومواعيد المدرسة وعدّل المهام قبل الاعتماد عليها.</p><div id="tasks">لم تُنشأ خطة بعد.</div></div>
+ <div class="card"><a href="index.html">العودة إلى حسابي</a></div>
 </section>
 </main>
 <script type="module">
@@ -27,11 +32,67 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app
 import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let profile=null,assignment=null,currentPlan=null;
-const dateText=d=>new Intl.DateTimeFormat("ar-EG",{dateStyle:"medium"}).format(d);
-function showTasks(tasks){const box=$("tasks");box.replaceChildren();if(!tasks?.length){box.textContent="لم تُنشأ خطة بعد.";return}tasks.forEach(t=>{const el=document.createElement("div");el.className="task";el.textContent="• "+t;box.append(el)})}
-function buildTasks(subjects,weak,examDate,minutes){const now=new Date();now.setHours(0,0,0,0);const days=Math.max(1,Math.min(14,Math.ceil((examDate-now)/86400000)));const weakList=weak.split(/[،,]/).map(x=>x.trim()).filter(Boolean);const tasks=[];for(let day=1;day<=days;day++){const first=subjects[(day-1)%subjects.length],second=subjects[day%subjects.length]||first;const priority=weakList.length?weakList[(day-1)%weakList.length]:first;tasks.push("اليوم "+day+" — "+priority+": مراجعة الجزء الأصعب وتلخيص أهم النقاط ("+Math.round(minutes*.45)+" دقيقة).");tasks.push("اليوم "+day+" — "+second+": مذاكرة جزء محدد ثم حل تدريبات وتصحيح الأخطاء ("+Math.round(minutes*.45)+" دقيقة).");if(day%3===0)tasks.push("اليوم "+day+" — اختبار قصير ومراجعة الأخطاء وتحديث الأولويات ("+Math.max(15,Math.round(minutes*.1))+" دقيقة).")}return tasks.slice(0,30)}
-async function renderPlan(plan){currentPlan=plan;$("planStatus").textContent=plan.status==="published"?"✅ اعتمد موظف المتابعة خطتك. نفّذ المهام وراجع متابعتك التعليمية.":"⏳ تم إنشاء مسودة خطتك وهي في انتظار مراجعة موظف المتابعة.";showTasks(plan.tasks);$("builder").classList.toggle("hidden",plan.status==="published");}
-onAuthStateChanged(auth,async user=>{if(!user){$("state").textContent="سجّل دخولك من صفحة تابع أولًا، ثم افتح خطتي مع تابع.";return}try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists()||snap.data().status!=="active"||!snap.data().subscriptionEnd||snap.data().subscriptionEnd.toDate()<=new Date()){ $("state").textContent="الخطة الشخصية متاحة للطلاب أصحاب الاشتراك النشط.";return}profile={uid:user.uid,...snap.data()};$("hello").textContent="أهلًا يا "+(profile.name||"بطل تابع");$("stage").textContent="المرحلة الدراسية: "+profile.stage;const a=await getDoc(doc(db,"followupAssignments",user.uid));if(!a.exists()){$("state").textContent="حسابك نشط، لكن لم يتم إسناد موظف متابعة لك بعد. اطلب من إدارة تابع إسنادك لمجموعة المتابعة حتى تُرسل خطتك للمراجعة.";return}assignment=a.data();$("state").classList.add("hidden");$("workspace").classList.remove("hidden");$("examDate").min=new Date().toISOString().slice(0,10);const p=await getDoc(doc(db,"followupPlans",user.uid));if(p.exists())await renderPlan(p.data());else $("planStatus").textContent="ابدأ بإدخال موادك وموعد الامتحان لإنشاء خطتك الأولى."}catch(e){$("state").textContent="تعذر تحميل حسابك أو خطة المتابعة. حاول مرة أخرى أو تواصل مع الدعم."}});
-$("generate").onclick=async()=>{const subjects=$("subjects").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),weak=$("weak").value.trim(),exam=$("examDate").value,minutes=Number($("minutes").value),today=new Date();today.setHours(0,0,0,0);const examDate=new Date(exam+"T12:00:00");if(!subjects.length){$("builderMessage").textContent="اكتب مادة واحدة على الأقل.";return}if(!exam||examDate<today){$("builderMessage").textContent="اختر موعد امتحان صحيحًا اليوم أو بعده.";return}if(currentPlan?.status==="published"){$("builderMessage").textContent="خطتك معتمدة بالفعل. اطلب من متابعك فتح خطة جديدة إذا احتجت تعديلًا.";return}const tasks=buildTasks(subjects,weak,examDate,minutes);const plan={studentUid:profile.uid,staffUid:assignment.staffUid,studentName:profile.name||"طالب تابع",stage:profile.stage,status:"draft",title:"خطتي مع تابع — "+profile.stage,tasks,reviewDate:dateText(new Date(Date.now()+86400000)),examDate:exam,subjects,weakSubjects:weak,dailyMinutes:minutes,generatedBy:"tabe3-auto-coach",updatedAt:serverTimestamp()};const btn=$("generate");btn.disabled=true;$("builderMessage").textContent="جاري إنشاء الخطة وإرسالها للمتابعة...";try{await setDoc(doc(db,"followupPlans",profile.uid),plan);await renderPlan({...plan,updatedAt:new Date()});$("builderMessage").textContent="تم إرسال خطتك لموظف المتابعة. ستظهر النسخة المعتمدة هنا بعد المراجعة."}catch(e){$("builderMessage").textContent="تعذر إرسال الخطة. تأكد من تفعيل اشتراكك وإسناد موظف متابعة لك، ثم حاول مجددًا."}finally{btn.disabled=false}};
-</script></body></html>
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let profile=null,pendingPlan=null;
+function showTasks(tasks){const box=$("tasks");box.replaceChildren();if(!tasks?.length){box.textContent="لم تُنشأ خطة بعد.";return}tasks.forEach((t,i)=>{const el=document.createElement("div");el.className="task";el.textContent=(i+1)+". "+t;box.append(el)})}
+function buildTasks(subjects,weak,examDate,minutes){
+ const now=new Date();now.setHours(0,0,0,0);
+ const days=Math.max(1,Math.min(30,Math.ceil((examDate-now)/86400000)));
+ const weakList=weak.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ const tasks=[];
+ for(let day=1;day<=days;day++){
+  const first=subjects[(day-1)%subjects.length];
+  const second=subjects[day%subjects.length]||first;
+  const priority=weakList.length?weakList[(day-1)%weakList.length]:first;
+  tasks.push("اليوم "+day+" — "+priority+": فهم ومراجعة جزء محدد ثم كتابة أهم النقاط ("+Math.round(minutes*.4)+" دقيقة).");
+  tasks.push("اليوم "+day+" — "+second+": حل تدريبات وتصحيح الأخطاء وتسجيل النقاط الصعبة ("+Math.round(minutes*.4)+" دقيقة).");
+  if(day%3===0)tasks.push("اليوم "+day+" — اختبار قصير واسترجاع ما سبق ومراجعة الأخطاء ("+Math.max(15,Math.round(minutes*.2))+" دقيقة).");
+ }
+ return tasks.slice(0,30);
+}
+function renderPlan(plan){pendingPlan=plan;showTasks(plan.tasks);$("save").disabled=false;$("builderMessage").textContent="تم إنشاء مسودة خطتك. راجع المهام ثم احفظها.";}
+onAuthStateChanged(auth,async user=>{
+ if(!user){$("state").textContent="سجّل الدخول من صفحة تابع أولًا.";return;}
+ try{
+  const snap=await getDoc(doc(db,"students",user.uid));
+  if(!snap.exists()||snap.data().status!=="active")throw new Error("الخطة متاحة بعد اعتماد حساب الطالب من الإدارة.");
+  profile={uid:user.uid,...snap.data()};
+  $("hello").textContent="أهلًا يا "+(profile.name||"بطل تابع");
+  $("stage").textContent="المرحلة الدراسية: "+(profile.stage||"غير محددة");
+  $("state").classList.add("hidden");$("workspace").classList.remove("hidden");
+  $("examDate").min=new Date().toISOString().slice(0,10);
+  const saved=await getDoc(doc(db,"studentPlans",user.uid));
+  if(saved.exists()){
+   const p=saved.data();
+   $("subjects").value=(p.subjects||[]).join("، ");
+   $("weak").value=p.weakSubjects||"";
+   $("examDate").value=p.examDate||"";
+   $("minutes").value=String(p.dailyMinutes||120);
+   showTasks(p.tasks||[]);
+   $("builderMessage").textContent="تم تحميل آخر خطة محفوظة. يمكنك إنشاء خطة جديدة أو تعديل البيانات وحفظها.";
+  }
+ }catch(e){$("state").textContent=e.message||"تعذر تحميل حسابك.";}
+});
+$("generate").onclick=()=>{
+ const subjects=$("subjects").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);
+ const weak=$("weak").value.trim(),exam=$("examDate").value,minutes=Number($("minutes").value);
+ const today=new Date();today.setHours(0,0,0,0);
+ const examDate=exam?new Date(exam+"T12:00:00"):null;
+ if(!subjects.length){$("builderMessage").textContent="اكتب مادة واحدة على الأقل.";return;}
+ if(subjects.length>12){$("builderMessage").textContent="اكتب 12 مادة بحد أقصى.";return;}
+ if(!examDate||Number.isNaN(examDate.getTime())||examDate<today){$("builderMessage").textContent="اختر موعد امتحان صحيحًا اليوم أو بعده.";return;}
+ const tasks=buildTasks(subjects,weak,examDate,minutes);
+ pendingPlan={studentUid:profile.uid,stage:profile.stage,title:"خطة مذاكرتي — "+profile.stage,subjects,weakSubjects:weak,examDate:exam,dailyMinutes:minutes,tasks};
+ renderPlan(pendingPlan);
+};
+$("save").onclick=async()=>{
+ if(!pendingPlan||!profile)return;
+ const btn=$("save");btn.disabled=true;$("builderMessage").textContent="جاري حفظ خطتك...";
+ try{
+  await setDoc(doc(db,"studentPlans",profile.uid),{...pendingPlan,updatedAt:serverTimestamp()});
+  $("builderMessage").textContent="اتحفظت خطتك في حسابك. تقدر ترجع لها وتعدّلها في أي وقت.";
+ }catch(e){$("builderMessage").textContent="تعذر حفظ الخطة: "+e.message;}
+ finally{btn.disabled=false;}
+};
+</script>
+</body></html>

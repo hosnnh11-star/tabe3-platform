@@ -126,7 +126,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <div class="login-panel card">
   <div class="panel-kicker">ابدأ من هنا</div>
   <h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
-  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p>
+  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p><p class="note">🎁 أول 10 أيام من إطلاق تابع: كل الخدمات مجانية. بعد التجربة تظل أدوات المذاكرة الذاتية مجانية، والمتابعة البشرية والحصص المباشرة بخطة اشتراك اختيارية.</p>
   <div id="registerFields">
    <label for="studentName">اسم الطالب</label>
    <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
@@ -134,7 +134,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
    <select id="stage">
 <option value="">اختر القسم والصف</option>
 <optgroup label="المرحلة الإعدادية"><option>أولى إعدادي</option><option>تانية إعدادي</option><option>تالتة إعدادي</option></optgroup>
-<optgroup label="الثانوية العامة"><option>تالتة ثانوي</option></optgroup>
+<optgroup label="الثانوية العامة"><option>أولى ثانوي</option><option>تانية ثانوي</option><option>تالتة ثانوي</option></optgroup>
 <optgroup label="البكالوريا المصرية"><option>بكالوريا - أولى ثانوي</option><option>بكالوريا - تانية ثانوي</option><option>بكالوريا - تالتة ثانوي</option></optgroup>
 </select>
   </div>
@@ -163,7 +163,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
  <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
 </section>
-<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">50 جنيه فقط</strong><a class="hero-secondary" href="camp.html">اعرف تفاصيل المعسكر واشترك</a></section>
+<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">مجاني بالكامل لكل الطلاب</strong><a class="hero-secondary" href="camp.html">ادخل المعسكر مجانًا</a></section>
 <div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="privacy.html">سياسة الخصوصية</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
@@ -172,7 +172,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <p id="emailText" class="muted"></p>
 <div id="subscriptionNote" class="note"></div>
 <a class="secondary" href="camp.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#302719;color:#e6c576;text-decoration:none;font-weight:bold">🏕️ دخول معسكر الامتحانات</a>
-<a class="secondary" href="subscribe.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">طلب / تجديد الاشتراك</a>
+<p class="note">حسابك وخدمات الدراسة الذاتية متاحة مجانًا. المتابعة البشرية والحصص المباشرة متاحة مجانًا خلال فترة العشرة أيام، وبعدها باشتراك اختياري.</p>
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
@@ -190,6 +190,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <div class="feature-hub">
 <a class="feature-link" href="my-followup.html">👥 المتابعة الشخصية<small>خطتك ومتابعتك مع المسؤول عنك.</small></a>
 <a class="feature-link" href="study-coach.html">🧭 خطتي مع تابع<small>خطة تلقائية يراجعها متابعك قبل اعتمادها.</small></a>
+<a class="feature-link" href="summarizer.html">📚 عم سيد للتلخيص<small>استخرج أهم الأفكار من نصوص المذاكرة.</small></a>
 <a class="feature-link" href="#studentTasksList">🗓️ خطة ومهام مذاكرتي<small>مهامك اليومية وما أنجزته.</small></a>
 <a class="feature-link" href="#lessonsList">📚 المواد الدراسية<small>الدروس والمحتوى الخاص بصفك.</small></a>
 <a class="feature-link" href="#assignmentsList">📝 اختباراتي وواجباتي<small>التدريبات والتسليمات المتاحة.</small></a>
@@ -317,15 +318,6 @@ function setLoading(loading) {
   ? "جاري التنفيذ..."
   : (isRegisterMode ? "إنشاء حساب جديد" : "تسجيل الدخول");
 }
-
-function getSubscriptionEnd(profile) {
- const value = profile.subscriptionEnd;
- if (!value) return null;
- if (typeof value.toDate === "function") return value.toDate();
- if (value instanceof Date) return value;
- return null;
-}
-
 
 function makeVideoFrame(raw,title){
  try{
@@ -553,7 +545,7 @@ function showDashboard(profile, email) {
    description:"تابع معاك في سنة الثانوية العامة: خطة منظمة، متابعة مستمرة، تدريب على شكل الامتحان، ومراجعة لنقاط الضعف خطوة بخطوة.",
    focus:[
     ["خطة مذاكرة أسبوعية","توزيع المواد على أيام الأسبوع مع مساحة للمراجعة والتعويض."],
-    ["متابعة يومية","مهام واضحة ومتابع يتابع التنفيذ ويساعدك عند التعثر."],
+    ["متابعة التقدم","مهام واضحة وتقارير إنجاز، مع إمكانية الاشتراك في متابعة بشرية شخصية."],
     ["تدريب امتحاني","حل أسئلة متنوعة وتسجيل الأخطاء للرجوع إليها."],
     ["مراجعة نقاط الضعف","حوّل كل خطأ إلى موضوع محدد تراجعه ثم تختبر نفسك فيه."]
    ],
@@ -597,19 +589,14 @@ function showDashboard(profile, email) {
  document.getElementById("emailText").textContent =
   "البريد الإلكتروني: " + (email || profile.email || "");
 
- const status = profile.status || "pending";
- const endDate = getSubscriptionEnd(profile);
- const active = status === "active" &&
-  endDate !== null &&
-  endDate.getTime() > Date.now();
+ const status = profile.status || "active";
+ const active = status === "active";
 
  studentTools.classList.toggle("hide", !active);
 
  if (active) {
   subscriptionNote.textContent =
-   "اشتراكك نشط حتى " +
-   endDate.toLocaleDateString("ar-EG") +
-   ". أهلًا بك في تابع!";
+   "حسابك مفعل. أدوات الدراسة الذاتية متاحة مجانًا، والخدمات البشرية متاحة خلال فترة التجربة أو باشتراك اختياري.";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
@@ -623,13 +610,14 @@ function showDashboard(profile, email) {
   lessonsStatus.textContent = "";
   if (status === "pending") {
    subscriptionNote.textContent =
-    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    "حسابك اتسجل بنجاح، وهو الآن في انتظار موافقة الإدارة. بعد الموافقة هيتوزع على متابع صفك وتوصلك رسالة.";
   } else if (status === "stopped") {
    subscriptionNote.textContent =
     "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
+  } else if (status === "suspended") {
+   subscriptionNote.textContent = "الحساب موقوف مؤقتًا لأسباب تتعلق بالسلامة. تواصل مع الإدارة للمراجعة.";
   } else {
-   subscriptionNote.textContent =
-    "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
+   subscriptionNote.textContent = "الحساب موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
   }
   subscriptionNote.className = "note";
  }

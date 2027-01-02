@@ -45,6 +45,12 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
 
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date(Date.now() - 60 * 1000),
+      trialEndAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+      trialDays: 10
+    });
+
     await setDoc(doc(db, "students", "student-a"), {
       name: "طالب أ",
       stage: stageA,
@@ -205,9 +211,9 @@ test("student public profile cannot contain real-name or contact fields", async 
   }));
 });
 
-test("expired student cannot create a public alias", async () => {
+test("legacy student with an expired subscription can still create a public alias", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
-  await assertFails(setDoc(doc(db, "studentPublicProfiles", "student-expired"), {
+  await assertSucceeds(setDoc(doc(db, "studentPublicProfiles", "student-expired"), {
     displayName: "طالب نشيط",
     stage: stageA,
     updatedAt: serverTimestamp()
@@ -246,6 +252,43 @@ test("student can check in only for the current UTC day", async () => {
   }));
 });
 
+test("new student account requires admin approval before learning access", async () => {
+  const db = env.authenticatedContext("student-new", { email: "new@student.test" }).firestore();
+  await assertSucceeds(setDoc(doc(db, "students", "student-new"), {
+    name: "طالب جديد",
+    stage: stageA,
+    email: "new@student.test",
+    status: "pending",
+    createdAt: serverTimestamp(),
+    createdBy: "student-new"
+  }));
+  await assertSucceeds(getDoc(doc(db, "students", "student-new")));
+  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
+});
+
+test("student cannot create an account with privileged admin fields", async () => {
+  const db = env.authenticatedContext("student-new", { email: "new@student.test" }).firestore();
+  await assertFails(setDoc(doc(db, "students", "student-new"), {
+    name: "طالب جديد",
+    stage: stageA,
+    email: "new@student.test",
+    status: "active",
+    pointsBalance: 100000,
+    createdAt: serverTimestamp(),
+    createdBy: "student-new"
+  }));
+});
+
+test("legacy payment request collections cannot accept new charge requests", async () => {
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  const parentDb = env.authenticatedContext("parent-a").firestore();
+  const teacherDb = env.authenticatedContext("teacher-a").firestore();
+  await assertFails(addDoc(collection(studentDb, "paymentRequests"), { studentUid: "student-a" }));
+  await assertFails(addDoc(collection(studentDb, "campSubscriptionRequests"), { studentUid: "student-a" }));
+  await assertFails(addDoc(collection(parentDb, "parentSubscriptionRequests"), { parentUid: "parent-a" }));
+  await assertFails(addDoc(collection(teacherDb, "teacherSubscriptionRequests"), { teacherUid: "teacher-a" }));
+});
+
 test("student can read only their own student record", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(db, "students", "student-a")));
@@ -277,9 +320,9 @@ test("baccalaureate student can read only baccalaureate lessons and tasks", asyn
   await assertFails(getDocs(otherTasks));
 });
 
-test("expired student subscription blocks learning access", async () => {
+test("legacy student with expired subscription retains free learning access", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
-  await assertFails(getDoc(doc(db, "lessons", "lesson-a")));
+  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
 });
 
 test("active teacher can view attendance records for their stage only", async () => {
@@ -297,16 +340,16 @@ test("active teacher can view attendance records for their stage only", async ()
   await assertFails(getDocs(otherStage));
 });
 
-test("expired teacher cannot view attendance records", async () => {
+test("approved teacher with legacy expired subscription can view attendance records", async () => {
   const db = env.authenticatedContext("teacher-expired").firestore();
   const records = query(
     collection(db, "attendance"),
     where("stage", "==", stageA)
   );
-  await assertFails(getDocs(records));
+  await assertSucceeds(getDocs(records));
 });
 
-test("parent can query attendance for the linked child only while subscribed", async () => {
+test("parent can query attendance for the linked child only without payment", async () => {
   const db = env.authenticatedContext("parent-a").firestore();
   const ownRecords = query(
     collection(db, "attendance"),
@@ -321,13 +364,13 @@ test("parent can query attendance for the linked child only while subscribed", a
   await assertFails(getDocs(otherRecords));
 });
 
-test("expired parent subscription blocks child attendance reports", async () => {
+test("linked parent with legacy expired subscription can view the linked child attendance only", async () => {
   const db = env.authenticatedContext("parent-expired").firestore();
   const records = query(
     collection(db, "attendance"),
     where("studentUid", "==", "student-a")
   );
-  await assertFails(getDocs(records));
+  await assertSucceeds(getDocs(records));
 });
 
 test("active teacher can submit pending content for their stage", async () => {
@@ -346,12 +389,12 @@ test("active teacher can submit pending content for their stage", async () => {
   }));
 });
 
-test("expired teacher subscription blocks content submission", async () => {
+test("approved teacher can submit content without a subscription or expiry date", async () => {
   const db = env.authenticatedContext("teacher-expired").firestore();
-  await assertFails(addDoc(collection(db, "learningContent"), {
+  await assertSucceeds(addDoc(collection(db, "learningContent"), {
     stage: stageA,
     subject: "علوم",
-    title: "شرح غير مسموح",
+    title: "شرح مجاني للطلاب",
     type: "text",
     url: "",
     body: "محتوى تجريبي",
@@ -426,9 +469,9 @@ test("active student can create and read only their own support tickets", async 
   await assertFails(getDoc(doc(otherDb, "supportTickets", created.id)));
 });
 
-test("expired parent cannot create a support ticket", async () => {
+test("linked parent with legacy expired subscription can create a support ticket", async () => {
   const db = env.authenticatedContext("parent-expired").firestore();
-  await assertFails(addDoc(collection(db, "supportTickets"), {
+  await assertSucceeds(addDoc(collection(db, "supportTickets"), {
     ownerUid: "parent-expired",
     ownerRole: "parent",
     studentUid: "student-a",
@@ -680,9 +723,9 @@ test("student can request secret surprise after reaching points but cannot see s
   }));
 });
 
-test("expired student cannot save foundation progress", async () => {
+test("legacy student with expired subscription can save foundation progress", async () => {
   const db = env.authenticatedContext("student-expired").firestore();
-  await assertFails(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
+  await assertSucceeds(setDoc(doc(db, "foundationProgress", "student-expired_math"), {
     uid: "student-expired", stage: stageA, subject: "math",
     completedSteps: [false, false, false, false], updatedAt: serverTimestamp()
   }));
@@ -710,8 +753,8 @@ test("assigned active student can submit an automatic study plan for staff revie
   }));
   await assertSucceeds(getDoc(planRef));
   const staffDb = env.authenticatedContext("staff-a").firestore();
-  const queue = await assertSucceeds(getDocs(query(collection(staffDb, "followupPlans"), where("staffUid", "==", "staff-a"))));
-  assert.equal(queue.size, 1);
+  const reviewedPlan = await assertSucceeds(getDoc(doc(staffDb, "followupPlans", "student-a")));
+  assert.equal(reviewedPlan.data().status, "draft");
   await assertSucceeds(updateDoc(doc(staffDb, "followupPlans", "student-a"), {
     status: "published", tasks: ["خطة راجعها المتابع"], updatedAt: serverTimestamp()
   }));
@@ -728,4 +771,123 @@ test("student cannot submit a study plan without an assigned follow-up employee"
     subjects: ["الرياضيات"], weakSubjects: "", dailyMinutes: 90,
     generatedBy: "tabe3-auto-coach", updatedAt: serverTimestamp()
   }));
+});
+
+
+test("self-service study plan remains free after trial and needs no human assignment", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-02T00:00:00.000Z"),
+      trialDays: 10
+    });
+  });
+  const db = env.authenticatedContext("student-b").firestore();
+  const planRef = doc(db, "studentPlans", "student-b");
+  await assertSucceeds(setDoc(planRef, {
+    studentUid: "student-b",
+    stage: stageB,
+    title: "خطة مذاكرتي",
+    subjects: ["العلوم", "الرياضيات"],
+    weakSubjects: "الجبر",
+    examDate: "2027-02-01",
+    dailyMinutes: 120,
+    tasks: ["مراجعة العلوم", "حل تدريبات الرياضيات"],
+    updatedAt: serverTimestamp()
+  }));
+  const saved = await assertSucceeds(getDoc(planRef));
+  assert.equal(saved.data().tasks.length, 2);
+  await assertFails(getDoc(doc(env.authenticatedContext("student-a").firestore(), "studentPlans", "student-b")));
+});
+
+test("human follow-up is free during the configured ten-day trial", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(db, "followupAssignments", "student-a")));
+  await assertSucceeds(addDoc(collection(db, "followupHelpRequests"), {
+    studentUid: "student-a",
+    staffUid: "staff-a",
+    groupId: "group-a",
+    message: "أحتاج مساعدة في ترتيب خطة المذاكرة.",
+    status: "open",
+    createdAt: serverTimestamp()
+  }));
+});
+
+test("human follow-up is locked after the trial unless the service is activated", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-11T00:00:00.000Z"),
+      trialDays: 10
+    });
+    await setDoc(doc(db, "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertFails(getDoc(doc(db, "followupAssignments", "student-a")));
+  await assertFails(addDoc(collection(db, "followupHelpRequests"), {
+    studentUid: "student-a",
+    staffUid: "staff-a",
+    groupId: "group-a",
+    message: "أحتاج مساعدة من المتابع.",
+    status: "open",
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(addDoc(collection(db, "humanServiceRequests"), {
+    studentUid: "student-a",
+    service: "followup",
+    message: "أرغب في تفعيل المتابعة البشرية.",
+    status: "pending",
+    createdAt: serverTimestamp()
+  }));
+  const ownRequests = await assertSucceeds(getDocs(query(
+    collection(db, "humanServiceRequests"),
+    where("studentUid", "==", "student-a"),
+    where("service", "==", "followup")
+  )));
+  assert.equal(ownRequests.size, 1);
+  await assertFails(setDoc(doc(db, "students", "student-a", "humanServices", "followup"), {
+    status: "active",
+    startsAt: new Date(), expiresAt: new Date(Date.now() + 86400000),
+    updatedAt: serverTimestamp(), updatedBy: "student-a"
+  }));
+});
+
+test("admin activation restores paid human follow-up after the trial", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-11T00:00:00.000Z"),
+      trialDays: 10
+    });
+    await setDoc(doc(db, "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+  const adminDb = env.authenticatedContext(adminUid).firestore();
+  await assertSucceeds(setDoc(doc(adminDb, "students", "student-a", "humanServices", "followup"), {
+    status: "active",
+    startsAt: new Date(Date.now() - 1000),
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    updatedAt: serverTimestamp(),
+    updatedBy: adminUid
+  }));
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(studentDb, "followupAssignments", "student-a")));
+  await assertSucceeds(getDoc(doc(studentDb, "students", "student-a", "humanServices", "followup")));
 });
