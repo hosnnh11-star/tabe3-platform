@@ -246,6 +246,42 @@ test("student can check in only for the current UTC day", async () => {
   }));
 });
 
+test("new student can create an immediately active free account", async () => {
+  const db = env.authenticatedContext("student-new", { email: "new@student.test" }).firestore();
+  await assertSucceeds(setDoc(doc(db, "students", "student-new"), {
+    name: "طالب جديد",
+    stage: stageA,
+    email: "new@student.test",
+    status: "active",
+    createdAt: serverTimestamp(),
+    createdBy: "student-new"
+  }));
+  await assertSucceeds(getDoc(doc(db, "lessons", "lesson-a")));
+});
+
+test("student cannot create an account with privileged admin fields", async () => {
+  const db = env.authenticatedContext("student-new", { email: "new@student.test" }).firestore();
+  await assertFails(setDoc(doc(db, "students", "student-new"), {
+    name: "طالب جديد",
+    stage: stageA,
+    email: "new@student.test",
+    status: "active",
+    pointsBalance: 100000,
+    createdAt: serverTimestamp(),
+    createdBy: "student-new"
+  }));
+});
+
+test("legacy payment request collections cannot accept new charge requests", async () => {
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  const parentDb = env.authenticatedContext("parent-a").firestore();
+  const teacherDb = env.authenticatedContext("teacher-a").firestore();
+  await assertFails(addDoc(collection(studentDb, "paymentRequests"), { studentUid: "student-a" }));
+  await assertFails(addDoc(collection(studentDb, "campSubscriptionRequests"), { studentUid: "student-a" }));
+  await assertFails(addDoc(collection(parentDb, "parentSubscriptionRequests"), { parentUid: "parent-a" }));
+  await assertFails(addDoc(collection(teacherDb, "teacherSubscriptionRequests"), { teacherUid: "teacher-a" }));
+});
+
 test("student can read only their own student record", async () => {
   const db = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(db, "students", "student-a")));
@@ -306,7 +342,7 @@ test("approved teacher with legacy expired subscription can view attendance reco
   await assertSucceeds(getDocs(records));
 });
 
-test("parent can query attendance for the linked child only while subscribed", async () => {
+test("parent can query attendance for the linked child only without payment", async () => {
   const db = env.authenticatedContext("parent-a").firestore();
   const ownRecords = query(
     collection(db, "attendance"),
@@ -346,12 +382,12 @@ test("active teacher can submit pending content for their stage", async () => {
   }));
 });
 
-test("expired teacher subscription blocks content submission", async () => {
+test("approved teacher can submit content without a subscription or expiry date", async () => {
   const db = env.authenticatedContext("teacher-expired").firestore();
-  await assertFails(addDoc(collection(db, "learningContent"), {
+  await assertSucceeds(addDoc(collection(db, "learningContent"), {
     stage: stageA,
     subject: "علوم",
-    title: "شرح غير مسموح",
+    title: "شرح مجاني للطلاب",
     type: "text",
     url: "",
     body: "محتوى تجريبي",
