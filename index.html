@@ -230,6 +230,16 @@ body{background:#f7faf7!important;color:#101b14!important}
  .site-header{border-radius:18px}
 }
 
+
+/* Student illustration layer */
+.hero-visual{isolation:isolate}
+.student-illustration{position:absolute;z-index:4;left:-17px;bottom:-2px;width:clamp(130px,16vw,190px);height:245px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;filter:drop-shadow(0 16px 20px #00150855)}
+.student-illustration svg{position:relative;z-index:1;width:100%;height:100%;overflow:visible}
+.student-halo{position:absolute;width:155px;height:155px;left:10px;bottom:37px;border-radius:50%;background:radial-gradient(circle,#e5bd4f42,transparent 68%)}
+.student-caption{position:absolute;z-index:2;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#062516;color:#f2d78c;border:1px solid #b58e3e;border-radius:20px;padding:7px 11px;font-size:10px;font-weight:800;box-shadow:0 8px 18px #0005}
+@media(max-width:700px){.student-illustration{width:126px;height:185px;left:-9px;bottom:-3px}.student-caption{font-size:8px;padding:6px 8px}.hero-visual{padding-left:22px}}
+@media(max-width:420px){.student-illustration{width:108px;height:160px;left:-8px}.student-caption{bottom:0}.visual-window{margin-left:28px;width:calc(100% - 20px)}}
+
 </style>
 </head>
 <body>
@@ -259,6 +269,25 @@ body{background:#f7faf7!important;color:#101b14!important}
   <div class="hero-assurance"><span>✦</span> مش مجرد فيديوهات… دي منظومة تساعدك تكمّل.</div>
  </div>
  <div class="hero-visual" aria-label="تصور توضيحي لأدوات تنظيم المذاكرة">
+  <div class="student-illustration" aria-hidden="true">
+   <div class="student-halo"></div>
+   <svg viewBox="0 0 260 300" role="img" aria-label="طالب يذاكر">
+    <ellipse cx="132" cy="282" rx="104" ry="12" fill="#001b0c" opacity=".28"/>
+    <path d="M72 278c3-53 23-83 61-83s59 30 62 83" fill="#e5bd4f"/>
+    <path d="M91 215c12-19 25-28 42-28s32 9 43 28l-11 63H101z" fill="#f7f4e9"/>
+    <path d="M104 211l28 21 29-21 12 67h-80z" fill="#fffaf0"/>
+    <path d="M106 93c0-38 24-61 56-57 31 4 47 28 43 64l-8 49c-5 29-27 48-54 45-27-3-42-26-41-54z" fill="#a9653e"/>
+    <path d="M102 111c-12-28-4-62 20-78 23-16 58-12 75 10 12 15 14 35 8 55-7-17-18-24-34-27-17-3-34 2-47 14-7 7-13 16-22 26z" fill="#17251c"/>
+    <path d="M119 132c6-5 13-5 19 0M163 132c6-5 13-5 19 0" stroke="#38251d" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M145 139l-4 18 12 2" stroke="#7c432d" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M132 173c11 8 24 8 35-1" stroke="#fff0df" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M91 216c-22 7-39 24-47 48l29 12 31-38M178 216c23 7 38 23 47 47l-29 13-30-38" fill="#e5bd4f"/>
+    <path d="M70 264l39-43 35 26-37 33z" fill="#17683b" stroke="#0d492b" stroke-width="4"/>
+    <path d="M104 257l35-21 30 25-37 23z" fill="#f8f6e9" stroke="#d7dfd5" stroke-width="3"/>
+    <path d="M123 249l13 9" stroke="#d7b45b" stroke-width="3" stroke-linecap="round"/>
+   </svg>
+   <span class="student-caption">كل يوم خطوة لقدّام ✨</span>
+  </div>
   <div class="visual-glow"></div>
   <div class="visual-window">
    <div class="visual-window-head"><span class="window-brand"><i>ت</i> تابع</span><span class="window-label">تصوّر ليوم منظم</span></div>
