@@ -79,10 +79,10 @@ allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId) || isLi
 allow list: if isAdmin();
 allow update, delete: if isAdmin();
  match /humanServices/{serviceName} {
-  allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId && serviceName in ["followup","live","one_to_one"]);
+  allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId && (serviceName == "followup" || serviceName == "live" || serviceName == "one_to_one"));
   allow list: if isAdmin();
   allow create, update: if isAdmin()
-   && serviceName in ["followup","live","one_to_one"]
+   && (serviceName == "followup" || serviceName == "live" || serviceName == "one_to_one")
    && request.resource.data.keys().hasOnly(["status","startsAt","expiresAt","updatedAt","updatedBy"])
    && request.resource.data.status in ["active","expired","revoked"]
    && request.resource.data.startsAt is timestamp
