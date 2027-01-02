@@ -694,6 +694,21 @@ async function loadStudents(){
     const stage=document.createElement("div");stage.textContent="الصف: "+(data.stage||"غير محدد");
     const status=document.createElement("div");status.textContent="الحالة: "+(data.status||"في الانتظار");
     const actions=document.createElement("div");
+    if(data.status==="pending"){
+     const approve=document.createElement("button");
+     approve.textContent="موافقة وتفعيل الطالب";
+     approve.onclick=async()=>{
+      if(!confirm("اعتماد تسجيل "+(data.name||"الطالب")+" في "+(data.stage||"المرحلة المحددة")+"؟"))return;
+      approve.disabled=true;
+      try{
+       requireAdmin();
+       await updateDoc(doc(db,"students",studentDoc.id),{status:"active",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+       message("تم اعتماد الطالب وتفعيل دخوله مجانًا. اسنده الآن لمجموعة المتابعة المناسبة من صفحة مجموعات المتابعة.");
+       await loadStudents();
+      }catch(e){approve.disabled=false;message("تعذر اعتماد الطالب: "+e.message);}
+     };
+     actions.append(approve);
+    }
     if(data.status==="stopped"||data.status==="suspended"){
      const restore=document.createElement("button");restore.textContent="إعادة تفعيل الحساب مجانًا";restore.onclick=()=>restoreStudent(studentDoc.id);actions.append(restore);
     }
