@@ -18,7 +18,7 @@ async function loadSessions(){const list=$("sessionList");list.textContent="جا
 $("sendQuestion").onclick=async()=>{const text=$("questionText").value.trim();if(!selected||text.length<2){$("questionState").textContent="اكتب سؤالك أولًا.";return}try{$("sendQuestion").disabled=true;await addDoc(collection(db,"liveSessions",selected.id,"questions"),{studentUid:auth.currentUser.uid,stage:student.stage,text,createdAt:serverTimestamp()});$("questionText").value="";$("questionState").textContent="تم إرسال سؤالك للفصل."}catch(e){$("questionState").textContent="تعذر إرسال السؤال: "+e.message}finally{$("sendQuestion").disabled=false}};
 $("backSessions").onclick=()=>{if(stopQuestions)stopQuestions();show("room",false);show("sessions");};
 async function hasLiveAccess(uid){
- const [setting,subscription]=await Promise.all([getDoc(doc(db,"platformSettings","access")),getDoc(doc(db,"humanServiceSubscriptions",uid+"_live"))]);
+ const [setting,subscription]=await Promise.all([getDoc(doc(db,"platformSettings","access")),getDoc(doc(db,"students",uid,"humanServices","live"))]);
  const now=Date.now(),cfg=setting.exists()?setting.data():{};
  const start=cfg.trialStartAt?.toDate?cfg.trialStartAt.toDate().getTime():NaN,end=cfg.trialEndAt?.toDate?cfg.trialEndAt.toDate().getTime():NaN;
  const trial=Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
