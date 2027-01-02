@@ -880,7 +880,7 @@ test("admin activation restores paid human follow-up after the trial", async () 
   });
   const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
   const adminDb = env.authenticatedContext(adminUid).firestore();
-  await assertSucceeds(setDoc(doc(adminDb, "humanServiceSubscriptions", "student-a_followup"), {
+  await assertSucceeds(setDoc(doc(adminDb, "students", "student-a", "humanServices", "followup"), {
     status: "active",
     startsAt: new Date(Date.now() - 1000),
     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
