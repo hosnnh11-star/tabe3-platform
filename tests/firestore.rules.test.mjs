@@ -857,8 +857,8 @@ test("human follow-up is locked after the trial unless the service is activated"
     where("service", "==", "followup")
   )));
   assert.equal(ownRequests.size, 1);
-  await assertFails(setDoc(doc(db, "humanServiceSubscriptions", "student-a_followup"), {
-    studentUid: "student-a", service: "followup", status: "active",
+  await assertFails(setDoc(doc(db, "students", "student-a", "humanServices", "followup"), {
+    status: "active",
     startsAt: new Date(), expiresAt: new Date(Date.now() + 86400000),
     updatedAt: serverTimestamp(), updatedBy: "student-a"
   }));
@@ -881,8 +881,6 @@ test("admin activation restores paid human follow-up after the trial", async () 
   const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
   const adminDb = env.authenticatedContext(adminUid).firestore();
   await assertSucceeds(setDoc(doc(adminDb, "humanServiceSubscriptions", "student-a_followup"), {
-    studentUid: "student-a",
-    service: "followup",
     status: "active",
     startsAt: new Date(Date.now() - 1000),
     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
@@ -891,5 +889,5 @@ test("admin activation restores paid human follow-up after the trial", async () 
   }));
   const studentDb = env.authenticatedContext("student-a").firestore();
   await assertSucceeds(getDoc(doc(studentDb, "followupAssignments", "student-a")));
-  await assertSucceeds(getDoc(doc(studentDb, "humanServiceSubscriptions", "student-a_followup")));
+  await assertSucceeds(getDoc(doc(studentDb, "students", "student-a", "humanServices", "followup")));
 });
