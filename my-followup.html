@@ -32,7 +32,7 @@ function dateLabel(value){return value?.toDate?value.toDate().toLocaleString("ar
 async function getAccess(uid){
  const [settings,subscription]=await Promise.all([
   getDoc(doc(db,"platformSettings","access")),
-  getDoc(doc(db,"humanServiceSubscriptions",uid+"_followup"))
+  getDoc(doc(db,"students",uid,"humanServices","followup"))
  ]);
  const now=Date.now(),cfg=settings.exists()?settings.data():{};
  const start=cfg.trialStartAt?.toDate?cfg.trialStartAt.toDate().getTime():NaN;
