@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b6541">
+<title>تابع | خدماتنا</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#050806;--panel:#101812;--line:#294333;--green:#0b6541;--gold:#d7b45b;--text:#f4f7f4;--muted:#b5c3b8}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+main{width:min(960px,100%);margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-size:24px;font-weight:900}
+.mark{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:#123d2c;color:var(--gold);font-size:26px}
+header a.back{color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.hero{padding:27px;border:1px solid #24553a;border-radius:22px;background:linear-gradient(145deg,#07130d,#103b29 60%,#082318)}
+.kicker{color:#e1c37d;font-weight:800;font-size:13px}
+h1{font-size:clamp(27px,5vw,40px);line-height:1.4;margin:8px 0}
+p{color:var(--muted);margin:8px 0}
+.section-title{margin:26px 0 12px;color:#e8cf8b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px}
+.card h3{margin:0 0 7px;color:#f2d98e;font-size:18px}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:bold;margin-bottom:9px}
+.free{background:#123d2c;color:#9be0b5}.optional{background:#3a2c12;color:#f1d98e}
+ul{padding-right:20px;color:var(--muted);margin:10px 0 0}
+li{margin:4px 0}
+.form{margin-top:15px;background:#101812;border:1px solid var(--line);border-radius:17px;padding:18px}
+label{display:block;margin:12px 0 6px;font-weight:bold}
+select,textarea{width:100%;border:1px solid #385341;border-radius:10px;background:#07100a;color:var(--text);padding:12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;background:var(--gold);color:#101510;padding:12px 18px;font:inherit;font-weight:900;cursor:pointer;margin-top:13px;width:100%}
+button:disabled{opacity:.55;cursor:not-allowed}
+.notice{padding:12px;border-radius:11px;background:#13251a;color:#c8e7d1;margin-top:12px;font-size:13px}
+#status{white-space:pre-wrap}
+.request{border-top:1px solid var(--line);padding:11px 0;color:var(--muted);font-size:13px}
+footer{text-align:center;color:#829187;font-size:12px;padding:24px 0}
+@media(max-width:650px){main{padding:13px}.grid{grid-template-columns:1fr}.hero{padding:21px}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="index.html"><span class="mark">ت</span><span>تابع</span></a>
+<a class="back" href="index.html">العودة للمنصة ←</a>
+</header>
+<section class="hero">
+<span class="kicker">مشوارك الدراسي مش لوحدك</span>
+<h1>خدمات تابع… مساعدة في كل خطوة</h1>
+<p>الأدوات التعليمية الأساسية تظل مجانية. وبعد أول 10 أيام، تقدر تطلب خدمات بشرية اختيارية لو محتاج متابعة مباشرة أو لقاء مع مدرس. مفيش خصم تلقائي ولا تفعيل قبل مراجعة الإدارة.</p>
+<div class="notice" id="trialNotice">جاري التحقق من حالة فترة الإطلاق…</div>
+</section>
+
+<h2 class="section-title">خدمات الطالب المجانية</h2>
+<section class="grid">
+<article class="card"><span class="tag free">مجاني</span><h3>خطة ومهام المذاكرة</h3><p>تنظيم خطواتك اليومية ومتابعة إنجاز المهام المتاحة لصفك.</p></article>
+<article class="card"><span class="tag free">مجاني</span><h3>الدروس والواجبات</h3><p>الوصول للمحتوى المنشور لمرحلتك وتسليم الواجبات المتاحة.</p></article>
+<article class="card"><span class="tag free">مجاني</span><h3>معسكر الامتحانات</h3><p>خطة مراجعة وتنظيم للمتراكم والاستعداد للامتحانات.</p></article>
+<article class="card"><span class="tag free">مجاني</span><h3>التقارير والإنجاز</h3><p>متابعة المهام والحضور والتقدم المسجل داخل حسابك.</p></article>
+<article class="card"><span class="tag free">مجاني</span><h3>التأسيس والمراجعة</h3><p>استخدم مسارات التأسيس والمحتوى التعليمي المنشور حسب صفك.</p></article>
+<article class="card"><span class="tag free">مجاني</span><h3>النقاط والتحديات</h3><p>تابع إنجازاتك ونقاطك ومكافآت تابع المتاحة.</p></article>
+</section>
+
+<h2 class="section-title">خدمات بشرية اختيارية</h2>
+<section class="grid">
+<article class="card"><span class="tag optional">اختياري بعد التجربة</span><h3>المتابعة البشرية الشخصية</h3><p>مسؤول متابعة يراجع انتظامك، يتابع خطتك، ويساعدك عند التأخر.</p><ul><li>متابعة المهام</li><li>ملاحظات أسبوعية</li><li>طلب مساعدة من المتابع</li></ul></article>
+<article class="card"><span class="tag optional">اختياري بعد التجربة</span><h3>الحصص المباشرة</h3><p>لقاءات مراجعة مع مدرس، حسب توافر المادة والمرحلة.</p><ul><li>مراجعة النقاط الصعبة</li><li>حل الأسئلة</li><li>مواعيد تعلنها الإدارة</li></ul></article>
+<article class="card"><span class="tag optional">اختياري بعد التجربة</span><h3>مساعدة فردية</h3><p>جلسة مخصصة لمناقشة مشكلة دراسية أو ترتيب خطة تعويض.</p><ul><li>تحديد الاحتياج</li><li>اقتراح طريقة المساعدة</li><li>تأكيد الموعد مع الإدارة</li></ul></article>
+</section>
+
+<section class="form">
+<h2 class="section-title" style="margin-top:0">اطلب خدمة اختيارية</h2>
+<p>سجّل دخولك من المنصة أولًا. الطلب يصل للإدارة للمراجعة، وسيتم توضيح أي رسوم أو تفاصيل قبل موافقتك. إرسال الطلب لا يعني تفعيل الخدمة أو تحصيل أي مبلغ.</p>
+<div id="authState" class="notice">جاري التحقق من حسابك…</div>
+<label for="service">الخدمة المطلوبة</label>
+<select id="service">
+<option value="followup">المتابعة البشرية الشخصية</option>
+<option value="live">الحصص المباشرة مع المدرس</option>
+<option value="one_to_one">مساعدة بشرية فردية</option>
+</select>
+<label for="details">ملاحظاتك (اختياري)</label>
+<textarea id="details" maxlength="500" placeholder="اكتب الصف أو المادة أو نوع المساعدة اللي محتاجها"></textarea>
+<button id="sendRequest" disabled>إرسال طلب الخدمة</button>
+<div id="status" class="notice" aria-live="polite">سيظهر تأكيد الطلب هنا.</div>
+<h3 style="margin-top:20px;color:#f2d98e">طلباتي السابقة</h3>
+<div id="myRequests"><p>سجّل الدخول لعرض طلباتك.</p></div>
+</section>
+<footer>تابع © 2027 — مشوارك الدراسي مش لوحدك</footer>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,addDoc,getDocs,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let currentUser=null;
+const labels={followup:"المتابعة البشرية الشخصية",live:"الحصص المباشرة مع المدرس",one_to_one:"مساعدة بشرية فردية"};
+function showStatus(msg){$("status").textContent=msg;}
+function formatDate(value){return value?.toDate?value.toDate().toLocaleString("ar-EG"):"تاريخ غير متاح";}
+async function loadRequests(uid){
+ const box=$("myRequests");box.replaceChildren();
+ try{
+  const snap=await getDocs(query(collection(db,"humanServiceRequests"),where("studentUid","==",uid)));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){box.textContent="لم ترسل طلبات خدمات حتى الآن.";return;}
+  rows.forEach(x=>{const el=document.createElement("div");el.className="request";const state={pending:"قيد مراجعة الإدارة",approved:"تمت الموافقة",rejected:"لم تتم الموافقة"}[x.status]||x.status;el.textContent=(labels[x.service]||"خدمة")+ " — "+state+" — "+formatDate(x.createdAt);box.append(el);});
+ }catch(e){box.textContent="تعذر تحميل الطلبات حاليًا.";}
+}
+async function loadTrial(){
+ try{
+  const snap=await getDoc(doc(db,"platformSettings","access"));
+  if(!snap.exists()){$("trialNotice").textContent="لم تعلن الإدارة موعد بدء فترة العشرة أيام بعد.";return;}
+  const x=snap.data(),end=x.trialEndAt?.toDate?x.trialEndAt.toDate():null;
+  if(!end){$("trialNotice").textContent="موعد فترة الإطلاق قيد التحديد من الإدارة.";return;}
+  const now=Date.now();
+  $("trialNotice").textContent=now<end.getTime()?"فترة الإطلاق المجانية نشطة حتى "+end.toLocaleString("ar-EG")+". كل الخدمات متاحة خلال الفترة.":"انتهت فترة الإطلاق. أدوات الدراسة الذاتية ما زالت مجانية، والخدمات البشرية اختيارية بعد مراجعة الإدارة.";
+ }catch(e){$("trialNotice").textContent="تعذر تحميل حالة فترة الإطلاق الآن.";}
+}
+$("sendRequest").onclick=async()=>{
+ if(!currentUser){showStatus("سجّل دخولك من صفحة تابع أولًا.");return;}
+ const btn=$("sendRequest");btn.disabled=true;
+ try{
+  const student=await getDoc(doc(db,"students",currentUser.uid));
+  if(!student.exists()||student.data().status!=="active")throw new Error("حسابك يحتاج مراجعة الإدارة قبل طلب الخدمة.");
+  await addDoc(collection(db,"humanServiceRequests"),{studentUid:currentUser.uid,service:$("service").value,message:$("details").value.trim(),status:"pending",createdAt:serverTimestamp()});
+  $("details").value="";showStatus("تم إرسال طلبك للإدارة. لن يتم تفعيل الخدمة أو تحصيل أي مبلغ قبل توضيح التفاصيل وموافقتك.");
+  await loadRequests(currentUser.uid);
+ }catch(e){showStatus("تعذر إرسال الطلب: "+(e.message||"حاول مرة أخرى."));}
+ finally{btn.disabled=!currentUser;}
+};
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){$("authState").textContent="لم تسجل الدخول. افتح المنصة وسجّل حسابك، ثم ارجع لهذه الصفحة."; $("sendRequest").disabled=true;$("myRequests").textContent="سجّل الدخول لعرض طلباتك.";return;}
+ try{
+  const p=await getDoc(doc(db,"students",user.uid));
+  if(!p.exists()||p.data().status!=="active"){$("authState").textContent="حساب الطالب غير مفعل بعد. تواصل مع الإدارة."; $("sendRequest").disabled=true;return;}
+  $("authState").textContent="أهلًا يا "+(p.data().name||"طالب تابع")+" — يمكنك إرسال طلب خدمة اختياري.";
+  $("sendRequest").disabled=false;await loadRequests(user.uid);
+ }catch(e){$("authState").textContent="تعذر التحقق من الحساب. حاول تحديث الصفحة."; $("sendRequest").disabled=true;}
+});
+loadTrial();
+</script>
+</body>
+</html>
