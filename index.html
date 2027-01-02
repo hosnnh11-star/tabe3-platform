@@ -319,15 +319,6 @@ function setLoading(loading) {
   : (isRegisterMode ? "إنشاء حساب جديد" : "تسجيل الدخول");
 }
 
-function getSubscriptionEnd(profile) {
- const value = profile.subscriptionEnd;
- if (!value) return null;
- if (typeof value.toDate === "function") return value.toDate();
- if (value instanceof Date) return value;
- return null;
-}
-
-
 function makeVideoFrame(raw,title){
  try{
   const u=new URL(raw);let id="";
