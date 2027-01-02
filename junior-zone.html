@@ -10,6 +10,7 @@
 <p><a href="index.html">← الرجوع إلى تابع</a></p>
 <section class="hero"><div>🌟 منطقة أبطال تابع</div><h1>كل يوم خطوة… وكل خطوة إنجاز!</h1><p>نصايح بسيطة تناسب سنك، وأفكار تساعدك تذاكر من غير ضغط. اختار صفك علشان تشوف نصايح مناسبة ليك.</p></section>
 <section class="card"><h2>🎒 اختار صفك</h2><div class="row" role="group" aria-label="الصف الدراسي"><button class="grade" data-grade="أولى إعدادي" aria-pressed="true">أولى إعدادي</button><button class="grade" data-grade="تانية إعدادي" aria-pressed="false">تانية إعدادي</button><button class="grade" data-grade="تالتة إعدادي" aria-pressed="false">تالتة إعدادي</button></div><div id="tips" aria-live="polite"></div></section>
+<section class="card"><h2>⭐ رصيد إنجازك الحقيقي</h2><p id="pointsStatus" class="muted">سجّل دخولك علشان نعرض رصيد نقاطك من حساب تابع.</p><div class="tip"><b id="pointsBalance">— نقطة</b><div id="pointsStage" class="note">النقاط والجوائز المعتمدة بتظهر هنا.</div></div><a class="cta" href="rewards.html">افتح سجل النقاط واطلب مكافأتك 🎁</a></section>
 <section class="card"><h2>🏅 إنجازات تستاهل تفتخر بيها</h2><div class="badges">
 <div class="badge"><span>🌱</span><b>أول خطوة</b><br><small>لما تبدأ أول خطة مذاكرة</small></div>
 <div class="badge"><span>📚</span><b>بطل الالتزام</b><br><small>لما تلتزم بمهامك الدراسية</small></div>
@@ -30,4 +31,27 @@ const tips={
 const box=document.getElementById("tips");
 function show(grade){document.querySelectorAll(".grade").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grade===grade)));box.replaceChildren();tips[grade].forEach(([title,body])=>{const el=document.createElement("article");el.className="tip";const b=document.createElement("b");b.textContent="💡 "+title;const p=document.createElement("div");p.textContent=body;el.append(b,p);box.append(el);});}
 document.querySelectorAll(".grade").forEach(b=>b.addEventListener("click",()=>show(b.dataset.grade)));show("أولى إعدادي");
+
+import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js").then(async({initializeApp})=>{
+ const [{getAuth,onAuthStateChanged},{getFirestore,doc,getDoc}]=await Promise.all([
+  import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"),
+  import("https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js")
+ ]);
+ const app=initializeApp({apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"},"junior-zone");
+ const auth=getAuth(app),db=getFirestore(app);
+ onAuthStateChanged(auth,async user=>{
+  const status=document.getElementById("pointsStatus"),balance=document.getElementById("pointsBalance"),stage=document.getElementById("pointsStage");
+  if(!user){status.textContent="سجّل دخولك من الصفحة الرئيسية علشان نعرض نقاطك.";balance.textContent="— نقطة";return;}
+  try{
+   const snap=await getDoc(doc(db,"students",user.uid));
+   if(!snap.exists())throw Error("ملف الطالب غير موجود.");
+   const p=snap.data();const allowed=["أولى إعدادي","تانية إعدادي","تالتة إعدادي"];
+   if(allowed.includes(p.stage)){show(p.stage);}
+   const pts=Number.isInteger(p.pointsBalance)?p.pointsBalance:0;
+   balance.textContent=pts+" نقطة";
+   stage.textContent="صفك: "+(p.stage||"غير محدد")+" • رصيدك المسجل في حسابك.";
+   status.textContent="أهلًا يا "+(p.name||"بطل تابع")+"! دي نقاطك المسجلة حاليًا.";
+  }catch(e){status.textContent="تعذر تحميل رصيدك: "+e.message;balance.textContent="غير متاح";}
+ });
+}).catch(e=>{const s=document.getElementById("pointsStatus");if(s)s.textContent="تعذر الاتصال بحساب تابع حاليًا.";});
 </script></body></html>
