@@ -41,8 +41,8 @@ try{await addDoc(collection(db,"communityPosts"),{studentUid:auth.currentUser.ui
 $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{if(!user){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");profile=null;return;}
 try{const snap=await getDoc(doc(db,"students",user.uid));if(!snap.exists())throw new Error("student");
-profile=snap.data();const publicProfile=await getDoc(doc(db,"studentPublicProfiles",user.uid));profile.displayName=publicProfile.exists()?publicProfile.data().displayName:"طالب";const end=profile.subscriptionEnd?.toDate?.();if(profile.status!=="active"||!end||end.getTime()<=Date.now())throw new Error("inactive");
+profile=snap.data();const publicProfile=await getDoc(doc(db,"studentPublicProfiles",user.uid));profile.displayName=publicProfile.exists()?publicProfile.data().displayName:"طالب";if(profile.status==="stopped"||profile.status==="suspended")throw new Error("inactive");
 $("loginCard").classList.add("hidden");$("community").classList.remove("hidden");$("welcome").textContent="مجتمع "+profile.stage+" — "+profile.displayName;await loadPosts();
-}catch(e){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");$("loginMessage").textContent="المجتمع متاح للطلاب أصحاب الاشتراك النشط فقط. راجع حسابك مع الإدارة.";await signOut(auth);}
+}catch(e){$("loginCard").classList.remove("hidden");$("community").classList.add("hidden");$("loginMessage").textContent="المجتمع متاح مجانًا لطلاب تابع. إذا كان حسابك موقوفًا، تواصل مع الإدارة.";await signOut(auth);}
 });
 </script></body></html>
