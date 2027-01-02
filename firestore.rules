@@ -38,7 +38,7 @@ match /humanServiceRequests/{requestId} {
  allow create: if isActiveStudent()
   && request.resource.data.keys().hasOnly(["studentUid","service","message","status","createdAt"])
   && request.resource.data.studentUid == request.auth.uid
-  && request.resource.data.service in ["followup","live","one_to_one"]
+  && request.resource.data["service"] in ["followup","live","one_to_one"]
   && request.resource.data.message is string
   && request.resource.data.message.size() <= 500
   && request.resource.data.status == "pending"
