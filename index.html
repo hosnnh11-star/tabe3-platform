@@ -178,6 +178,58 @@ body{background:radial-gradient(ellipse at 50% -15%,#123b27 0%,#07100a 42%,#0305
 @media(max-width:420px){.hero-copy h1{font-size:36px}.hero-points span{font-size:10px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-visual{min-height:275px}.visual-window{padding:13px}.progress-ring{width:73px;height:73px;flex-basis:73px}.progress-copy strong{font-size:11px}.visual-task{gap:7px;padding:8px}.visual-task b{font-size:10px}.floating-chip{font-size:9px;padding:8px 10px}.grade-pick{font-size:10px}.top-nav{grid-template-columns:repeat(2,1fr)}.quick-links{gap:8px}}
 @media(prefers-reduced-motion:reduce){.top-nav a,.hero-primary,.hero-secondary,.grade-pick,.quick-links a{transition:none!important}}
 
+
+/* Visual direction approved: dark emerald hero + bright student-friendly content */
+:root{--tabe3-green:#12813f;--tabe3-deep:#03160d;--tabe3-gold:#e5bd4f}
+body{background:#f7faf7!important;color:#101b14!important}
+.wrap{background:transparent!important}
+.site-header{background:#030907!important;border-color:#101d15!important;border-radius:28px;padding:12px 20px;box-shadow:0 10px 28px #001a0d30}
+.brand{color:#fff!important}.brand-mark{background:linear-gradient(145deg,#168b48,#0b4b2c)!important;color:#f4d36f!important}
+.top-nav a{background:transparent!important;border-color:transparent!important;color:#f5f7f5!important}
+.top-nav a:hover,.top-nav .nav-cta{background:#e5bd4f!important;color:#102015!important;border-color:#e5bd4f!important}
+.landing-hero{min-height:450px;border:0!important;border-radius:0 0 4px 4px!important;background:radial-gradient(ellipse at 20% 55%,#145b32 0,#062516 35%,#020a06 78%)!important;box-shadow:none!important;padding:48px 5.5%;margin-inline:-22px}
+.hero-copy h1{font-size:clamp(42px,5vw,66px);line-height:1.22}
+.hero-copy h1 em{color:#f1c64f!important}
+.hero-primary{background:linear-gradient(135deg,#20a34e,#087b38)!important;color:#fff!important;box-shadow:0 10px 24px #0a7c3b55}
+.landing-hero .hero-secondary{background:#07140d!important;border:1px solid #b58e3e!important;color:#fff!important}
+.hero-visual{min-height:350px}
+.visual-window{transform:rotate(-1deg);box-shadow:0 25px 55px #0008}
+.value-strip{position:relative;z-index:4;margin:-24px 0 30px;padding:13px;border-radius:18px;background:#06170f;box-shadow:0 12px 28px #001a0d30}
+.value-strip>div{border:0;border-left:1px solid #ffffff18;border-radius:0;background:transparent}
+.grade-path{margin:0 -22px 0;padding:34px 22px 30px;background:#fff;color:#111}
+.grade-path .section-heading h2{color:#111!important}
+.grade-path .section-heading p{color:#68746b!important}
+.grade-card{background:#fff!important;border:1px solid #e0e8e1!important;box-shadow:0 5px 16px #173b2010!important}
+.grade-card h3{color:#12813f!important}.grade-card>p{color:#66736a!important}
+.grade-pick{background:#eff7f0!important;border-color:#b8d8bf!important;color:#165d31!important}
+.grade-pick:hover{background:#dff1e2!important;border-color:#13813f!important}
+.landing-content{margin:0 -22px 0!important;padding:30px 22px!important;border:0!important;border-radius:0!important;background:#fff!important}
+.login-panel{background:#fff!important;border:1px solid #e0e8e1!important;box-shadow:0 8px 28px #173b2012!important}
+.login-panel h2,.side-heading h2{color:#102016!important}
+.login-panel .muted,.login-footnote{color:#657369!important}
+.login-panel label{color:#24372a!important}
+.login-panel input,.login-panel select{background:#f9fbf9!important;border-color:#d8e2d9!important;color:#142218!important}
+.login-panel button#mainButton{background:linear-gradient(135deg,#1a9848,#087a38)!important;color:#fff!important}
+.login-panel #switchButton{background:#eaf4ec!important;border-color:#c8dfcc!important;color:#176334!important}
+.benefit-card{background:#f8fbf8!important;border-color:#e2eae3!important}
+.benefit-card b{color:#176334!important}.benefit-card p{color:#68756b!important}
+.benefit-icon{background:#e8f4e9!important;color:#12813f!important}
+.welcome-note{background:#f0f8f1!important}.welcome-note b{color:#176334!important}.welcome-note span{color:#647268!important}
+.quick-links{margin:0 -22px!important;padding:26px 22px 32px;background:#fff!important}
+.quick-links a{background:#fff!important;border-color:#e0e8e1!important;color:#12813f!important;box-shadow:0 5px 18px #173b2010!important}
+.quick-links b{color:#17251b!important}.quick-links small{color:#69766c!important}
+.camp-offer{border:0!important;background:linear-gradient(135deg,#062516,#0d4a2b)!important}
+.support-strip{background:#07140c!important}
+@media(max-width:700px){
+ .landing-hero{margin-inline:-12px;padding:28px 20px;border-radius:0!important;min-height:0}
+ .value-strip{margin-top:-18px}
+ .grade-path,.landing-content,.quick-links{margin-inline:-12px!important}
+ .grade-path{padding:27px 14px}
+ .landing-content{padding:22px 14px!important}
+ .quick-links{padding:22px 14px 28px}
+ .site-header{border-radius:18px}
+}
+
 </style>
 </head>
 <body>
