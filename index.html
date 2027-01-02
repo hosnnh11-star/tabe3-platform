@@ -163,7 +163,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <a href="camp.html"><span>🏕️</span><b>معسكر الامتحانات</b><small>راجع ونظّم المتراكم</small></a>
  <a href="foundation.html"><span>🌱</span><b>التأسيس من الصفر</b><small>ابدأ خطوة خطوة</small></a>
 </section>
-<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">50 جنيه فقط</strong><a class="hero-secondary" href="camp.html">اعرف تفاصيل المعسكر واشترك</a></section>
+<section class="card camp-offer"><span class="panel-kicker">استعد للامتحانات بخطة واضحة</span><h2>🏕️ معسكر الامتحانات</h2><p>خطة مذاكرة منظمة لمدة 7 أيام، تقسيم المواد لمهام، روابط مراجعة، تدريبات واختبارات إلكترونية ومتابعة إنجازك.</p><strong class="camp-price">مجاني بالكامل</strong><a class="hero-secondary" href="camp.html">ادخل المعسكر مجانًا</a></section>
 <div class="support-strip"><span>محتاج مساعدة؟</span><a href="support.html">الدعم والمساعدة</a><a href="privacy.html">سياسة الخصوصية</a><a href="wellbeing.html">مساحة راحة</a><a href="https://wa.me/201114701225?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%85%D9%86%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B9%D9%85%D9%84%D8%A7%D8%A1%20%D8%AA%D8%A7%D8%A8%D8%B9." target="_blank" rel="noopener noreferrer">خدمة العملاء</a></div>
 <section id="dashboard" class="hide">
 <div class="card">
@@ -172,7 +172,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <p id="emailText" class="muted"></p>
 <div id="subscriptionNote" class="note"></div>
 <a class="secondary" href="camp.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#302719;color:#e6c576;text-decoration:none;font-weight:bold">🏕️ دخول معسكر الامتحانات</a>
-<a class="secondary" href="subscribe.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#c9a44c;color:#111;text-decoration:none;font-weight:bold">طلب / تجديد الاشتراك</a>
+
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
@@ -598,18 +598,13 @@ function showDashboard(profile, email) {
   "البريد الإلكتروني: " + (email || profile.email || "");
 
  const status = profile.status || "pending";
- const endDate = getSubscriptionEnd(profile);
- const active = status === "active" &&
-  endDate !== null &&
-  endDate.getTime() > Date.now();
+ const active = status !== "stopped";
 
  studentTools.classList.toggle("hide", !active);
 
  if (active) {
   subscriptionNote.textContent =
-   "اشتراكك نشط حتى " +
-   endDate.toLocaleDateString("ar-EG") +
-   ". أهلًا بك في تابع!";
+   "كل خدمات تابع متاحة مجانًا — أهلًا بك في منصتك!";
   subscriptionNote.className = "note success";
   loadLessons(profile.stage);
   loadLearningContent(profile.stage);
@@ -623,13 +618,13 @@ function showDashboard(profile, email) {
   lessonsStatus.textContent = "";
   if (status === "pending") {
    subscriptionNote.textContent =
-    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    "حسابك جاهز. كل خدمات تابع مجانية بالكامل.";
   } else if (status === "stopped") {
    subscriptionNote.textContent =
     "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
   } else {
    subscriptionNote.textContent =
-    "انتهى اشتراكك أو لم يتم تفعيله بعد. تواصل مع الإدارة لتجديد الاشتراك.";
+    "حسابك جاهز. كل خدمات تابع مجانية بالكامل.";
   }
   subscriptionNote.className = "note";
  }
