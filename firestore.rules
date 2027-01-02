@@ -15,18 +15,18 @@ function trialWindowOpen() {
   && request.time >= get(/databases/$(database)/documents/platformSettings/access).data.trialStartAt
   && request.time < get(/databases/$(database)/documents/platformSettings/access).data.trialEndAt;
 }
-function studentHasHumanServiceAccess(studentId, service) {
+function studentHasHumanServiceAccess(studentId, serviceName) {
  return trialWindowOpen()
-  || (exists(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service))
-   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service)).data.studentUid == studentId
-   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service)).data.service == service
-   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service)).data.status == "active"
-   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service)).data.expiresAt is timestamp
-   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + service)).data.expiresAt > request.time);
+  || (exists(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName))
+   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName)).data.studentUid == studentId
+   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName)).data.service == serviceName
+   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName)).data.status == "active"
+   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName)).data.expiresAt is timestamp
+   && get(/databases/$(database)/documents/humanServiceSubscriptions/$(studentId + "_" + serviceName)).data.expiresAt > request.time);
 }
-function hasHumanServiceAccess(studentId, service) {
+function hasHumanServiceAccess(studentId, serviceName) {
  return signedIn() && request.auth.uid == studentId
-  && studentHasHumanServiceAccess(studentId, service);
+  && studentHasHumanServiceAccess(studentId, serviceName);
 }
 function validStage(stage) { return stage in [ "أولى إعدادي", "تانية إعدادي", "تالتة إعدادي", "أولى ثانوي", "تانية ثانوي", "تالتة ثانوي", "بكالوريا - أولى ثانوي", "بكالوريا - تانية ثانوي", "بكالوريا - تالتة ثانوي" ];
 } match /platformSettings/{settingId} {
