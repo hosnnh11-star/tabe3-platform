@@ -90,6 +90,94 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 .section-subjects span{padding:7px 11px;font-size:12px;background:#07150d}
 @media(max-width:380px){.section-focus{grid-template-columns:1fr}.section-spotlight{padding:17px!important}}
 
+
+/* Landing page refresh — student-first visual system */
+:root{--gold:#dfbd68;--deep:#050a07;--panel:#0b140e;--muted:#b0beb3;--line:#24382b}
+body{background:radial-gradient(ellipse at 50% -15%,#123b27 0%,#07100a 42%,#030503 100%)!important;color:#f4f7f4}
+.wrap{width:min(1160px,100%);max-width:1160px!important;padding:18px 22px 30px;background:transparent}
+.site-header{position:sticky;top:8px;z-index:30;margin:0 0 18px;padding:10px 14px;border:1px solid #294633;border-radius:18px;background:#07100de8;backdrop-filter:blur(14px);box-shadow:0 10px 30px #0006}
+.brand{color:#fff!important;font-size:27px}.brand-mark{width:47px;height:47px;background:linear-gradient(145deg,#1c6945,#0b3d28);border:1px solid #39754d;box-shadow:inset 0 1px #ffffff20}
+.top-nav{align-items:center}.top-nav a{background:#0d1911;color:#e5eee6;border-color:#284432;transition:transform .2s,border-color .2s,background .2s}.top-nav a:hover{transform:translateY(-2px);border-color:#d7b45b;background:#14251a}
+.top-nav .nav-cta{background:var(--gold)!important;color:#172017!important;border-color:var(--gold)!important;padding-inline:17px}
+.landing-hero{isolation:isolate;min-height:440px;grid-template-columns:1.06fr .94fr;gap:30px;padding:48px 46px;border:1px solid #28523a;border-radius:30px;background:radial-gradient(circle at 78% 18%,#2b6745 0,#16432c 32%,#0a2115 72%,#07140c 100%)!important;box-shadow:0 25px 65px #0007;overflow:hidden}
+.landing-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:radial-gradient(#e4c77e 1px,transparent 1px);background-size:23px 23px;mask-image:linear-gradient(90deg,transparent 0%,#000 100%)}
+.hero-copy{max-width:610px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#f0d98f;background:#ffffff10;border:1px solid #ffffff25;border-radius:30px;padding:8px 13px}
+.eyebrow-dot{width:8px;height:8px;border-radius:50%;background:#e4c77e;box-shadow:0 0 0 5px #e4c77e20}
+.hero-copy h1{font-size:clamp(42px,5.3vw,65px);line-height:1.2;letter-spacing:-1.4px;margin:20px 0 14px;color:#fff}
+.hero-copy h1 em{color:#f0d27c;text-shadow:0 5px 25px #d7b45b30}
+.hero-copy>p{max-width:560px;color:#dce9df;font-size:17px;line-height:2.05;margin:0}
+.hero-points{gap:8px;margin:20px 0 22px}.hero-points span{background:#ffffff0d;border:1px solid #ffffff24;color:#f0f5f0;padding:9px 12px;font-size:12px}
+.hero-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.hero-primary,.hero-secondary{min-height:49px;display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:13px;padding:13px 19px;text-decoration:none;font-weight:900;transition:transform .2s,box-shadow .2s}
+.hero-primary{background:linear-gradient(135deg,#f0d78e,#c99e43);color:#172017;box-shadow:0 10px 24px #d7b45b30}
+.hero-primary:hover,.hero-secondary:hover{transform:translateY(-3px)}
+.hero-primary span{font-size:20px}.landing-hero .hero-secondary{background:#ffffff12;border:1px solid #ffffff35;color:#fff}
+.hero-assurance{margin-top:20px;color:#e1ebdf;font-size:12px}.hero-assurance span{color:#f0d27c;font-size:17px;margin-left:5px}
+.hero-visual{position:relative;display:grid;place-items:center;min-height:345px}
+.visual-glow{position:absolute;width:330px;height:330px;border-radius:50%;background:#d7b45b1c;filter:blur(35px)}
+.visual-window{position:relative;z-index:2;width:min(100%,420px);padding:18px;border:1px solid #ffffff32;border-radius:23px;background:linear-gradient(145deg,#fafffb,#e6efe8);color:#163421;box-shadow:0 28px 65px #020a05a8;transform:rotate(-2deg)}
+.visual-window-head,.visual-window-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.window-brand{display:flex;align-items:center;gap:7px;font-weight:900;color:#17472e}.window-brand i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#16472f;color:#e7c66c;font-style:normal}
+.window-label{font-size:10px;color:#66806e;background:#e7f0e8;padding:6px 9px;border-radius:20px}
+.visual-greeting{display:flex;justify-content:space-between;align-items:center;margin:17px 0 12px}.visual-greeting small{display:block;color:#65806d;font-size:11px}.visual-greeting strong{font-size:21px;color:#143c27}
+.sun-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:14px;background:#f4edda;color:#b18b37;font-size:24px}
+.visual-progress-row{display:flex;align-items:center;gap:15px;padding:14px;border:1px solid #dce9dd;border-radius:16px;background:#f3f8f3}
+.progress-ring{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#1d7046 0 76%,#d7e5d9 76% 100%);position:relative}
+.progress-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#f7fbf7}
+.progress-ring-inner{position:relative;text-align:center;display:flex;flex-direction:column;line-height:1.3}.progress-ring-inner b{font-size:16px;color:#1b603b}.progress-ring-inner small{font-size:9px;color:#75877a}
+.progress-copy strong{font-size:13px;color:#21452e}.progress-copy p{font-size:10px;color:#708276;line-height:1.7;margin:5px 0 0}
+.visual-task-list{display:grid;gap:8px;margin-top:12px}
+.visual-task{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #e2ebe2;border-radius:12px;background:#fff}
+.visual-task>span:nth-child(2){flex:1}.visual-task b{display:block;font-size:11px;color:#244630}.visual-task small{display:block;font-size:9px;color:#8a9a8d;margin-top:2px}
+.task-check,.task-number{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#e1f1e5;color:#277347;font-weight:900;font-style:normal;font-size:12px}
+.task-number{background:#f1ead8;color:#a17a2f}.visual-task em{font-style:normal;font-size:9px;color:#277347;background:#e4f2e7;padding:5px 8px;border-radius:20px}.visual-task .task-next{color:#96732d;background:#f8f0dd}.visual-task .task-rest{color:#607d91;background:#eaf1f5}
+.visual-window-foot{margin-top:13px;padding-top:11px;border-top:1px solid #dce8dd;color:#5d7865;font-size:10px;font-weight:700}
+.floating-chip{position:absolute;z-index:3;padding:10px 13px;border:1px solid #ffffff36;border-radius:13px;background:#0b2015;color:#f4e3ad;font-size:11px;font-weight:800;box-shadow:0 12px 24px #0005}
+.chip-top{top:17px;right:-4px}.chip-bottom{bottom:12px;left:-5px}
+.value-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 34px}
+.value-strip>div{display:grid;grid-template-columns:34px 1fr;column-gap:9px;align-items:center;padding:14px 15px;border:1px solid #1d3324;border-radius:15px;background:linear-gradient(145deg,#0c1710,#080e0a)}
+.value-strip>div>span{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#d7b45b17;color:#e2c574;font-size:11px;font-weight:900}
+.value-strip b{font-size:13px;color:#f3f7f3}.value-strip small{font-size:10px;color:#9eada1;margin-top:2px}
+.grade-path{margin:0 0 34px}
+.section-heading{text-align:center;margin:0 auto 18px;max-width:620px}
+.section-heading>span{color:#dfc477;font-weight:900;font-size:12px}
+.section-heading h2{color:#fff;font-size:clamp(22px,3vw,30px);margin:7px 0}
+.section-heading p{color:#aebcaf;margin:0;font-size:13px}
+.grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.grade-card{padding:19px;border:1px solid #213b2a;border-radius:18px;background:linear-gradient(145deg,#0d1911,#080e0a);box-shadow:0 12px 28px #0003}
+.grade-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#d7b45b16;font-size:21px}
+.grade-card h3{color:#f2d58a;font-size:17px;margin:12px 0 5px}
+.grade-card>p{color:#aebcaf;font-size:12px;line-height:1.8;min-height:43px;margin:0}
+.grade-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
+.grade-pick{width:auto;flex:1 1 auto;margin:0;padding:9px 10px;border:1px solid #2c4b35;border-radius:10px;background:#12251a!important;color:#e8f0e9!important;font-size:11px;white-space:nowrap;transition:background .2s,border-color .2s}
+.grade-pick:hover{background:#1b3a27!important;border-color:#d7b45b}
+.landing-content{grid-template-columns:1.02fr .98fr;gap:18px;align-items:stretch;margin:0 0 24px;padding:16px;border:1px solid #1e3425;border-radius:25px;background:linear-gradient(145deg,#0a120d,#080c09)}
+.login-panel{background:#0e1911!important;border:1px solid #34513b!important;padding:25px 27px;box-shadow:0 12px 35px #0005!important}
+.panel-kicker{color:#dfc477}.login-panel h2{color:#fff!important;font-size:23px}.login-panel .muted{color:#aebcaf!important}
+.signup-promise{padding:11px 13px;border:1px solid #6b5727;border-radius:12px;background:#d7b45b12;color:#f3dda0;font-size:12px;line-height:1.8}
+.login-panel label{color:#e0e9e1}.login-panel input,.login-panel select{background:#070e09!important;border-color:#2b4131!important;color:#f6f8f6!important}
+.login-panel button#mainButton{background:linear-gradient(135deg,#f0d78e,#c99e43)!important;color:#172017!important;box-shadow:0 8px 20px #d7b45b24}
+.login-panel #switchButton{background:#163a25!important;border:1px solid #386246!important;color:#eef5ef!important}
+.login-footnote{color:#97aa9b!important}
+.welcome-side{padding:21px 17px}.side-heading span{color:#dfc477}.side-heading h2{font-size:30px;color:#fff!important}.side-heading h2 em{font-style:normal;color:#edcf79}
+.benefit-card{background:#0d1911!important;border-color:#263d2d!important}.benefit-card b{color:#f1d78f!important}.benefit-card p{color:#aebcaf!important}
+.benefit-icon{background:#d7b45b17;color:#f0d58e}
+.welcome-note{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:15px;border-right:3px solid #d7b45b;border-radius:10px;background:#d7b45b10}
+.welcome-note b{color:#f2d88f}.welcome-note span{color:#aebcaf;font-size:12px}
+.quick-links{grid-template-columns:repeat(5,1fr);gap:11px;margin:20px 0}
+.quick-links a{min-height:124px;justify-content:center;background:linear-gradient(145deg,#101b13,#080e0a)!important;border:1px solid #263d2d!important;border-radius:17px;color:#f3d88f!important;transition:transform .2s,border-color .2s,box-shadow .2s}
+.quick-links a:hover{transform:translateY(-4px);border-color:#d7b45b!important;box-shadow:0 14px 25px #0005}
+.quick-links a>span{font-size:26px}.quick-links b{color:#f4f7f4}.quick-links small{color:#a8b6aa!important;line-height:1.6}
+.camp-offer{margin:22px 0;padding:27px;border:1px solid #67552b!important;background:radial-gradient(circle at 85% 10%,#3b3420 0,#17170f 45%,#0d120d 100%)!important}
+.camp-offer h2{color:#f0d58b!important;font-size:25px}.camp-offer p{color:#c4d0c6!important}.camp-price{font-size:23px;color:#f0d58b}
+.support-strip{background:#0b140e!important;border:1px solid #223a29;color:#d6e2d7;gap:14px}.support-strip span{color:#f0d58b}.support-strip a{color:#d9e7da}
+#dashboard{margin-top:25px}
+#dashboard>.card:first-child{border:1px solid #2b563b!important}
+@media(max-width:900px){.landing-hero{padding:34px 28px;gap:16px}.hero-copy h1{font-size:48px}.grade-grid{grid-template-columns:1fr 1fr}.grade-card:last-child{grid-column:1/-1}.quick-links{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.wrap{padding:10px 12px 24px}.site-header{position:relative;top:auto;flex-direction:column;align-items:stretch;padding:11px;margin-bottom:13px}.brand{font-size:23px}.top-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.top-nav a{padding:9px 5px;text-align:center;font-size:10px}.landing-hero{grid-template-columns:1fr;padding:28px 22px;min-height:0;border-radius:23px}.hero-copy h1{font-size:42px;margin:15px 0}.hero-copy>p{font-size:14px}.hero-visual{min-height:300px;margin-top:17px}.visual-window{max-width:390px}.chip-top{right:0}.chip-bottom{left:0}.value-strip{grid-template-columns:1fr 1fr;margin-bottom:28px}.value-strip>div{padding:12px}.grade-grid{grid-template-columns:1fr}.grade-card:last-child{grid-column:auto}.grade-card>p{min-height:0}.landing-content{grid-template-columns:1fr;padding:11px}.welcome-side{padding:14px 7px}.quick-links{grid-template-columns:repeat(2,1fr)}.quick-links a{min-height:112px}.camp-offer{padding:20px}.hero-actions a{flex:1}.support-strip{font-size:11px}}
+@media(max-width:420px){.hero-copy h1{font-size:36px}.hero-points span{font-size:10px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-visual{min-height:275px}.visual-window{padding:13px}.progress-ring{width:73px;height:73px;flex-basis:73px}.progress-copy strong{font-size:11px}.visual-task{gap:7px;padding:8px}.visual-task b{font-size:10px}.floating-chip{font-size:9px;padding:8px 10px}.grade-pick{font-size:10px}.top-nav{grid-template-columns:repeat(2,1fr)}.quick-links{gap:8px}}
+@media(prefers-reduced-motion:reduce){.top-nav a,.hero-primary,.hero-secondary,.grade-pick,.quick-links a{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -104,21 +192,64 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  </nav>
 </header>
 
-<section class="landing-hero">
+<section class="landing-hero" aria-labelledby="mainHeroTitle">
  <div class="hero-copy">
-  <span class="eyebrow">منصة تعليمية ومتابعة دراسية</span>
-  <h1>مشوارك الدراسي<br><em>مش لوحدك.</em></h1>
-  <p>نساعدك ترتب يومك، تتابع مهامك، وتعرف خطوتك الجاية — من أول المذاكرة لحد الامتحان.</p>
+  <span class="eyebrow"><span class="eyebrow-dot"></span> منصة تعليمية ومتابعة دراسية متكاملة</span>
+  <h1 id="mainHeroTitle">خلي مذاكرتك<br><em>تمشي بخطة.</em></h1>
+  <p>من أولى إعدادي لحد الثانوية العامة والبكالوريا… تابع بتنظّم يومك، تجمع دروسك ومهامك، وتساعدك تعرف خطوتك الجاية بدل التشتت والتراكم.</p>
   <div class="hero-points">
-   <span>✓ تنظيم ومتابعة</span><span>✓ دروس وتدريبات</span><span>✓ مجتمع مذاكرة</span>
+   <span>✓ خطة ومهام واضحة</span><span>✓ محتوى حسب صفك</span><span>✓ متابعة وتحديات</span>
   </div>
-  <a class="hero-secondary" href="camp.html">اكتشف معسكر الامتحانات <span>←</span></a>
+  <div class="hero-actions">
+   <a class="hero-primary" href="#welcome">ابدأ رحلتك مجانًا <span>←</span></a>
+   <a class="hero-secondary" href="services.html">اكتشف خدمات تابع</a>
+  </div>
+  <div class="hero-assurance"><span>✦</span> مش مجرد فيديوهات… دي منظومة تساعدك تكمّل.</div>
  </div>
- <div class="hero-art" aria-hidden="true">
-  <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-  <div class="book-stack"><span>تابع</span><b>خطوة<br>بخطوة</b><small>LEARN • PLAN • GROW</small></div>
-  <div class="floating-note note-one">📚 مذاكرتك منظمة</div>
-  <div class="floating-note note-two">🎯 هدفك واضح</div>
+ <div class="hero-visual" aria-label="تصور توضيحي لأدوات تنظيم المذاكرة">
+  <div class="visual-glow"></div>
+  <div class="visual-window">
+   <div class="visual-window-head"><span class="window-brand"><i>ت</i> تابع</span><span class="window-label">تصوّر ليوم منظم</span></div>
+   <div class="visual-greeting"><div><small>خطوة صغيرة كل يوم</small><strong>خطة مذاكرتك</strong></div><span class="sun-icon">☀</span></div>
+   <div class="visual-progress-row">
+    <div class="progress-ring"><div class="progress-ring-inner"><b>ابدأ</b><small>خطوة بخطوة</small></div></div>
+    <div class="progress-copy"><strong>إنجازك بيتبني يوم ورا يوم</strong><p>قسّم وقتك، خلّص مهامك، وارجع لنقط محتاجة مراجعة.</p></div>
+   </div>
+   <div class="visual-task-list">
+    <div class="visual-task"><span class="task-check">✓</span><span><b>مراجعة درس اليوم</b><small>مهمة قصيرة وواضحة</small></span><em>تم</em></div>
+    <div class="visual-task"><span class="task-number">٢</span><span><b>حل تدريب على الدرس</b><small>ثبّت فهمك بالتطبيق</small></span><em class="task-next">التالي</em></div>
+    <div class="visual-task"><span class="task-number">٣</span><span><b>استراحة وتجهيز بكرة</b><small>ذاكر بتركيز وخد راحة</small></span><em class="task-rest">راحة</em></div>
+   </div>
+   <div class="visual-window-foot"><span>📚 تعلّم</span><span>🎯 أنجز</span><span>🌱 اتقدّم</span></div>
+  </div>
+  <div class="floating-chip chip-top">✨ كل مرحلة ليها مسارها</div>
+  <div class="floating-chip chip-bottom">🤝 مشوارك مش لوحدك</div>
+ </div>
+</section>
+<section class="value-strip" aria-label="مميزات تابع">
+ <div><span>01</span><b>نظّم يومك</b><small>خطة تعرفك تبدأ منين</small></div>
+ <div><span>02</span><b>اتعلّم وتدرّب</b><small>محتوى وواجبات حسب صفك</small></div>
+ <div><span>03</span><b>شوف تقدمك</b><small>إنجازاتك وخطوتك الجاية</small></div>
+ <div><span>04</span><b>خليك مستمر</b><small>تحديات وتحفيز ومساندة</small></div>
+</section>
+<section class="grade-path" aria-labelledby="gradePathTitle">
+ <div class="section-heading"><span>اختار مرحلتك</span><h2 id="gradePathTitle">تابع معاك من أول الطريق لحد هدفك</h2><p>اختار صفك، وابدأ في المسار المناسب ليك.</p></div>
+ <div class="grade-grid">
+  <article class="grade-card"><span class="grade-icon">🌟</span><h3>المرحلة الإعدادية</h3><p>ثبّت الأساس، نظّم واجباتك، وذاكر من غير تراكم.</p><div class="grade-buttons">
+   <button type="button" class="grade-pick" data-stage-pick="أولى إعدادي">أولى إعدادي</button>
+   <button type="button" class="grade-pick" data-stage-pick="تانية إعدادي">تانية إعدادي</button>
+   <button type="button" class="grade-pick" data-stage-pick="تالتة إعدادي">تالتة إعدادي</button>
+  </div></article>
+  <article class="grade-card"><span class="grade-icon">🚀</span><h3>الثانوية العامة</h3><p>خطط أذكى، تدريب منتظم، ومراجعة ترفع جاهزيتك.</p><div class="grade-buttons">
+   <button type="button" class="grade-pick" data-stage-pick="أولى ثانوي">أولى ثانوي</button>
+   <button type="button" class="grade-pick" data-stage-pick="تانية ثانوي">تانية ثانوي</button>
+   <button type="button" class="grade-pick" data-stage-pick="تالتة ثانوي">تالتة ثانوي</button>
+  </div></article>
+  <article class="grade-card"><span class="grade-icon">🧭</span><h3>البكالوريا المصرية</h3><p>افهم نظامك، رتّب موادك، وتابع تقدمك في مسارك.</p><div class="grade-buttons">
+   <button type="button" class="grade-pick" data-stage-pick="بكالوريا - أولى ثانوي">أولى بكالوريا</button>
+   <button type="button" class="grade-pick" data-stage-pick="بكالوريا - تانية ثانوي">تانية بكالوريا</button>
+   <button type="button" class="grade-pick" data-stage-pick="بكالوريا - تالتة ثانوي">تالتة بكالوريا</button>
+  </div></article>
  </div>
 </section>
 
@@ -126,7 +257,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
  <div class="login-panel card">
   <div class="panel-kicker">ابدأ من هنا</div>
   <h2 id="formTitle">ابدأ رحلتك مع تابع</h2>
-  <p class="muted" id="formDescription">أنشئ حسابك علشان تتابع مشوارك الدراسي.</p><p class="note">🎁 أول 10 أيام من إطلاق تابع: كل الخدمات مجانية. بعد التجربة تظل أدوات المذاكرة الذاتية مجانية، والمتابعة البشرية والحصص المباشرة بخطة اشتراك اختيارية.</p>
+  <p class="muted" id="formDescription">أنشئ حسابك وابدأ رحلتك التعليمية من مكان واحد.</p><p class="signup-promise">🎁 ابدأ مجانًا — حسابك يفتح لك أدوات تابع التعليمية حسب صفك.</p>
   <div id="registerFields">
    <label for="studentName">اسم الطالب</label>
    <input id="studentName" autocomplete="name" placeholder="اكتب اسمك بالكامل">
@@ -149,11 +280,11 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
   <p class="login-footnote">بإنشاء حسابك، هتبدأ تتابع رحلتك الدراسية من مكان واحد.</p>
  </div>
  <div class="welcome-side">
-  <div class="side-heading"><span>تابع معاك في كل مرحلة</span><h2>مش مجرد دروس…<br>دي رحلة متكاملة.</h2></div>
-  <div class="benefit-card"><span class="benefit-icon">🗓️</span><div><b>نظّم يومك</b><p>خطة ومهام تساعدك تعرف تبدأ منين.</p></div></div>
-  <div class="benefit-card"><span class="benefit-icon">📖</span><div><b>اتعلم وتدرّب</b><p>دروس ومراجعات وواجبات لمرحلتك.</p></div></div>
-  <div class="benefit-card"><span class="benefit-icon">📈</span><div><b>تابع تقدمك</b><p>شوف إنجازك وخطوتك اللي جاية.</p></div></div>
-  <div class="benefit-card"><span class="benefit-icon">🤝</span><div><b>مش لوحدك</b><p>مجتمع ومتابعة تساعدك تكمل.</p></div></div>
+  <div class="side-heading"><span>أكتر من مجرد منصة دروس</span><h2>كل اللي يساعدك<br><em>تكمّل بثقة.</em></h2></div>
+  <div class="benefit-card"><span class="benefit-icon">🗓️</span><div><b>خطة على قد يومك</b><p>مهام واضحة وخطوات صغيرة تقدر تلتزم بيها.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📚</span><div><b>محتوى مناسب لصفك</b><p>دروس وواجبات وتدريبات حسب مرحلتك.</p></div></div>
+  <div class="benefit-card"><span class="benefit-icon">📊</span><div><b>تقدم تقدر تشوفه</b><p>تابع إنجازاتك واعرف إيه اللي محتاج مراجعة.</p></div></div>
+  <div class="welcome-note"><b>مشوارك الدراسي مش لوحدك</b><span>ابدأ من مكانك… وتقدّم خطوة كل يوم.</span></div>
  </div>
 </section>
 
@@ -173,7 +304,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <p id="emailText" class="muted"></p>
 <div id="subscriptionNote" class="note"></div>
 <a class="secondary" href="camp.html" style="display:inline-block;margin:12px 0;padding:12px 18px;border-radius:9px;background:#302719;color:#e6c576;text-decoration:none;font-weight:bold">🏕️ دخول معسكر الامتحانات</a>
-<p class="note">حسابك وخدمات الدراسة الذاتية متاحة مجانًا. المتابعة البشرية والحصص المباشرة متاحة مجانًا خلال فترة العشرة أيام، وبعدها باشتراك اختياري.</p>
+<p class="note">أهلًا بيك في تابع. ابدأ بخطتك ومهامك ومحتوى صفك، وكل خطوة هتقرّبك من هدفك.</p>
 <button id="logoutButton" class="secondary">تسجيل الخروج</button>
 </div>
 
@@ -260,7 +391,7 @@ button{background:#c9a65b!important;color:#101510!important}.secondary{backgroun
 <div class="feature">🌱 <b>تقدم تدريجي</b><p class="muted">ابدأ من مكانك وكمّل.</p></div>
 </div>
 
-<footer>تابع © 2026 — مشوارك الدراسي مش لوحدك</footer>
+<footer>تابع © 2027 — مشوارك الدراسي مش لوحدك</footer>
 </main>
 
 <script type="module">
@@ -667,6 +798,16 @@ document.getElementById("resetPasswordButton").addEventListener("click", async (
 switchButton.addEventListener("click", () => {
  if (isRegisterMode) showLoginForm();
  else showRegisterForm();
+});
+
+document.querySelectorAll("[data-stage-pick]").forEach((button) => {
+ button.addEventListener("click", () => {
+  const stageSelect = document.getElementById("stage");
+  stageSelect.value = button.dataset.stagePick || "";
+  if (!isRegisterMode) showRegisterForm();
+  document.getElementById("welcome").scrollIntoView({behavior:"smooth",block:"center"});
+  window.setTimeout(() => document.getElementById("studentName").focus({preventScroll:true}), 350);
+ });
 });
 
 mainButton.addEventListener("click", async () => {
