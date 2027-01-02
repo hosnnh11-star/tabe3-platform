@@ -73,6 +73,11 @@ match /studentPlans/{studentId} {
   && request.resource.data.tasks is list && request.resource.data.tasks.size() >= 1 && request.resource.data.tasks.size() <= 30
   && request.resource.data.updatedAt == request.time;
  allow delete: if isAdmin() || (isActiveStudent() && request.auth.uid == studentId);
+}
+match /students/{studentId} { allow create: if signedIn() && request.auth.uid == studentId && request.resource.data.keys().hasAll([ "name", "stage", "email", "status", "createdAt", "createdBy" ]) && request.resource.data.keys().hasOnly([ "name", "stage", "email", "status", "createdAt", "createdBy" ]) && request.resource.data.name is string && request.resource.data.name.size() >= 2 && validStage(request.resource.data.stage) && request.resource.data.email == request.auth.token.email && request.resource.data.status == "pending" && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
+allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId) || isLinkedParent(studentId) || (signedIn() && exists(/databases/$(database)/documents/followupAssignments/$(studentId)) && get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid == request.auth.uid && studentHasHumanServiceAccess(studentId, "followup"));
+allow list: if isAdmin();
+allow update, delete: if isAdmin();
  match /humanServices/{serviceName} {
   allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId && serviceName in ["followup","live","one_to_one"]);
   allow list: if isAdmin();
@@ -87,11 +92,6 @@ match /studentPlans/{studentId} {
    && request.resource.data.updatedBy == request.auth.uid;
   allow delete: if isAdmin();
  }
-}
-match /students/{studentId} { allow create: if signedIn() && request.auth.uid == studentId && request.resource.data.keys().hasAll([ "name", "stage", "email", "status", "createdAt", "createdBy" ]) && request.resource.data.keys().hasOnly([ "name", "stage", "email", "status", "createdAt", "createdBy" ]) && request.resource.data.name is string && request.resource.data.name.size() >= 2 && validStage(request.resource.data.stage) && request.resource.data.email == request.auth.token.email && request.resource.data.status == "pending" && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
-allow get: if isAdmin() || (signedIn() && request.auth.uid == studentId) || isLinkedParent(studentId) || (signedIn() && exists(/databases/$(database)/documents/followupAssignments/$(studentId)) && get(/databases/$(database)/documents/followupAssignments/$(studentId)).data.staffUid == request.auth.uid && studentHasHumanServiceAccess(studentId, "followup"));
-allow list: if isAdmin();
-allow update, delete: if isAdmin();
 }
 match /studentPublicProfiles/{studentId} {
   // ملف العرض يحتوي الاسم المستعار والصف فقط، ولا يحتوي الاسم الحقيقي أو بيانات الاتصال.
