@@ -1,9 +1,108 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تابع | متابعتي التعليمية</title><style>*{box-sizing:border-box}body{margin:0;background:#101612;color:#f4f7f2;font-family:Tahoma,Arial}header{padding:20px;text-align:center;background:#19271e;border-bottom:2px solid #c9a65b}main{max-width:850px;margin:auto;padding:14px}.card{background:#19231c;border:1px solid #3b5140;border-radius:14px;padding:16px;margin:12px 0}button,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;font:inherit}textarea{min-height:90px;background:#101a13;color:white;border:1px solid #526b55}button{background:#c9a65b;border:0;font-weight:bold}.muted{color:#bac9bc;font-size:13px;line-height:1.8}.item{border-top:1px solid #405543;padding:12px 0}.hidden{display:none}</style></head><body><header><h1>متابعتي التعليمية</h1><p>خطتك وتقدمك وطلبات المساعدة في مكان واحد</p></header><main><div id="state" class="card">جاري التحقق من حسابك...</div><section id="content" class="hidden"><div class="card"><h2 id="welcome">رحلتك مع تابع</h2><p id="assignment" class="muted"></p></div><div class="card"><h2>خطتي الشخصية</h2><div id="plan">لم تُنشر لك خطة بعد.</div></div><div class="card"><h2>تقاريري الأسبوعية</h2><div id="reports">لا توجد تقارير منشورة بعد.</div></div><div class="card"><h2>💬 محادثتي مع المتابع</h2><p class="muted">تواصل مباشرة مع متابعك داخل تابع. المحادثة متاحة للمراجعة الإدارية.</p><a href="chat.html" style="display:block;text-align:center;padding:12px;border-radius:9px;background:#c9a65b;color:#111;text-decoration:none;font-weight:bold">افتح المحادثة</a></div><div class="card"><h2>اطلب مساعدة من المتابع</h2><textarea id="helpText" placeholder="اكتب الشيء الذي تحتاج مساعدة فيه"></textarea><button id="sendHelp">إرسال الطلب</button><p id="helpStatus" class="muted"></p></div><div class="card"><h2>تقييم المتابعة</h2><label>تقييمك من 1 إلى 5</label><select id="rating"><option value="5">5 - ممتازة</option><option value="4">4 - جيدة جدًا</option><option value="3">3 - جيدة</option><option value="2">2 - تحتاج تحسين</option><option value="1">1 - غير مرضية</option></select><textarea id="reviewText" placeholder="اكتب رأيك (اختياري)"></textarea><button id="sendReview">إرسال التقييم</button><p id="reviewStatus" class="muted"></p></div><div class="card"><h2>رحلتي التعليمية</h2><div id="journey" class="muted"></div></div></section></main>
-<script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";import{getFirestore,doc,getDoc,getDocs,collection,query,where,addDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"},app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let assignment=null;onAuthStateChanged(auth,async u=>{if(!u){$("state").textContent="سجل دخولك من صفحة تابع أولًا، ثم افتح متابعتي التعليمية.";return}try{const p=await getDoc(doc(db,"students",u.uid));if(!p.exists()&&p.data().status!=="stopped"&&p.data().status!=="suspended"){ $("state").textContent="المتابعة التعليمية متاحة مجانًا لطلاب تابع. لازم يكون حسابك غير موقوف.";return}const a=await getDoc(doc(db,"followupAssignments",u.uid));if(!a.exists()){$("state").textContent="لم يتم إسنادك لمجموعة متابعة بعد. تابع مع الإدارة.";return}assignment=a.data();$("state").classList.add("hidden");$("content").classList.remove("hidden");$("welcome").textContent="أهلًا يا "+(p.data().name||"طالب تابع");$("assignment").textContent="المتابع مسؤول عنك في مادة "+(assignment.subject||"")+" — "+(assignment.stage||"")+".";await load(u.uid,a.data())}catch(e){$("state").textContent="تعذر تحميل المتابعة. قد تحتاج الإدارة إلى نشر قواعد Firestore الجديدة."}});
-async function load(uid,a){const plan=await getDoc(doc(db,"followupPlans",uid));const pb=$("plan");if(plan.exists()&&plan.data().status==="published"){const x=plan.data();pb.replaceChildren();const h=document.createElement("h3");h.textContent=x.title||"خطتك";pb.append(h);(x.tasks||[]).forEach(t=>{const d=document.createElement("div");d.className="item";d.textContent="□ "+t;pb.append(d)});const due=document.createElement("p");due.className="muted";due.textContent=x.reviewDate?"موعد المراجعة القادمة: "+x.reviewDate:"";pb.append(due)}else pb.textContent="المتابع يعمل على تجهيز خطتك، وستظهر هنا بعد نشرها.";
-const rs=await getDocs(query(collection(db,"followupWeeklyReports"),where("studentUid","==",uid),where("published","==",true)));const rb=$("reports");rb.replaceChildren();if(rs.empty)rb.textContent="لا توجد تقارير منشورة بعد.";rs.docs.sort((x,y)=>(y.data().createdAt?.seconds||0)-(x.data().createdAt?.seconds||0)).forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";el.textContent="إنجازات: "+(x.achievements||"—")+" | تحسين: "+(x.improvements||"—")+" | القادم: "+(x.nextSteps||"—");rb.append(el)});
-$("journey").textContent="تم ربطك بمجموعة "+(a.subject||"المتابعة")+"، "+(plan.exists()&&plan.data().status==="published"?"وتم نشر خطتك الشخصية.":"وفي انتظار نشر خطتك.")+" عدد تقاريرك: "+rs.size+".";
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1b12"><title>تابع | المتابعة البشرية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1b12;color:#f1f7f2;font-family:Tahoma,Arial,sans-serif}header{padding:20px;text-align:center;background:linear-gradient(135deg,#137b50,#0b5f3d);border-bottom:2px solid #d7b45b}main{max-width:850px;margin:auto;padding:14px}.card{background:#17271d;border:1px solid #31513b;border-radius:14px;padding:16px;margin:12px 0}button,textarea{width:100%;padding:12px;margin:7px 0;border-radius:8px;font:inherit}textarea{min-height:90px;background:#101a13;color:white;border:1px solid #526b55}button{background:#d7b45b;color:#152017;border:0;font-weight:bold;cursor:pointer}.secondary{background:#294534;color:white}.muted{color:#bac9bc;font-size:13px;line-height:1.8}.item{border-top:1px solid #405543;padding:12px 0;line-height:1.8}.hidden{display:none!important}.success{color:#a9e3bd}.warning{color:#f1d17e}a{color:#e6c576}
+</style></head><body>
+<header><h1>متابعتي التعليمية</h1><p>خدمة المتابعة البشرية من تابع</p></header>
+<main>
+<div id="state" class="card">جاري التحقق من حسابك...</div>
+<section id="requestArea" class="hidden">
+ <div class="card"><h2>المتابعة البشرية باشتراك اختياري</h2><p class="muted">خلال أول 10 أيام من إطلاق تابع تكون خدمات المتابعة متاحة مجانًا. بعد انتهاء التجربة، تظل أدوات المذاكرة الذاتية وخطة المذاكرة وعم سيد متاحة مجانًا، أما التواصل والمتابعة الشخصية مع موظف فتحتاج اشتراكًا.</p><p id="trialInfo" class="warning"></p><textarea id="requestMessage" maxlength="500" placeholder="اكتب ملاحظة للإدارة (اختياري): الصف أو نوع المساعدة التي تحتاجها."></textarea><button id="requestBtn">طلب تفعيل المتابعة البشرية</button><p id="requestStatus" class="muted" role="status"></p></div>
+ <div class="card"><a href="study-coach.html">افتح خطة المذاكرة المجانية</a> · <a href="summarizer.html">عم سيد للتلخيص</a> · <a href="index.html">العودة إلى تابع</a></div>
+</section>
+<section id="content" class="hidden">
+ <div class="card"><h2 id="welcome">رحلتك مع تابع</h2><p id="assignment" class="muted"></p><p id="accessInfo" class="success"></p></div>
+ <div class="card"><h2>خطتي مع المتابع</h2><div id="plan">لم تُنشر لك خطة بشرية بعد.</div></div>
+ <div class="card"><h2>تقاريري الأسبوعية</h2><div id="reports">لا توجد تقارير منشورة بعد.</div></div>
+ <div class="card"><h2>💬 محادثتي مع المتابع</h2><p class="muted">تواصل مع متابعك المسند إليك داخل تابع.</p><a href="chat.html" style="display:block;text-align:center;padding:12px;border-radius:9px;background:#d7b45b;color:#111;text-decoration:none;font-weight:bold">افتح المحادثة</a></div>
+ <div class="card"><h2>اطلب مساعدة من المتابع</h2><textarea id="helpText" maxlength="1000" placeholder="اكتب الشيء الذي تحتاج مساعدة فيه"></textarea><button id="sendHelp">إرسال الطلب</button><p id="helpStatus" class="muted"></p></div>
+ <div class="card"><h2>تقييم المتابعة</h2><label>تقييمك من 1 إلى 5</label><select id="rating"><option value="5">5 - ممتازة</option><option value="4">4 - جيدة جدًا</option><option value="3">3 - جيدة</option><option value="2">2 - تحتاج تحسين</option><option value="1">1 - غير مرضية</option></select><textarea id="reviewText" maxlength="1000" placeholder="اكتب رأيك (اختياري)"></textarea><button id="sendReview">إرسال التقييم</button><p id="reviewStatus" class="muted"></p></div>
+ <div class="card"><div id="journey" class="muted"></div><a href="study-coach.html">خطة المذاكرة الذاتية المجانية</a> · <a href="index.html">العودة إلى حسابي</a></div>
+</section>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,collection,query,where,addDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAGDGI5-FTHDSBCP6JzsEM_qSmX7X6592g",authDomain:"tabe3-platform.firebaseapp.com",projectId:"tabe3-platform",storageBucket:"tabe3-platform.firebasestorage.app",messagingSenderId:"520707510852",appId:"1:520707510852:web:d23bd099d8e7c57d51a211"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let assignment=null,studentProfile=null;
+function hide(el){$(el).classList.add("hidden")}function show(el){$(el).classList.remove("hidden")}
+function dateLabel(value){return value?.toDate?value.toDate().toLocaleString("ar-EG"):"غير محدد"}
+async function getAccess(uid){
+ const [settings,subscription]=await Promise.all([
+  getDoc(doc(db,"platformSettings","access")),
+  getDoc(doc(db,"humanServiceSubscriptions",uid+"_followup"))
+ ]);
+ const now=Date.now(),cfg=settings.exists()?settings.data():{};
+ const start=cfg.trialStartAt?.toDate?cfg.trialStartAt.toDate().getTime():NaN;
+ const end=cfg.trialEndAt?.toDate?cfg.trialEndAt.toDate().getTime():NaN;
+ const trial=Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<end;
+ const paid=subscription.exists()&&subscription.data().status==="active"&&subscription.data().expiresAt?.toDate&&subscription.data().expiresAt.toDate().getTime()>now;
+ return {trial,paid,trialEnd:cfg.trialEndAt||null,expiresAt:subscription.exists()?subscription.data().expiresAt:null,allowed:trial||paid};
 }
-$("sendHelp").onclick=async()=>{const msg=$("helpText").value.trim();if(msg.length<4){$("helpStatus").textContent="اكتب طلبك بشكل أوضح.";return}try{await addDoc(collection(db,"followupHelpRequests"),{studentUid:auth.currentUser.uid,staffUid:assignment.staffUid,groupId:assignment.groupId,message:msg,status:"open",createdAt:serverTimestamp()});$("helpText").value="";$("helpStatus").textContent="وصل طلبك للمتابع."; }catch(e){$("helpStatus").textContent="تعذر إرسال الطلب. تأكد من نشر القواعد."}};
-$("sendReview").onclick=async()=>{try{await setDoc(doc(db,"followupReviews",auth.currentUser.uid),{studentUid:auth.currentUser.uid,staffUid:assignment.staffUid,rating:Number($("rating").value),comment:$("reviewText").value.trim(),createdAt:serverTimestamp()});$("reviewStatus").textContent="شكرًا، تم إرسال تقييمك."; }catch(e){$("reviewStatus").textContent="تعذر إرسال التقييم. ربما أرسلت تقييمًا بالفعل."}};
+async function loadOwnRequests(uid){
+ const q=query(collection(db,"humanServiceRequests"),where("studentUid","==",uid),where("service","==","followup"));
+ const snap=await getDocs(q);
+ const rows=snap.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ if(rows.length){$("requestStatus").textContent=rows[0].status==="pending"?"طلبك وصل للإدارة، وهو قيد المراجعة.":rows[0].status==="approved"?"تمت مراجعة طلبك. حدّث الصفحة للتحقق من تفعيل الخدمة.":"تم رفض الطلب. تواصل مع الإدارة للاستفسار.";}
+}
+onAuthStateChanged(auth,async user=>{
+ if(!user){$("state").textContent="سجّل الدخول من صفحة تابع أولًا.";return;}
+ try{
+  const p=await getDoc(doc(db,"students",user.uid));
+  if(!p.exists()||p.data().status!=="active")throw new Error("المتابعة متاحة بعد اعتماد حساب الطالب من الإدارة.");
+  studentProfile=p.data();
+  const access=await getAccess(user.uid);
+  if(!access.allowed){
+   $("state").textContent="الحساب مفعل، لكن فترة المتابعة البشرية المجانية انتهت أو لم تبدأ بعد.";
+   $("trialInfo").textContent=access.trialEnd?"انتهت الفترة المجانية في: "+dateLabel(access.trialEnd):"ستظهر حالة الفترة المجانية بعد تحديد موعد إطلاق تابع من لوحة الإدارة.";
+   hide("content");show("requestArea");await loadOwnRequests(user.uid);return;
+  }
+  const a=await getDoc(doc(db,"followupAssignments",user.uid));
+  if(!a.exists()){
+   $("state").textContent="الخدمة متاحة لك، لكن الإدارة لم تسندك إلى متابع بعد. تواصل مع الإدارة.";
+   hide("content");show("requestArea");$("requestBtn").disabled=true;return;
+  }
+  assignment=a.data();hide("state");hide("requestArea");show("content");
+  $("welcome").textContent="أهلًا يا "+(studentProfile.name||"طالب تابع");
+  $("assignment").textContent="المتابع المسند إليك: "+(assignment.staffName||"فريق المتابعة")+" — "+(assignment.subject||"المتابعة")+" — "+(assignment.stage||studentProfile.stage||"");
+  $("accessInfo").textContent=access.trial?"أنت تستفيد من المتابعة البشرية مجانًا خلال فترة العشرة أيام.":"اشتراك المتابعة البشرية مفعل حتى "+dateLabel(access.expiresAt)+".";
+  await load(user.uid,a.data());
+ }catch(e){$("state").textContent=e.message||"تعذر تحميل المتابعة. راجع الإدارة.";}
+});
+async function load(uid,a){
+ const plan=await getDoc(doc(db,"followupPlans",uid)),pb=$("plan");
+ if(plan.exists()&&plan.data().status==="published"){
+  const x=plan.data();pb.replaceChildren();const h=document.createElement("h3");h.textContent=x.title||"خطتك";pb.append(h);
+  (x.tasks||[]).forEach(t=>{const d=document.createElement("div");d.className="item";d.textContent="□ "+t;pb.append(d)});
+  const due=document.createElement("p");due.className="muted";due.textContent=x.reviewDate?"موعد المراجعة القادمة: "+x.reviewDate:"";pb.append(due);
+ }else pb.textContent="لم ينشر المتابع خطة شخصية بعد. يمكنك استخدام خطة المذاكرة الذاتية المجانية في أي وقت.";
+ const rs=await getDocs(query(collection(db,"followupWeeklyReports"),where("studentUid","==",uid),where("published","==",true)));
+ const rb=$("reports");rb.replaceChildren();if(rs.empty)rb.textContent="لا توجد تقارير منشورة بعد.";
+ rs.docs.sort((x,y)=>(y.data().createdAt?.seconds||0)-(x.data().createdAt?.seconds||0)).forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";el.textContent="إنجازات: "+(x.achievements||"—")+" | تحسين: "+(x.improvements||"—")+" | القادم: "+(x.nextSteps||"—");rb.append(el)});
+ $("journey").textContent="تم ربطك بمجموعة "+(a.subject||"المتابعة")+". عدد التقارير المنشورة: "+rs.size+".";
+}
+$("requestBtn").onclick=async()=>{
+ const btn=$("requestBtn"),msg=$("requestMessage").value.trim();
+ try{
+  if(!studentProfile||!auth.currentUser)throw new Error("سجّل الدخول أولًا.");
+  btn.disabled=true;
+  const existing=await getDocs(query(collection(db,"humanServiceRequests"),where("studentUid","==",auth.currentUser.uid),where("service","==","followup")));
+  if(existing.docs.some(d=>d.data().status==="pending")){ $("requestStatus").textContent="لديك طلب قيد المراجعة بالفعل.";return; }
+  await addDoc(collection(db,"humanServiceRequests"),{studentUid:auth.currentUser.uid,service:"followup",message:msg,status:"pending",createdAt:serverTimestamp()});
+  $("requestStatus").textContent="تم إرسال طلبك. الإدارة هتراجع تفعيل الخدمة وتتواصل معاك بخصوص الاشتراك.";
+  $("requestMessage").value="";
+ }catch(e){$("requestStatus").textContent="تعذر إرسال الطلب: "+e.message;}
+ finally{btn.disabled=false;}
+};
+$("sendHelp").onclick=async()=>{
+ const msg=$("helpText").value.trim();if(msg.length<4){$("helpStatus").textContent="اكتب طلبك بشكل أوضح.";return;}
+ try{await addDoc(collection(db,"followupHelpRequests"),{studentUid:auth.currentUser.uid,staffUid:assignment.staffUid,groupId:assignment.groupId,message:msg,status:"open",createdAt:serverTimestamp()});$("helpText").value="";$("helpStatus").textContent="وصل طلبك للمتابع.";}
+ catch(e){$("helpStatus").textContent="تعذر إرسال الطلب: "+e.message;}
+};
+$("sendReview").onclick=async()=>{
+ try{await setDoc(doc(db,"followupReviews",auth.currentUser.uid),{studentUid:auth.currentUser.uid,staffUid:assignment.staffUid,rating:Number($("rating").value),comment:$("reviewText").value.trim(),createdAt:serverTimestamp()});$("reviewStatus").textContent="شكرًا، تم إرسال تقييمك.";}
+ catch(e){$("reviewStatus").textContent="تعذر إرسال التقييم: "+e.message;}
+};
 </script></body></html>
