@@ -45,6 +45,12 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
 
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date(Date.now() - 60 * 1000),
+      trialEndAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+      trialDays: 10
+    });
+
     await setDoc(doc(db, "students", "student-a"), {
       name: "طالب أ",
       stage: stageA,
@@ -747,8 +753,8 @@ test("assigned active student can submit an automatic study plan for staff revie
   }));
   await assertSucceeds(getDoc(planRef));
   const staffDb = env.authenticatedContext("staff-a").firestore();
-  const queue = await assertSucceeds(getDocs(query(collection(staffDb, "followupPlans"), where("staffUid", "==", "staff-a"))));
-  assert.equal(queue.size, 1);
+  const reviewedPlan = await assertSucceeds(getDoc(doc(staffDb, "followupPlans", "student-a")));
+  assert.equal(reviewedPlan.data().status, "draft");
   await assertSucceeds(updateDoc(doc(staffDb, "followupPlans", "student-a"), {
     status: "published", tasks: ["خطة راجعها المتابع"], updatedAt: serverTimestamp()
   }));
@@ -765,4 +771,125 @@ test("student cannot submit a study plan without an assigned follow-up employee"
     subjects: ["الرياضيات"], weakSubjects: "", dailyMinutes: 90,
     generatedBy: "tabe3-auto-coach", updatedAt: serverTimestamp()
   }));
+});
+
+
+test("self-service study plan remains free after trial and needs no human assignment", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-02T00:00:00.000Z"),
+      trialDays: 10
+    });
+  });
+  const db = env.authenticatedContext("student-b").firestore();
+  const planRef = doc(db, "studentPlans", "student-b");
+  await assertSucceeds(setDoc(planRef, {
+    studentUid: "student-b",
+    stage: stageB,
+    title: "خطة مذاكرتي",
+    subjects: ["العلوم", "الرياضيات"],
+    weakSubjects: "الجبر",
+    examDate: "2027-02-01",
+    dailyMinutes: 120,
+    tasks: ["مراجعة العلوم", "حل تدريبات الرياضيات"],
+    updatedAt: serverTimestamp()
+  }));
+  const saved = await assertSucceeds(getDoc(planRef));
+  assert.equal(saved.data().tasks.length, 2);
+  await assertFails(getDoc(doc(env.authenticatedContext("student-a").firestore(), "studentPlans", "student-b")));
+});
+
+test("human follow-up is free during the configured ten-day trial", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(db, "followupAssignments", "student-a")));
+  await assertSucceeds(addDoc(collection(db, "followupHelpRequests"), {
+    studentUid: "student-a",
+    staffUid: "staff-a",
+    groupId: "group-a",
+    message: "أحتاج مساعدة في ترتيب خطة المذاكرة.",
+    status: "open",
+    createdAt: serverTimestamp()
+  }));
+});
+
+test("human follow-up is locked after the trial unless the service is activated", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-11T00:00:00.000Z"),
+      trialDays: 10
+    });
+    await setDoc(doc(db, "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const db = env.authenticatedContext("student-a").firestore();
+  await assertFails(getDoc(doc(db, "followupAssignments", "student-a")));
+  await assertFails(addDoc(collection(db, "followupHelpRequests"), {
+    studentUid: "student-a",
+    staffUid: "staff-a",
+    groupId: "group-a",
+    message: "أحتاج مساعدة من المتابع.",
+    status: "open",
+    createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(addDoc(collection(db, "humanServiceRequests"), {
+    studentUid: "student-a",
+    service: "followup",
+    message: "أرغب في تفعيل المتابعة البشرية.",
+    status: "pending",
+    createdAt: serverTimestamp()
+  }));
+  const ownRequests = await assertSucceeds(getDocs(query(
+    collection(db, "humanServiceRequests"),
+    where("studentUid", "==", "student-a"),
+    where("service", "==", "followup")
+  )));
+  assert.equal(ownRequests.size, 1);
+  await assertFails(setDoc(doc(db, "humanServiceSubscriptions", "student-a_followup"), {
+    studentUid: "student-a", service: "followup", status: "active",
+    startsAt: new Date(), expiresAt: new Date(Date.now() + 86400000),
+    updatedAt: serverTimestamp(), updatedBy: "student-a"
+  }));
+});
+
+test("admin activation restores paid human follow-up after the trial", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "platformSettings", "access"), {
+      trialStartAt: new Date("2025-01-01T00:00:00.000Z"),
+      trialEndAt: new Date("2025-01-11T00:00:00.000Z"),
+      trialDays: 10
+    });
+    await setDoc(doc(db, "followupAssignments", "student-a"), {
+      studentUid: "student-a", staffUid: "staff-a", groupId: "group-a",
+      stage: stageA, subject: "الرياضيات", studentName: "طالب أ",
+      assignedAt: new Date(), assignedBy: "admin"
+    });
+  });
+  const adminUid = "Tcj3Ush1wiXQHhq7r25TV8fr4FI2";
+  const adminDb = env.authenticatedContext(adminUid).firestore();
+  await assertSucceeds(setDoc(doc(adminDb, "humanServiceSubscriptions", "student-a_followup"), {
+    studentUid: "student-a",
+    service: "followup",
+    status: "active",
+    startsAt: new Date(Date.now() - 1000),
+    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    updatedAt: serverTimestamp(),
+    updatedBy: adminUid
+  }));
+  const studentDb = env.authenticatedContext("student-a").firestore();
+  await assertSucceeds(getDoc(doc(studentDb, "followupAssignments", "student-a")));
+  await assertSucceeds(getDoc(doc(studentDb, "humanServiceSubscriptions", "student-a_followup")));
 });
