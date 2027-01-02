@@ -599,7 +599,7 @@ function showDashboard(profile, email) {
   "البريد الإلكتروني: " + (email || profile.email || "");
 
  const status = profile.status || "active";
- const active = status !== "stopped" && status !== "suspended";
+ const active = status === "active";
 
  studentTools.classList.toggle("hide", !active);
 
@@ -619,7 +619,7 @@ function showDashboard(profile, email) {
   lessonsStatus.textContent = "";
   if (status === "pending") {
    subscriptionNote.textContent =
-    "حسابك في انتظار مراجعة الإدارة وتفعيل الاشتراك.";
+    "حسابك اتسجل بنجاح، وهو الآن في انتظار موافقة الإدارة. بعد الموافقة هيتوزع على متابع صفك وتوصلك رسالة.";
   } else if (status === "stopped") {
    subscriptionNote.textContent =
     "حسابك موقوف حاليًا. تواصل مع الإدارة لمعرفة التفاصيل.";
@@ -714,7 +714,7 @@ mainButton.addEventListener("click", async () => {
     name: name,
     stage: stage,
     email: user.email,
-    status: "active",
+    status: "pending",
     createdAt: serverTimestamp(),
     createdBy: user.uid
    };
@@ -725,7 +725,7 @@ mainButton.addEventListener("click", async () => {
    showDashboard({
     name,
     stage,
-    status: "active",
+    status: "pending",
     email: user.email
    }, user.email);
 
